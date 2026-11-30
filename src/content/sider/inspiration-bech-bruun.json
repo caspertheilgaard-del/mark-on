@@ -32,7 +32,25 @@
           "label": "Få et tilbud",
           "href": "/kontakt/"
         }
-      ]
+      ],
+      "media": {
+        "kind": "pair",
+        "align": "end",
+        "maxWidth": 440,
+        "items": [
+          {
+            "image": {
+              "src": "../../assets/images/bech-bruun-computersleeve.avif",
+              "alt": "Sort computersleeve med Bech-Bruuns logo og teksten To the Point. Together., foran en lille figur og en dåse med slik"
+            },
+            "shape": "tall",
+            "grow": 1,
+            "offsetBottom": 0,
+            "dot": true,
+            "shadow": true
+          }
+        ]
+      }
     },
     {
       "type": "cards",
@@ -43,14 +61,6 @@
         "Det nye logo og designunivers integreres på tværs af produkterne og skaber et ensartet udtryk, der afspejler Bech-Bruuns brand."
       ],
       "cards": [
-        {
-          "heading": "Computersleeve",
-          "body": [],
-          "image": {
-            "src": "../../assets/images/bech-bruun-computersleeve.avif",
-            "alt": "Sort computersleeve med Bech-Bruuns logo og teksten To the Point. Together., foran en lille figur og en dåse med slik"
-          }
-        },
         {
           "heading": "Notesblok og pen",
           "body": [],
