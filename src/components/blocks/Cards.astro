@@ -15,7 +15,7 @@ const images = block.variant === 'images';
     {block.body.map((p) => <p class="body-text">{p}</p>)}
   </div>
   {images && block.cards.length > 0 && (
-    <ul class="pics" role="list">
+    <ul class:list={['pics', { two: block.cards.length === 2 }]} role="list">
       {block.cards.map((card) => (
         <li>
           <div class="pic">
@@ -60,6 +60,8 @@ const images = block.variant === 'images';
   @media (max-width: 1100px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   @media (max-width: 640px) { .cards, .gallery { grid-template-columns: minmax(0, 1fr); } }
   .pics { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
+  /* To billedkort: samme kortstørrelse som ved tre, venstrestillet (Bech-Bruun-casen, ønske oe-20261127085746-ugy3 runde 3) */
+  .pics.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: calc((100% - 64px) * 2 / 3 + 32px); }
   .pic { position: relative; }
   .ttl {
     position: absolute; left: 20px; bottom: 20px; margin: 0; max-width: calc(100% - 40px);
@@ -68,6 +70,6 @@ const images = block.variant === 'images';
   }
   .txt { margin: 16px 0 0; font-size: var(--fs-small); line-height: var(--lh-body); }
   .more { margin: 40px 0 0; }
-  @media (max-width: 1100px) { .pics { gap: 20px; } .ttl { left: 14px; bottom: 14px; max-width: calc(100% - 28px); font-size: 15px; padding: 8px 14px; } }
-  @media (max-width: 760px) { .pics { grid-template-columns: minmax(0, 1fr); gap: 40px; } .ttl { left: 20px; bottom: 20px; font-size: 16px; } }
+  @media (max-width: 1100px) { .pics { gap: 20px; } .pics.two { max-width: calc((100% - 40px) * 2 / 3 + 20px); } .ttl { left: 14px; bottom: 14px; max-width: calc(100% - 28px); font-size: 15px; padding: 8px 14px; } }
+  @media (max-width: 760px) { .pics, .pics.two { grid-template-columns: minmax(0, 1fr); max-width: none; gap: 40px; } .ttl { left: 20px; bottom: 20px; font-size: 16px; } }
 </style>
