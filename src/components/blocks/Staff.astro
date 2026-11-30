@@ -1,5 +1,9 @@
 ---
-// "Mød holdet": medarbejderne i cirkler, grupperet efter funktion. Salg står først på én linje.
+// "Mød holdet": medarbejderne i cirkler, grupperet efter funktion. "Ledelse og salg" står øverst (runde 5).
+// Telefon og mail fra MarkOns personaleliste står under hver medarbejder som klikbare links.
+// Runde 7 (godkendt af Emma 30. nov.): 7 pr. række på desktop, så hele "Ledelse og salg" står på én linje; 4 pr. række på tablet.
+// Runde 6 (godkendt af Emma 30. nov.): alle har en titel (fra markon.as/kontakt-os/), og navn, titel og kontakt står på linje.
+// Mangler en titel, vises [MANGLER: TITEL] grønt.
 // Runde 2 (godkendt af Emma 20. nov.): hver funktion på sin egen linje og mere luft mellem medarbejderne.
 // Holdet ligger ét sted (staff i site.json) og vises på Om os og Kontakt (ønske oe-20261119092334-sp2).
 import { getEntry } from 'astro:content';
@@ -27,7 +31,13 @@ const groups = (await getEntry('site', 'site'))!.data.staff;
               ratio="1 / 1" circle widths={[200, 360]} sizes="(max-width: 640px) 45vw, (max-width: 1100px) 30vw, 190px"
             />
             <p class="name">{p.name}</p>
-            {p.role && <p class="role">{p.role}</p>}
+            {p.role ? <p class="role">{p.role}</p> : <p class="role"><mark class="mangler">[MANGLER: TITEL]</mark></p>}
+            {(p.phone || p.email) ? (
+              <ul class="contact" role="list">
+                {p.phone && <li><a href={`tel:+45${p.phone.number.replace(/\s/g, '')}`}>{p.phone.label} {p.phone.number}</a></li>}
+                {p.email && <li><a href={`mailto:${p.email}`}>{p.email}</a></li>}
+              </ul>
+            ) : <span class="contact" aria-hidden="true"></span>}
           </li>
         ))}
       </ul>
@@ -39,24 +49,33 @@ const groups = (await getEntry('site', 'site'))!.data.staff;
 <style>
   .head { max-width: var(--text-col, 720px); margin-bottom: 56px; }
   .head p { margin: 16px 0 0; font-size: var(--fs-body); line-height: var(--lh-body); }
-  /* Hver funktion står på sin egen linje. Alle grupper bruger samme gitter (6 / 3 / 2 kolonner),
+  /* Hver funktion står på sin egen linje. Alle grupper bruger samme gitter (7 / 4 / 2 kolonner; 7 = den største gruppe, runde 7),
      så cirklerne er lige store og står på linje under hinanden, også når en gruppe kun har 1-2 personer. */
   .groups { display: flex; flex-direction: column; gap: 80px; }
   .group { min-width: 0; }
   .group .kicker { margin-bottom: 28px; }
-  .people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 48px 56px; align-items: start; }
+  /* Oplysningerne står på linje (runde 6): hver person bruger de samme fire rækker (billede, navn, titel, kontakt) via subgrid,
+     så titel, telefon og mail starter i samme højde, også når et navn eller en titel fylder to linjer. Luft mellem rækkerne via --row. */
+  .people { --row: 48px; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0 40px; align-items: start; }
+  .people { margin-bottom: calc(-1 * var(--row)); } /* sidste rækkes luft tæller ikke med, så afstanden mellem grupperne er som før */
+  .people > li { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; padding-bottom: var(--row); }
+  .people > li > :global(*) { align-self: start; }
   .people :global(.media) { width: 100%; }
   .people :global(.ph) { font-size: 12px; }
   .name { margin: 16px 0 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
   .role { margin: 4px 0 0; font-size: 14px; line-height: 1.4; }
+  /* Telefon og mail i lille tekst under rollen; klikflade mindst 44 px høj. */
+  .contact { list-style: none; margin: 4px 0 0; padding: 0; }
+  .contact a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; line-height: 1.3; color: inherit; text-decoration: underline; text-decoration-color: var(--c-line, #EFE5DA); text-underline-offset: 3px; overflow-wrap: anywhere; }
+  .contact a:hover { text-decoration-color: currentColor; }
   @media (max-width: 1100px) {
     .groups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .group { grid-column: span var(--t); }
     .groups { gap: 64px; }
-    .people { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px 48px; }
+    .people { --row: 44px; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 32px; }
   }
   @media (max-width: 640px) {
     .groups { gap: 56px; }
-    .people { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 28px; }
+    .people { --row: 36px; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
   }
 </style>
