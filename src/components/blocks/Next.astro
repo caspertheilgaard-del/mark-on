@@ -1,5 +1,6 @@
 ---
-// "Hvor vil du hen nu?": kort der leder videre. Alle kort er ens: hvide uden mus, røde med mus (ønske oe-20261123091140-h5og, runde 3).
+// "Hvor vil du hen nu?": kort der leder videre. Det primære kort ("Få et tilbud") er rødt fra start; holder man musen over (eller fokuserer) et af de andre kort,
+// bliver det kort rødt, og det primære bliver hvidt med en blød overgang (ønske oe-20261123091140-h5og, runde 4).
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'next'> }
 const { block } = Astro.props;
@@ -29,6 +30,12 @@ const cols = block.items.length;
   }
   .t { font-size: 22px; font-weight: 600; line-height: 1.25; }
   .s { font-size: 15px; color: var(--c-red); font-weight: 700; }
+  /* Det primære kort er rødt fra start (runde 4). */
+  .primary { background: var(--c-red); color: #fff; }
+  .primary .s, .primary .arr { color: #fff; }
+  /* Når musen eller fokus er på et af de andre kort, flytter den røde farve over til det kort. */
+  .grid:has(a.go:not(.primary):is(:hover, :focus-visible)) .primary { background: var(--c-surface); color: var(--c-text); }
+  .grid:has(a.go:not(.primary):is(:hover, :focus-visible)) .primary :is(.s, .arr) { color: var(--c-red); }
 
   .large .kicker { margin-bottom: 32px; }
   .large .card { border-radius: 40px; padding: 32px; min-height: 264px; }
