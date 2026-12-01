@@ -40,7 +40,7 @@
         "items": [
           {
             "image": {
-              "src": "../../assets/images/bech-bruun-computersleeve.avif",
+              "src": "../../assets/images/bech-bruun-computersleeve-45.avif",
               "alt": "Sort computersleeve med Bech-Bruuns logo og teksten To the Point. Together., foran en lille figur og en dåse med slik"
             },
             "shape": "tall",
@@ -65,7 +65,7 @@
           "heading": "Notesblok og pen",
           "body": [],
           "image": {
-            "src": "../../assets/images/bech-bruun-notesaet.avif",
+            "src": "../../assets/images/bech-bruun-notesaet-45.avif",
             "alt": "Notesblok, papirkubus og pen med Bech-Bruuns logo på lavendelfarvet baggrund",
             "position": "60% 50%"
           }
@@ -74,7 +74,7 @@
           "heading": "Paraply",
           "body": [],
           "image": {
-            "src": "../../assets/images/bech-bruun-paraply.avif",
+            "src": "../../assets/images/bech-bruun-paraply-45.avif",
             "alt": "Sort paraply med Bech-Bruun i hvid skrift",
             "position": "60% 50%"
           }
