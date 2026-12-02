@@ -22,7 +22,7 @@
     {
       "type": "hero",
       "eyebrow": "Case · Bech-Bruun",
-      "heading": "Merchandise som en del af en stærk **rebranding**",
+      "heading": "Bech-Bruun: Merchandise som en del af en stærk **rebranding**",
       "body": [
         "Når et nyt brand lanceres, handler det om mere end et nyt logo. Det handler om at skabe ejerskab, engagement og en fælles identitet på tværs af organisationen.",
         "I forbindelse med Bech-Bruuns nye visuelle identitet har vi leveret et skræddersyet merchandise-koncept, der understøtter virksomhedens brandrejse og gør den nye identitet synlig i hverdagen. Målet er at skabe en stærk medarbejderoplevelse og sikre, at brandet forankres internt fra dag ét."
@@ -78,6 +78,14 @@
             "alt": "Sort paraply med Bech-Bruun i hvid skrift",
             "position": "60% 50%"
           }
+        },
+        {
+          "heading": "Mulepose",
+          "body": [],
+          "image": {
+            "src": "../../assets/images/bech-bruun-mulepose.avif",
+            "alt": "Sort mulepose med Bech-Bruuns logo og teksten To the Point. Together. på lavendelfarvet baggrund"
+          }
         }
       ]
     },
@@ -87,6 +95,16 @@
       "body": [
         "Merchandise fungerer som et vigtigt redskab i den interne kommunikation og bidrager til at gøre rebrandingen nærværende og håndgribelig. Når medarbejderne modtager et gennemført merchandise-sæt, bliver de en aktiv del af fortællingen om virksomhedens nye identitet.",
         "Et vellykket rebrandingprojekt handler ikke kun om et nyt logo, men om at gøre den nye identitet levende for medarbejderne. Med et gennemtænkt merchandise-koncept er Bech-Bruuns nye brand blevet synligt og nærværende fra dag ét."
+      ],
+      "gallery": [
+        {
+          "src": "../../assets/images/bech-bruun-mulepose-koebenhavn.avif",
+          "alt": "Medarbejder på gaden i København med Bech-Bruuns sorte mulepose over skulderen"
+        },
+        {
+          "src": "../../assets/images/bech-bruun-moede.avif",
+          "alt": "Mødebord med Bech-Bruuns computersleeve, slikdåse, notesblok og pen i brug"
+        }
       ]
     },
     {

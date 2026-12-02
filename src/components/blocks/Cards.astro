@@ -57,8 +57,10 @@ const images = block.variant === 'images';
   .card h3 + p { margin-top: 0; }
   .card .card-link { margin-top: 20px; }
   .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 32px; }
-  @media (max-width: 1100px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 640px) { .cards, .gallery { grid-template-columns: minmax(0, 1fr); } }
+  /* To billeder i galleriet: samme størrelse som ved tre, venstrestillet; én kolonne på mobil (Bech-Bruun-casen, ønske oe-20261127085746-ugy3 runde 4) */
+  .gallery:has(> :nth-child(2):last-child) { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: calc((100% - 64px) * 2 / 3 + 32px); }
+  @media (max-width: 1100px) { .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); } .gallery:has(> :nth-child(2):last-child) { max-width: none; } }
+  @media (max-width: 640px) { .cards, .gallery, .gallery:has(> :nth-child(2):last-child) { grid-template-columns: minmax(0, 1fr); } }
   .pics { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; }
   /* To billedkort: samme kortstørrelse som ved tre, venstrestillet (Bech-Bruun-casen, ønske oe-20261127085746-ugy3 runde 3) */
   .pics.two { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: calc((100% - 64px) * 2 / 3 + 32px); }
