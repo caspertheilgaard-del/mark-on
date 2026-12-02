@@ -15,10 +15,13 @@ const { items } = Astro.props;
 </nav>
 
 <style>
-  .crumbs { padding-top: 8px; font-size: 14px; }
+  /* Mindre og lysere (ønske #37 runde 2, MarkOns valg nr. 3, godkendt af Emma 1. dec. 2026): 12 px i dæmpet brun #875F5D
+     (kontrast 4,9:1 på #F7F1EA, WCAG AA). Klikfladen er stadig 44 px høj via .hit. */
+  .crumbs { padding-top: 4px; font-size: 12px; line-height: 1.4; color: #875f5d; }
   ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; }
   li { display: flex; align-items: center; }
-  li + li::before { content: '/'; margin: 0 8px; }
-  a { color: var(--c-text); }
-  [aria-current] { font-weight: 600; }
+  li + li::before { content: '/'; margin: 0 6px; }
+  a { color: inherit; }
+  a:hover { color: var(--c-text); }
+  [aria-current] { font-weight: 500; }
 </style>
