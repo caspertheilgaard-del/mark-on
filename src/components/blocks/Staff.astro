@@ -1,6 +1,10 @@
 ---
 // "Mød holdet": medarbejderne i cirkler, grupperet efter funktion. "Ledelse og salg" står øverst (runde 5).
 // Telefon og mail fra MarkOns personaleliste står under hver medarbejder som klikbare links.
+// Runde 11 (Emma 2. dec.): Betina en lille smule mere zoom (ca. 5 %).
+// Runde 10 (Emma 2. dec.): Tina lidt mere zoom; Tina og Betina skarpere (gråtone-AVIF).
+// Runde 9 (godkendt af Emma 1. dec.): Tina og Betina beskåret igen, så hele hovedet står midt i cirklen med lidt skulder, som de andre. Alle cirkler er lige store (en lang titel kan ikke længere gøre cirklen større).
+// Runde 8 (godkendt af Emma 1. dec.): alle 17 portrætter (portraet-r8-*.avif) er beskåret ens fra originalerne (samme afstand mellem øjnene, øjnene i samme højde), så ingen hoveder bliver klippet øverst.
 // Runde 7 (godkendt af Emma 30. nov.): 7 pr. række på desktop, så hele "Ledelse og salg" står på én linje; 4 pr. række på tablet.
 // Runde 6 (godkendt af Emma 30. nov.): alle har en titel (fra markon.as/kontakt-os/), og navn, titel og kontakt står på linje.
 // Mangler en titel, vises [MANGLER: TITEL] grønt.
@@ -58,12 +62,12 @@ const groups = (await getEntry('site', 'site'))!.data.staff;
      så titel, telefon og mail starter i samme højde, også når et navn eller en titel fylder to linjer. Luft mellem rækkerne via --row. */
   .people { --row: 48px; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 0 40px; align-items: start; }
   .people { margin-bottom: calc(-1 * var(--row)); } /* sidste rækkes luft tæller ikke med, så afstanden mellem grupperne er som før */
-  .people > li { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; padding-bottom: var(--row); }
+  .people > li { display: grid; grid-template-columns: minmax(0, 1fr); grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start; padding-bottom: var(--row); }
   .people > li > :global(*) { align-self: start; }
   .people :global(.media) { width: 100%; }
   .people :global(.ph) { font-size: 12px; }
   .name { margin: 16px 0 0; font-size: 16px; font-weight: 600; line-height: 1.35; }
-  .role { margin: 4px 0 0; font-size: 14px; line-height: 1.4; }
+  .role { margin: 4px 0 0; font-size: 14px; line-height: 1.4; overflow-wrap: break-word; hyphens: auto; }
   /* Telefon og mail i lille tekst under rollen; klikflade mindst 44 px høj. */
   .contact { list-style: none; margin: 4px 0 0; padding: 0; }
   .contact a { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; line-height: 1.3; color: inherit; text-decoration: underline; text-decoration-color: var(--c-line, #EFE5DA); text-underline-offset: 3px; overflow-wrap: anywhere; }
