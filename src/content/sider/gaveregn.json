@@ -1,0 +1,179 @@
+{
+  "url": "/firmagaver/gaveregn/",
+  "seo": {
+    "title": "Gaveregn: medarbejderne vælger selv julegaven | MarkOn",
+    "description": "På Gaveregn.dk vælger medarbejderne selv deres firmajulegave fra et udvalg, MarkOn sammensætter sammen med jer. Vi hjælper med frist og levering."
+  },
+  "menu": "Firmagaver",
+  "breadcrumbs": [
+    {
+      "label": "Forside",
+      "href": "/"
+    },
+    {
+      "label": "Firmagaver",
+      "href": "/firmagaver/"
+    },
+    {
+      "label": "Julegaver",
+      "href": "/firmajulegaver/"
+    },
+    {
+      "label": "Gaveregn"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hero",
+      "variant": "standard",
+      "eyebrow": "Firmajulegaver",
+      "heading": "Gaveregn: medarbejderne **vælger selv** deres julegave",
+      "body": [
+        "Gaveregn.dk er MarkOns gaveshop til firmajulegaver. Her går medarbejderne ind og vælger den julegave, de selv har mest glæde af, fra et udvalg, vi sammensætter sammen med jer.",
+        "Vi hjælper med at finde gaver inden for den aftalte ramme og afklarer forløbet omkring gavevalg, bestillingsfrist og levering. Så ved I, hvad I skal tage stilling til, og hvad medarbejderne skal have besked om."
+      ],
+      "ctas": [
+        {
+          "label": "Få et tilbud på Gaveregn",
+          "href": "/kontakt/"
+        }
+      ],
+      "media": {
+        "kind": "pair",
+        "align": "end",
+        "maxWidth": 440,
+        "items": [
+          {
+            "image": {
+              "src": "../../assets/images/gaveregn-mobil.avif",
+              "alt": "Gaveshoppen Gaveregn åbnet på en mobiltelefon"
+            },
+            "shape": "tall",
+            "grow": 1,
+            "offsetBottom": 0,
+            "dot": true,
+            "shadow": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "band",
+      "variant": "standard",
+      "heading": "Sådan vælger **medarbejderne**",
+      "body": [
+        "Hver medarbejder får et gavebevis med mail og adgangskode. Med det logger de ind på Gaveregn.dk og vælger selv."
+      ],
+      "steps": [
+        {
+          "title": "Log ind",
+          "text": "Med mail og adgangskode fra gavebeviset."
+        },
+        {
+          "title": "Se udvalget",
+          "text": "Hele jeres udvalg, delt op i kategorier."
+        },
+        {
+          "title": "Vælg og bekræft",
+          "text": "Medarbejderen vælger sin gave og bekræfter ordren."
+        },
+        {
+          "title": "Fortryd inden fristen",
+          "text": "Indtil fristen kan ordren annulleres, og en anden gave vælges."
+        }
+      ],
+      "after": [
+        "[MANGLER: hvordan og hvornår gaverne leveres, fx samlet til jer eller hjem til hver medarbejder]"
+      ],
+      "links": [
+        {
+          "label": "Se Gaveregn.dk",
+          "href": "https://gaveregn.dk/"
+        }
+      ],
+      "cta": {
+        "label": "Tal med os om Gaveregn",
+        "href": "/kontakt/"
+      }
+    },
+    {
+      "type": "features",
+      "heading": "Det aftaler vi **sammen med jer**",
+      "items": [
+        {
+          "title": "Udvalget",
+          "text": "Vi sammensætter udvalget sammen med jer ud fra budget og ønsker, så der er en aftalt ramme om gavevalget."
+        },
+        {
+          "title": "Frist og besked",
+          "text": "Vi afklarer, hvornår medarbejderne skal have valgt, og hvad de skal have besked om sammen med gavebeviset."
+        },
+        {
+          "title": "Levering",
+          "text": "Vi aftaler, hvornår og hvor gaverne skal være fremme. [MANGLER: leveringsmuligheder ved Gaveregn]"
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "heading": "Spørgsmål om **Gaveregn**",
+      "items": [
+        {
+          "question": "Hvad er Gaveregn?",
+          "answer": [
+            "Gaveregn.dk er MarkOns gaveshop til firmajulegaver. Her vælger medarbejderne selv deres julegave fra et udvalg, vi sammensætter sammen med jer."
+          ]
+        },
+        {
+          "question": "Hvordan logger medarbejderne ind?",
+          "answer": [
+            "Med den mail og adgangskode, der står på gavebeviset."
+          ]
+        },
+        {
+          "question": "Kan en medarbejder fortryde sit valg?",
+          "answer": [
+            "Ja. Indtil fristen kan medarbejderen logge ind igen, annullere ordren og vælge en anden gave."
+          ]
+        },
+        {
+          "question": "Hvornår skal vi bestille?",
+          "answer": [
+            "Der skal være tid til, at medarbejderne kan vælge, før gaverne pakkes og leveres. Kontakt os gerne tidligt med jeres ønskede leveringsdato, så aftaler vi en tidsplan. [MANGLER: sidste bestillingsdato]"
+          ]
+        }
+      ],
+      "link": {
+        "label": "Se alle muligheder for julegaver",
+        "href": "/firmajulegaver/"
+      }
+    },
+    {
+      "type": "next",
+      "kicker": "Hvor vil du hen nu?",
+      "items": [
+        {
+          "title": "Få et tilbud på Gaveregn",
+          "text": "Skriv antal og deadline",
+          "href": "/kontakt/",
+          "primary": true
+        },
+        {
+          "title": "Julegaver",
+          "text": "Alle julegaveløsninger",
+          "href": "/firmajulegaver/"
+        },
+        {
+          "title": "Kundegaver",
+          "text": "Tak for samarbejdet",
+          "href": "/firmagaver/kundegaver/"
+        },
+        {
+          "title": "Alle firmagaver",
+          "text": "Firmagaver",
+          "href": "/firmagaver/"
+        }
+      ]
+    }
+  ]
+}

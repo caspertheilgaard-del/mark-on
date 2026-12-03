@@ -3,6 +3,7 @@
 // variant "images" (Employer branding): billedkort (4:5, overskrift i pille, kort tekst under), 3 på række ned til 760 px,
 // så 3 aldrig deler sig i 2+1, og evt. ét link under kortene (regel godkendt af Casper 26. nov. 2026).
 import Media from '../Media.astro';
+import ImageCard from '../ImageCard.astro';
 import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'cards'> }
@@ -44,7 +45,9 @@ const images = block.variant === 'images';
   )}
   {block.gallery.length > 0 && (
     <div class="gallery">
-      {block.gallery.map((img) => <Media {...img} sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 400px" />)}
+      {block.gallery.map(({ title, text, href, linkLabel, ...img }) => title
+        ? <ImageCard title={title} text={text} href={href} linkLabel={linkLabel} image={img} />
+        : <Media {...img} sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 400px" />)}
     </div>
   )}
 </section>

@@ -93,7 +93,11 @@
         },
         {
           "src": "../../assets/images/gaveregn-mobil.avif",
-          "alt": "Gaveshoppen Gaveregn åbnet på en mobiltelefon"
+          "alt": "Gaveshoppen Gaveregn åbnet på en mobiltelefon",
+          "title": "Gaveregn",
+          "text": "Gaveregn er gaveshoppen, hvor medarbejderne selv vælger deres julegave fra et udvalg, vi sammensætter sammen med jer.",
+          "href": "/firmagaver/gaveregn/",
+          "linkLabel": "Læs mere om Gaveregn"
         },
         {
           "alt": "[BILLEDE: INDPAKNING OG JULEKORT]",
