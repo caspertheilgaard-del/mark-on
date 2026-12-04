@@ -1,18 +1,22 @@
 import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { payloadLoader } from './lib/payload-loader';
 
 /*
  * Hver side er en JSON-fil i src/content/sider/ med en liste af sektioner ("blocks").
  * Hver sektionstype har sin egen komponent i src/components/blocks/.
  * Overskrifter kan markere nøgleord med **fed** (vises i Bold 700).
  * Pladsholdere som [ANTAL] og [BILLEDE: ...] bevares synligt, til MarkOn udfylder dem.
+ *
+ * Indholdet redigeres i Payload CMS (mappen cms/). Med PAYLOAD_URL sat henter payloadLoader
+ * siderne og Site derfra ved build; uden PAYLOAD_URL bruges JSON-filerne. Skemaet herunder
+ * tjekker indholdet i begge tilfælde, og felterne skal svare til blokkene i cms/src/blocks/.
  */
 
 const link = z.object({ label: z.string(), href: z.string() });
 
 const sider = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/sider' }),
+  loader: payloadLoader('sider', './src/content/sider'),
   schema: ({ image }) => {
     // Et billede, eller en synlig pladsholder til MarkOn har leveret billedet.
     const media = z.object({
@@ -299,7 +303,7 @@ const sider = defineCollection({
 });
 
 const site = defineCollection({
-  loader: glob({ pattern: '**/*.json', base: './src/content/site' }),
+  loader: payloadLoader('site', './src/content/site'),
   schema: ({ image }) =>
     z.object({
       logo: image(),

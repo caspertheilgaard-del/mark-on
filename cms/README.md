@@ -1,0 +1,99 @@
+# MarkOn CMS (Payload 3)
+
+Indholdet på MarkOn-websitet redigeres her. Websitet er stadig Astro (roden af repoet). Det henter
+siderne, menuen, footeren og billederne fra Payload, når det bygges.
+
+```
+Redaktør → Payload (cms/, Next.js) → "Offentliggør ændringer" → Netlify build hook → Astro bygger sitet
+                 │                                                         │
+          Supabase Postgres + Supabase Storage (S3)             henter fra PAYLOAD_URL ved build
+```
+
+- **Sider**: én side pr. URL. Den består af sektioner (24 bloktyper, de samme som i `src/content.config.ts`).
+- **Medier**: billeder. Alt-tekst er påkrævet.
+- **Site**: logo, menu og mega menu, kontakt, footer og medarbejdere (svarer til `src/content/site/site.json`).
+- **Brugere**: rollerne *Admin* (alt, også brugere og sletning af sider) og *Redaktør* (redigere og udgive indhold).
+- **Kladder og versioner**: "Gem kladde" ændrer ikke websitet. "Offentliggør ændringer" udgiver og kalder Netlifys build hook. Tidligere udgaver ligger under fanen Versioner.
+
+## Opsætning, trin for trin
+
+Der er to sites på Netlify:
+
+| Netlify-site | Base directory | Hvad |
+|---|---|---|
+| **markon-dk** (findes) | *(roden)* | Astro-websitet |
+| **markon-cms** (nyt) | `cms` | Payload admin og API |
+
+1. **Supabase**: opret et projekt (region EU, fx Frankfurt). Under *Storage* opretter du en bucket, der hedder `medier`. Slå *Public bucket* fra, så Payload står for adgangen.
+2. **Netlify, nyt site til CMS'et**: *Add new site → Import an existing project →* vælg repoet `caspertheilgaard-del/mark-on`. Sæt *Base directory* til `cms`. Build-kommando og publish-mappe kommer fra `cms/netlify.toml`.
+3. Sæt miljøvariablerne for **markon-cms** (tabellen herunder) og deploy. Første build kører databasemigrationen og opretter tabellerne i Supabase.
+4. Åbn `https://<markon-cms>.netlify.app/admin` og opret den første bruger. Den bliver automatisk *Admin*.
+5. **Flyt indholdet ind én gang** fra din egen computer (kræver Node 22.23.5+):
+   ```bash
+   cd cms
+   npm install
+   cp .env.example .env   # udfyld med de samme værdier som på Netlify (markon-cms)
+   npm run import
+   ```
+   Scriptet tæller bagefter sider, sektioner og billeder i filerne og i Payload og skriver *OK* eller *AFVIGER*. Det kan køres igen: det sletter sider og medier i Payload og importerer forfra, men brugerne bevares. Build hooket kaldes ikke under importen.
+6. Sæt `PAYLOAD_URL` og opret build hooket for **markon-dk** (tabellen herunder), og sæt `NETLIFY_BUILD_HOOK_URL` på **markon-cms**.
+7. Tryk *Trigger deploy* på **markon-dk**. Byggeloggen skal vise `Hentede 27 sider fra Payload`.
+
+Indtil `PAYLOAD_URL` er sat, bygger **markon-dk** fra JSON-filerne i repoet som hidtil.
+
+## Miljøvariabler
+
+Sættes i Netlify under *Site configuration → Environment variables → Add a variable*. Vælg *Contains secret values*, hvor der står **hemmelig**.
+
+### markon-cms (Payload)
+
+| Variabel | Værdi | Hvor du finder den |
+|---|---|---|
+| `DATABASE_URI` | `postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres` **(hemmelig)** | Supabase → projektet → *Connect* (knappen øverst) → *Connection string* → **Session pooler**. Erstat `[YOUR-PASSWORD]` med databasens adgangskode. Har du glemt den: *Project Settings → Database → Reset database password*. Brug Session pooler (ikke *Direct connection*), fordi Netlify ikke kan bruge IPv6. |
+| `PAYLOAD_SECRET` | En lang tilfældig streng, mindst 32 tegn **(hemmelig)** | Lav den selv, fx med `openssl rand -hex 32` i en terminal. Skift den ikke senere: så bliver alle logget ud. |
+| `PAYLOAD_PUBLIC_SERVER_URL` | `https://<markon-cms>.netlify.app` (uden `/` til sidst) | CMS-sitets adresse i Netlify (*Site overview*), eller dit eget domæne, hvis du sætter et på. |
+| `S3_BUCKET` | `medier` | Navnet på bucketen fra trin 1 (Supabase → *Storage*). |
+| `S3_ENDPOINT` | `https://<ref>.supabase.co/storage/v1/s3` | Supabase → *Project Settings → Storage → S3 Connection → Endpoint*. |
+| `S3_REGION` | fx `eu-central-1` | Samme sted: *S3 Connection → Region*. |
+| `S3_ACCESS_KEY_ID` | Access key ID **(hemmelig)** | Supabase → *Project Settings → Storage → S3 Access Keys → New access key*. Nøglen vises kun én gang. |
+| `S3_SECRET_ACCESS_KEY` | Secret access key **(hemmelig)** | Samme sted som `S3_ACCESS_KEY_ID`. |
+| `NETLIFY_BUILD_HOOK_URL` | `https://api.netlify.com/build_hooks/<id>` **(hemmelig)** | Netlify → **markon-dk** (websitet, ikke CMS'et) → *Site configuration → Build & deploy → Continuous deployment → Build hooks → Add build hook*. Kald den fx "Payload". Branch: `main`. |
+
+`NODE_VERSION` (22) står allerede i `cms/netlify.toml`. Payload kræver Node 22.23.5 eller nyere, og Netlify bruger den nyeste 22.x.
+
+### markon-dk (Astro-websitet)
+
+| Variabel | Værdi | Hvor du finder den |
+|---|---|---|
+| `PAYLOAD_URL` | `https://<markon-cms>.netlify.app` (uden `/` til sidst) | Samme adresse som `PAYLOAD_PUBLIC_SERVER_URL` ovenfor. Uden den bygger sitet fra JSON-filerne i repoet. |
+
+Websitet læser kun udgivet indhold, og det er offentligt, så der skal ingen nøgle til.
+
+## Lokal udvikling
+
+```bash
+cd cms
+cp .env.example .env    # DATABASE_URI til en lokal Postgres; uden S3_BUCKET gemmes billeder i cms/media
+npm install
+npm run dev             # http://localhost:3000/admin
+npm run import          # første gang: indholdet fra src/content/ ind i Payload
+```
+
+Byg websitet mod den lokale Payload fra roden: `PAYLOAD_URL=http://localhost:3000 npm run build`.
+
+## Når datamodellen ændres
+
+Blokkene i `cms/src/blocks/index.ts` og zod-skemaet i `src/content.config.ts` skal have de samme felter.
+Ændrer du et felt:
+
+1. Ret blokken i `cms/src/blocks/index.ts` og skemaet og komponenten i Astro (`src/components/blocks/`).
+2. `cd cms && npm run migrate:create -- <navn>` laver en migration. Commit den. Netlify kører den ved næste build.
+3. `npm run generate:types` og `npm run generate:importmap`.
+
+To konventioner holder formatet ens begge veje. Astro-loaderen (`src/lib/payload-loader.ts`) pakker dem ud igen:
+- En liste af tekster (fx `body`) er i Payload et array med feltet `linje`.
+- En liste af billeder (fx muleposerne) er et array med feltet `billede`.
+
+## Bevis for at websitet er uændret
+
+Se [docs/payload/sammenligning.md](../docs/payload/sammenligning.md): alle 266 filer i `dist/` og 81 skærmbilleder var ens før og efter flytningen.
