@@ -1,0 +1,36 @@
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook, PayloadRequest } from 'payload'
+
+/*
+ * Når en side eller Site udgives ("Offentliggør ændringer", ikke "Gem kladde"), kaldes Netlifys build hook,
+ * så Astro-sitet bygges igen med det nye indhold. URL'en står i NETLIFY_BUILD_HOOK_URL.
+ * Importscriptet slår kaldet fra med req.context.skipBuildHook.
+ */
+async function triggerBuild(req: PayloadRequest, reason: string) {
+  const url = process.env.NETLIFY_BUILD_HOOK_URL
+  if (!url || req.context?.skipBuildHook) return
+  try {
+    const title = encodeURIComponent(`Payload: ${reason}`)
+    const res = await fetch(`${url}${url.includes('?') ? '&' : '?'}trigger_title=${title}`, { method: 'POST' })
+    if (!res.ok) req.payload.logger.error(`Netlify build hook svarede ${res.status}`)
+    else req.payload.logger.info(`Netlify build startet (${reason})`)
+  } catch (err) {
+    req.payload.logger.error({ err, msg: 'Netlify build hook kunne ikke kaldes' })
+  }
+}
+
+const isPublished = (doc: { _status?: string | null } | undefined) => doc?._status === 'published'
+
+export const buildOnPublish: CollectionAfterChangeHook = async ({ doc, req, collection }) => {
+  if (isPublished(doc)) await triggerBuild(req, `${collection.slug} udgivet (${doc.url ?? doc.id})`)
+  return doc
+}
+
+export const buildOnDelete: CollectionAfterDeleteHook = async ({ doc, req, collection }) => {
+  if (isPublished(doc)) await triggerBuild(req, `${collection.slug} slettet (${doc.url ?? doc.id})`)
+  return doc
+}
+
+export const buildOnGlobalPublish: GlobalAfterChangeHook = async ({ doc, req, global }) => {
+  if (isPublished(doc)) await triggerBuild(req, `${global.slug} udgivet`)
+  return doc
+}
