@@ -1,0 +1,128 @@
+{
+  "url": "/firmagaver/julekalendere/",
+  "seo": {
+    "title": "Julekalendere til virksomheder | MarkOn",
+    "description": "Julekalendere fra Bülow og Summerbird og julekalendere lavet specielt til jeres virksomhed. Se kataloget, eller skriv til MarkOn."
+  },
+  "menu": "Firmagaver",
+  "breadcrumbs": [
+    {
+      "label": "Forside",
+      "href": "/"
+    },
+    {
+      "label": "Firmagaver",
+      "href": "/firmagaver/"
+    },
+    {
+      "label": "Julegaver",
+      "href": "/firmajulegaver/"
+    },
+    {
+      "label": "Julekalendere"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hero",
+      "variant": "standard",
+      "eyebrow": "Firmajulegaver",
+      "heading": "**Julekalendere** til jeres virksomhed",
+      "body": [
+        "[MANGLER: indledning om julekalendere fra MarkOn, 2-3 sætninger]"
+      ],
+      "ctas": [
+        {
+          "label": "Få et tilbud på julekalendere",
+          "href": "/kontakt/"
+        }
+      ],
+      "media": {
+        "kind": "pair",
+        "align": "end",
+        "maxWidth": 440,
+        "items": [
+          {
+            "image": {
+              "alt": "[BILLEDE: JULEKALENDER]",
+              "placeholder": "[BILLEDE: JULEKALENDER]"
+            },
+            "shape": "tall",
+            "grow": 1,
+            "offsetBottom": 0,
+            "dot": true,
+            "shadow": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "features",
+      "heading": "To slags **julekalendere**",
+      "items": [
+        {
+          "title": "Fra Bülow og Summerbird",
+          "text": "[MANGLER: tekst om julekalenderne fra Bülow og Summerbird]"
+        },
+        {
+          "title": "Lavet specielt til jeres virksomhed",
+          "text": "[MANGLER: tekst om julekalendere, der laves specielt til den enkelte virksomhed]"
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "heading": "Se **kataloget**",
+      "body": [
+        "[MANGLER: kort tekst om kataloget med julekalendere og kundegaver]"
+      ],
+      "link": {
+        "label": "Se kataloget med julekalendere og kundegaver",
+        "href": "https://indd.adobe.com/view/46652411-7e9e-4385-9acf-2541d376a040"
+      }
+    },
+    {
+      "type": "faq",
+      "heading": "Spørgsmål om **julekalendere**",
+      "items": [
+        {
+          "question": "[MANGLER: spørgsmål om julekalendere]",
+          "answer": [
+            "[MANGLER: svar fra MarkOn]"
+          ]
+        }
+      ],
+      "link": {
+        "label": "Se alle muligheder for julegaver",
+        "href": "/firmajulegaver/"
+      }
+    },
+    {
+      "type": "next",
+      "kicker": "Hvor vil du hen nu?",
+      "items": [
+        {
+          "title": "Få et tilbud på julekalendere",
+          "text": "Skriv antal og deadline",
+          "href": "/kontakt/",
+          "primary": true
+        },
+        {
+          "title": "Julegaver",
+          "text": "Alle julegaveløsninger",
+          "href": "/firmajulegaver/"
+        },
+        {
+          "title": "Gaveregn",
+          "text": "Medarbejderne vælger selv",
+          "href": "/firmagaver/gaveregn/"
+        },
+        {
+          "title": "Alle firmagaver",
+          "text": "Firmagaver",
+          "href": "/firmagaver/"
+        }
+      ]
+    }
+  ]
+}
