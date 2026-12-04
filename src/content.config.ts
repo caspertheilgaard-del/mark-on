@@ -70,7 +70,8 @@ const sider = defineCollection({
       body: z.array(z.string()).default([]),
       cards: z.array(z.object({ heading: z.string(), body: z.array(z.string()), link: link.optional(), image: media.optional() })).default([]),
       link: link.optional().describe('Link under kortene (variant images)'),
-      gallery: z.array(media).default([]),
+      // Et billede i galleriet kan have overskrift i pille, tekst og link (som billedkort, der leder videre).
+      gallery: z.array(media.extend({ title: z.string().optional(), text: z.string().optional(), href: z.string().optional(), linkLabel: z.string().optional() })).default([]),
     });
 
     const tiles = z.object({
