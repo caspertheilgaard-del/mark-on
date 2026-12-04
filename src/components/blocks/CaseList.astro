@@ -18,7 +18,7 @@ const { block } = Astro.props;
             {c.hoverText && <span class="ov" aria-hidden="true"><span>{c.hoverText}</span></span>}
           </span>
           <span class="line">
-            <span><strong>{c.customer}</strong> · {c.result}</span>
+            <span><strong>{c.customer}</strong>{c.result && <> · {c.result}</>}</span>
             {c.href && <span class="lnk">{c.linkLabel} <span class="arr" aria-hidden="true">→</span></span>}
           </span>
           {c.hoverText && <span class="touch">{c.hoverText}</span>}

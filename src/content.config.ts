@@ -153,7 +153,7 @@ const sider = defineCollection({
       items: z.array(
         z.object({
           customer: z.string(),
-          result: z.string(),
+          result: z.string().optional(),
           hoverText: z.string().optional().describe('Kort tekst, der toner frem på billedet ved mouse-over (på touch under linjen)'),
           href: z.string().optional(),
           linkLabel: z.string().default('Se casen'),
