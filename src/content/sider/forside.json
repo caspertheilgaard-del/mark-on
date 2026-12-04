@@ -190,22 +190,23 @@
       },
       "items": [
         {
-          "title": "Keepit · Julegave",
-          "text": "[KORT OM CASEN: OPGAVE, ANTAL OG TID]",
+          "title": "Bech-Bruun",
+          "text": "[KORT OM CASEN]",
           "href": "#",
           "image": {
-            "src": "../../assets/images/faef2588aada4d1845fca61180e61b99.jpg",
-            "alt": "Gavesæt med flaske, krus og æske"
+            "src": "../../assets/images/bech-bruun-computersleeve.avif",
+            "alt": "Sort computersleeve med Bech-Bruuns logo og teksten To the Point. Together."
           },
           "size": "large"
         },
         {
-          "title": "Norlys Energy",
-          "text": "[KORT OM CASEN]",
+          "title": "Keepit · Julegave",
+          "text": "[KORT OM CASEN: OPGAVE, ANTAL OG TID]",
           "href": "#",
           "image": {
-            "src": "../../assets/images/b544b0965caa3888485ba28f507ac933.jpg",
-            "alt": "Pastilæske med Norlys Energy Trading logo"
+            "src": "../../assets/images/keepit-julegave.avif",
+            "alt": "Keepit-julegave med hovedtelefoner, mulepose og julekort",
+            "position": "50% 35%"
           },
           "size": "small"
         },
@@ -221,12 +222,12 @@
           "size": "small"
         },
         {
-          "title": "Bech-Bruun",
+          "title": "Norlys Energy",
           "text": "[KORT OM CASEN]",
           "href": "#",
           "image": {
-            "src": "../../assets/images/6dc18bbe0f583acb25d290b008a572e7.jpg",
-            "alt": "Mulepose med tryk"
+            "src": "../../assets/images/b544b0965caa3888485ba28f507ac933.jpg",
+            "alt": "Pastilæske med Norlys Energy Trading logo"
           },
           "size": "wide"
         }
