@@ -32,8 +32,8 @@
       "media": {
         "kind": "image",
         "image": {
-          "src": "../../assets/images/faef2588aada4d1845fca61180e61b99.jpg",
-          "alt": "Gavesæt med drikkedunk, krus og æske"
+          "src": "../../assets/images/firmagaver-tre-gaver.avif",
+          "alt": "Gave med sløjfe, bordlampe og foldet sengetøj i varmt lys"
         }
       }
     },
@@ -48,8 +48,8 @@
         {
           "title": "Julegaver",
           "image": {
-            "src": "../../assets/images/faef2588aada4d1845fca61180e61b99.jpg",
-            "alt": "Gavesæt til jul"
+            "src": "../../assets/images/firmagaver-julegaver-udvalg.avif",
+            "alt": "Julegave med rød sløjfe, drikkeflaske, chokolade og plaid"
           },
           "text": "Sig tak for årets indsats med en julegave til medarbejdere, kunder eller samarbejdspartnere. Vi hjælper jer med at finde gaver, der passer til modtagerne og jeres budget, og planlægger indpakning og levering sammen med jer.",
           "linkLabel": "Se mulighederne for julegaver",
@@ -58,8 +58,8 @@
         {
           "title": "Kundegaver",
           "image": {
-            "src": "../../assets/images/b544b0965caa3888485ba28f507ac933.jpg",
-            "alt": "Pastilæske med kundens logo"
+            "src": "../../assets/images/firmagaver-kundegaver.avif",
+            "alt": "Vin, chokolade og delikatesser samlet som kundegave"
           },
           "text": "En kundegave kan markere et godt samarbejde, afslutningen på et projekt eller en særlig anledning. Vi rådgiver om gaver, der passer til relationen og giver jer mulighed for at sende en personlig tak.",
           "linkLabel": "Få inspiration til kundegaver",
@@ -68,22 +68,22 @@
         {
           "title": "Sæsongaver til påske og sommer",
           "image": {
-            "src": "../../assets/images/8bb3a7273f669f5d5f55c027b5d7dfb9.jpg",
-            "alt": "Drikkedunk i sommersol"
+            "src": "../../assets/images/firmagaver-paaskeaeg.avif",
+            "alt": "Påskeæg fra Lakrids by Bülow med lime-lakrids"
           },
           "text": "En påskehilsen eller en sommergave kan være en anledning til at vise medarbejdere og samarbejdspartnere, at I sætter pris på dem. Vi hjælper med at finde gaver, der passer til sæsonen og kan nydes i ferien eller bruges i hverdagen.",
           "linkLabel": "Se sæsongaver til påske og sommer",
           "href": "/firmagaver/saesongaver/"
         },
         {
-          "title": "Barselsgaver",
+          "title": "En lille ekstra ting",
           "image": {
-            "alt": "Barselsgave",
-            "placeholder": "[BILLEDE: BARSELSGAVE]"
+            "src": "../../assets/images/firmagaver-lille-ekstra.avif",
+            "alt": "Pakke med en strikbluse og en pose Wally and Whiz-vingummi"
           },
-          "text": "Giv en kollega en personlig hilsen, når familien vokser. Vi hjælper jer med at vælge en barselsgave, der passer til anledningen, og tænker gerne kort og indpakning med i løsningen.",
-          "linkLabel": "Se mulighederne for barselsgaver",
-          "href": "/firmagaver/barselsgaver/"
+          "text": "Et bolche eller en pastil i pakken gør leveringen lidt mere personlig. Med jeres logo på æsken, papiret eller etiketten er det tydeligt, hvem den lille ekstra ting kommer fra.",
+          "linkLabel": "Se en lille ekstra ting",
+          "href": "/merchandise/en-lille-ekstra-ting/"
         },
         {
           "title": "Jubilæumsgaver",
@@ -98,8 +98,8 @@
         {
           "title": "Shopløsninger",
           "image": {
-            "alt": "Gaveshop",
-            "placeholder": "[BILLEDE: GAVESHOP]"
+            "src": "../../assets/images/firmagaver-shoploesning.avif",
+            "alt": "Gaveshop til julegaver åbnet på en mobiltelefon"
           },
           "text": "Vil I give modtagerne mulighed for selv at vælge deres gave? Vi hjælper jer med at afklare mulighederne for en shopløsning og et gaveudvalg, der passer til jeres budget og anledning.",
           "linkLabel": "Læs om shopløsninger til firmagaver",
