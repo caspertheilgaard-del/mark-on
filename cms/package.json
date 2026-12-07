@@ -13,7 +13,8 @@
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
-    "import": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/import.ts"
+    "import": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/import.ts",
+    "import:foerste-gang": "cross-env NODE_OPTIONS=--no-deprecation IMPORT_KUN_HVIS_TOM=1 payload run scripts/import.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",
