@@ -1,9 +1,26 @@
 ---
+import { getEntry } from 'astro:content';
+import type { CollectionEntry } from 'astro:content';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-interface Props { title: string; description: string; current?: string; scale?: 'standard' | 'large' }
-const { title, description, current, scale = 'standard' } = Astro.props;
+import PreviewBar from '../components/PreviewBar.astro';
+import { abs, isPreview, jsonLd, ogImage } from '../lib/seo';
+interface Props {
+  title: string;
+  description: string;
+  current?: string;
+  scale?: 'standard' | 'large';
+  page?: CollectionEntry<'sider'>['data'];
+}
+const { title, description, current, scale = 'standard', page } = Astro.props;
+const site = (await getEntry('site', 'site'))!.data;
+const seo = page?.seo;
+const canonical = abs(site, seo?.canonical || Astro.url.pathname);
+const noindex = Boolean(seo?.noindex) || isPreview;
+const og = page ? await ogImage(page, site) : undefined;
+const ld = page ? await jsonLd(page, site, canonical, og?.url) : undefined;
+const plain = (s: string) => s.replace(/\*\*/g, '');
 ---
 <!doctype html>
 <html lang="da">
@@ -12,7 +29,19 @@ const { title, description, current, scale = 'standard' } = Astro.props;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={Astro.url.pathname} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.seo.siteName} />
+    <meta property="og:locale" content="da_DK" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:title" content={plain(seo?.ogTitle || title)} />
+    <meta property="og:description" content={plain(seo?.ogDescription || description)} />
+    {og && <meta property="og:image" content={og.url} />}
+    {og && <meta property="og:image:width" content={String(og.width)} />}
+    {og && <meta property="og:image:height" content={String(og.height)} />}
+    <meta name="twitter:card" content={og ? 'summary_large_image' : 'summary'} />
+    {ld && <script type="application/ld+json" set:html={ld} />}
   </head>
   <body>
     <a class="skip-link" href="#indhold">Gå til indhold</a>
@@ -21,5 +50,6 @@ const { title, description, current, scale = 'standard' } = Astro.props;
       <slot />
     </main>
     <Footer />
+    {isPreview && <PreviewBar />}
   </body>
 </html>

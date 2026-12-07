@@ -8,11 +8,16 @@ import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'cards'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h2';
+const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefined;
+const Sub = block.subheadingLevel ?? 'h3';
+const subH = block.subheadingLevel && block.subheadingLevel !== 'h3' ? 'h3' : undefined;
 const images = block.variant === 'images';
 ---
 <section class="container sec" style="--pt:0px;--pb:128px">
   <div class="text-col intro" style={`margin-bottom:${block.cards.length ? 56 : 40}px`}>
-    <h2 class="h2" set:html={rich(block.heading)} />
+    <Main data-h={mainH} class="h2" set:html={rich(block.heading)} />
     {block.body.map((p) => <p class="body-text">{p}</p>)}
   </div>
   {images && block.cards.length > 0 && (
@@ -21,7 +26,7 @@ const images = block.variant === 'images';
         <li>
           <div class="pic">
             {card.image && <Media {...card.image} ratio="4 / 5" sizes="(max-width: 760px) 100vw, 400px" />}
-            <h3 class="ttl">{card.heading}</h3>
+            <Sub data-h={subH} class="ttl">{card.heading}</Sub>
           </div>
           {card.body.map((p) => <p class="txt">{p}</p>)}
         </li>
@@ -33,7 +38,7 @@ const images = block.variant === 'images';
     <div class="cards">
       {block.cards.map((card) => (
         <div class="card">
-          <h3>{card.heading}</h3>
+          <Sub data-h={subH}>{card.heading}</Sub>
           {card.body.map((p) => <p>{p}</p>)}
           {card.link && (() => {
             const ext = /^https?:\/\//.test(card.link.href);
@@ -46,7 +51,7 @@ const images = block.variant === 'images';
   {block.gallery.length > 0 && (
     <div class="gallery">
       {block.gallery.map(({ title, text, href, linkLabel, ...img }) => title
-        ? <ImageCard title={title} text={text} href={href} linkLabel={linkLabel} image={img} />
+        ? <ImageCard title={title} text={text} href={href} linkLabel={linkLabel} image={img} level={Sub} dataH={subH} />
         : <Media {...img} sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 400px" />)}
     </div>
   )}
@@ -55,9 +60,9 @@ const images = block.variant === 'images';
 <style>
   .cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: stretch; }
   .card { background: var(--c-surface); border-radius: var(--radius); padding: 36px 36px 40px; }
-  .card h3 { margin: 0 0 12px; font-size: 22px; font-weight: 600; color: var(--c-text); }
+  .card h3, .card [data-h="h3"] { margin: 0 0 12px; font-size: 22px; font-weight: 600; color: var(--c-text); }
   .card p { margin: 12px 0 0; font-size: 16px; line-height: var(--lh-body); }
-  .card h3 + p { margin-top: 0; }
+  .card h3 + p, .card [data-h="h3"] + p { margin-top: 0; }
   .card .card-link { margin-top: 20px; }
   .gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px; margin-top: 32px; }
   /* To billeder i galleriet: samme størrelse som ved tre, venstrestillet; én kolonne på mobil (Bech-Bruun-casen, ønske oe-20261127085746-ugy3 runde 4) */

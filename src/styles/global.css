@@ -191,3 +191,8 @@ mark.mangler {
   background: #39ff14; color: #000; font-weight: 700; padding: 0.05em 0.25em; border-radius: 0;
   box-decoration-break: clone; -webkit-box-decoration-break: clone;
 }
+
+/* "Skjul på mobil/tablet" fra CMS'et (sektioner og billeder). Mobil: op til 640 px. Tablet: 641-1100 px. */
+.blok { display: contents; }
+@media (max-width: 640px) { .skjul-mobil { display: none !important; } }
+@media (min-width: 641px) and (max-width: 1100px) { .skjul-tablet { display: none !important; } }

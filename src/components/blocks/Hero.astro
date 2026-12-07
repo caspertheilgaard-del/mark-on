@@ -5,13 +5,16 @@ import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'hero'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h1';
+const mainH = block.headingLevel && block.headingLevel !== 'h1' ? 'h1' : undefined;
 const { variant, media } = block;
 const ratio = { portrait: '3 / 4', tall: '4 / 5', circle: '1 / 1' } as const;
 ---
 <section class:list={['container', 'sec', 'hero', variant]} style="--pt:56px;--pb:128px">
   <div class="text">
     {block.eyebrow && <p class="kicker eyebrow">{block.eyebrow}</p>}
-    <h1 class="h1" set:html={rich(block.heading)} />
+    <Main data-h={mainH} class="h1" set:html={rich(block.heading)} />
     {block.body.map((p) => <p class="lead">{p}</p>)}
     {block.stats && (
       <dl class="stats">

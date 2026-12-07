@@ -4,18 +4,23 @@ import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'values'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h2';
+const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefined;
+const Sub = block.subheadingLevel ?? 'h3';
+const subH = block.subheadingLevel && block.subheadingLevel !== 'h3' ? 'h3' : undefined;
 const delay = (i: number) => (-0.5 + i * 1.1).toFixed(1) + 's';
 ---
 <section class="band">
   <div class="container band-inner wrap" style="--pt:120px;--pb:120px">
     <div class="left">
-      <h2 class="h2" set:html={rich(block.heading)} />
+      <Main data-h={mainH} class="h2" set:html={rich(block.heading)} />
       <p class="lead">{block.text}</p>
-      <h3 class="story-h">{block.storyHeading}</h3>
+      <Sub data-h={subH} class="story-h">{block.storyHeading}</Sub>
       <p class="story">{block.story}</p>
     </div>
     <div class="right">
-      <h3 class="proc-h">{block.processHeading}</h3>
+      <Sub data-h={subH} class="proc-h">{block.processHeading}</Sub>
       <div class="line-wrap">
         <svg aria-hidden="true" viewBox="0 0 8 400" preserveAspectRatio="none" class="vline">
           <line x1="4" y1="0" x2="4" y2="400" stroke="var(--c-line-process)" stroke-width="3" vector-effect="non-scaling-stroke"></line>

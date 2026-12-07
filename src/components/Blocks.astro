@@ -38,5 +38,9 @@ const { blocks } = Astro.props;
 ---
 {blocks.map((block) => {
   const Component = components[block.type] as any;
-  return <Component block={block} />;
+  // "Skjul på mobil/tablet" fra CMS'et: en usynlig indpakning, kun når det er valgt.
+  const hide = block.hideOn ?? [];
+  return hide.length
+    ? <div class:list={['blok', { 'skjul-mobil': hide.includes('mobile'), 'skjul-tablet': hide.includes('tablet') }]}><Component block={block} /></div>
+    : <Component block={block} />;
 })}

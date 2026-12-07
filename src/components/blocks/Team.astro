@@ -4,17 +4,22 @@ import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'team'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h2';
+const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefined;
+const Sub = block.subheadingLevel ?? 'h3';
+const subH = block.subheadingLevel && block.subheadingLevel !== 'h3' ? 'h3' : undefined;
 ---
 <section class="container sec" style="--pt:136px;--pb:120px">
   <div class="head">
-    <h2 class="h2" set:html={rich(block.heading)} />
+    <Main data-h={mainH} class="h2" set:html={rich(block.heading)} />
     <p>{block.text}</p>
   </div>
   <ul class="four">
     {block.members.map((m) => (
       <li>
         <Media {...m.photo} ratio="3 / 4" sizes="(max-width: 760px) 100vw, 300px" />
-        <h3>{m.name}</h3>
+        <Sub data-h={subH}>{m.name}</Sub>
         <p class="role">{m.role}</p>
         <a class="go" href={m.link.href}>{m.link.label} <span class="arr" aria-hidden="true">→</span></a>
       </li>
@@ -27,7 +32,7 @@ const { block } = Astro.props;
   .head p { margin: 0; max-width: 380px; font-size: var(--fs-body); line-height: var(--lh-body); }
   .four { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px; align-items: start; }
   li:nth-child(even) { margin-top: 56px; }
-  h3 { margin: 18px 0 2px; font-size: 18px; font-weight: 600; }
+  h3, [data-h="h3"] { margin: 18px 0 2px; font-size: 18px; font-weight: 600; }
   .role { margin: 0 0 10px; font-size: 14px; }
   .go { font-size: 14px; }
   @media (max-width: 1100px) { .four { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

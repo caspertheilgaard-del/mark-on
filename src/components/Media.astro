@@ -16,14 +16,15 @@ interface Props {
   shadow?: boolean;
   class?: string;
   style?: string;
+  hideOn?: ('mobile' | 'tablet')[];
 }
 const {
   src, alt, placeholder, background = 'sand', position, ratio = '4 / 5', circle = false,
   widths = [400, 600, 880], sizes = '(max-width: 640px) 100vw, 440px', eager = false, shadow = false,
-  class: cls, style = '',
+  class: cls, style = '', hideOn = [],
 } = Astro.props;
 const css = `aspect-ratio:${ratio};${position ? `object-position:${position};` : ''}${style}`;
-const classes = ['media', { shadow, circle, white: background === 'white' }, cls];
+const classes = ['media', { shadow, circle, white: background === 'white', 'skjul-mobil': hideOn.includes('mobile'), 'skjul-tablet': hideOn.includes('tablet') }, cls];
 ---
 {src
   ? <Image class:list={classes} src={src} alt={alt} widths={widths} sizes={sizes} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : undefined} style={css} />

@@ -7,10 +7,15 @@ import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'carousel'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h2';
+const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefined;
+const Sub = block.subheadingLevel ?? 'h3';
+const subH = block.subheadingLevel && block.subheadingLevel !== 'h3' ? 'h3' : undefined;
 ---
 <section class="container sec" style="--pt:0px;--pb:136px" aria-roledescription="karrusel" aria-label={block.heading.replace(/\*\*/g, '')} data-carousel>
   <div class="text-col intro">
-    <h2 class="h2" set:html={rich(block.heading)} />
+    <Main data-h={mainH} class="h2" set:html={rich(block.heading)} />
     {block.body.map((p) => <p class="body-text">{p}</p>)}
   </div>
   <div class="stage">
@@ -19,7 +24,7 @@ const { block } = Astro.props;
         <li class="card" aria-roledescription="kort" aria-label={`${i + 1} af ${block.items.length}: ${item.title}`}>
           <div class="pic">
             <Media {...item.image} ratio="4 / 5" widths={[300, 600]} sizes="(max-width: 640px) 80vw, (max-width: 1100px) 45vw, 380px" />
-            <h3 class="ttl">{item.title}</h3>
+            <Sub data-h={subH} class="ttl">{item.title}</Sub>
           </div>
           <p class="txt">{item.text}</p>
         </li>

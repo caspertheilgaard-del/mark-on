@@ -4,11 +4,14 @@ import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'split'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h2';
+const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefined;
 ---
 <section class="band">
   <div class="container band-inner wrap" style="--pt:112px;--pb:112px">
     <div class="left">
-      <h2 class="h2" set:html={rich(block.heading)} />
+      <Main data-h={mainH} class="h2" set:html={rich(block.heading)} />
       <p class="intro">{block.text}</p>
     </div>
     <div class="two">

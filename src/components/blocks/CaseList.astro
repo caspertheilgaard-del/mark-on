@@ -6,9 +6,12 @@ import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'caseList'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h2';
+const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefined;
 ---
 <section class="container sec" style="--pt:0px;--pb:120px">
-  {block.heading && <h2 class="h2 head" set:html={rich(block.heading)} />}
+  {block.heading && <Main data-h={mainH} class="h2 head" set:html={rich(block.heading)} />}
   <ul class:list={["grid", { four: block.items.length === 4 }]} role="list">
     {block.items.map((c) => {
       const line = (

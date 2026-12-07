@@ -16,17 +16,22 @@ import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'staff'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h2';
+const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefined;
+const Sub = block.subheadingLevel ?? 'h3';
+const subH = block.subheadingLevel && block.subheadingLevel !== 'h3' ? 'h3' : undefined;
 const groups = (await getEntry('site', 'site'))!.data.staff;
 ---
 <section class="container sec" style="--pt:120px;--pb:120px">
   <div class="head">
-    <h2 class="h2" set:html={rich(block.heading)} />
+    <Main data-h={mainH} class="h2" set:html={rich(block.heading)} />
     {block.text && <p>{block.text}</p>}
   </div>
   <div class="groups">
   {groups.map((g) => (
     <div class="group">
-      <h3 class="kicker">{g.title}</h3>
+      <Sub data-h={subH} class="kicker">{g.title}</Sub>
       <ul class="people" role="list">
         {g.people.map((p) => (
           <li>

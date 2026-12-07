@@ -5,13 +5,16 @@ import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'band'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h2';
+const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefined;
 const large = block.variant === 'large';
 const hasAfter = Boolean(block.steps && (block.after.length || block.cta || block.links.length));
 ---
 <section class="band">
   <div class:list={['container', 'band-inner', block.variant]} style={large ? '--pt:120px;--pb:112px' : ''}>
     <div class="text-col intro" style={block.steps && !large ? 'margin-bottom:32px' : ''}>
-      <h2 class="h2" set:html={rich(block.heading)} />
+      <Main data-h={mainH} class="h2" set:html={rich(block.heading)} />
       {block.body.map((p) => <p class="body-text">{p}</p>)}
     </div>
     {block.lead && <p class="lead-in">{block.lead}</p>}

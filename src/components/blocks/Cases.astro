@@ -5,10 +5,13 @@ import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'cases'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h2';
+const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefined;
 ---
 <section aria-labelledby="cases-heading">
   <div class="container band-inner head" style="--pt:120px;--pb:48px">
-    <h2 class="h2" id="cases-heading" set:html={rich(block.heading)} />
+    <Main data-h={mainH} class="h2" id="cases-heading" set:html={rich(block.heading)} />
     <a class="go" href={block.link.href}>{block.link.label} <span class="arr" aria-hidden="true">→</span></a>
   </div>
   <div class="cases">

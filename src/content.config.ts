@@ -19,7 +19,17 @@ const sider = defineCollection({
   loader: payloadLoader('sider', './src/content/sider'),
   schema: ({ image }) => {
     // Et billede, eller en synlig pladsholder til MarkOn har leveret billedet.
+    // Fælles for alle sektioner: overskriftsniveau (udseendet ændres ikke) og "skjul på mobil/tablet".
+    const level = z.enum(['h1', 'h2', 'h3', 'h4', 'h5', 'h6']);
+    const hideOn = z.array(z.enum(['mobile', 'tablet'])).default([]);
+    const common = {
+      headingLevel: level.optional().describe('Niveau for sektionens overskrift'),
+      subheadingLevel: level.optional().describe('Niveau for overskrifterne i kort, punkter og FAQ'),
+      hideOn,
+    };
+
     const media = z.object({
+      hideOn,
       src: image().optional(),
       alt: z.string(),
       placeholder: z.string().optional(),
@@ -28,7 +38,7 @@ const sider = defineCollection({
     });
 
     const hero = z.object({
-      type: z.literal('hero'),
+      type: z.literal('hero'), ...common,
       variant: z.enum(['standard', 'large', 'front']).default('standard'),
       eyebrow: z.string().optional(),
       heading: z.string(),
@@ -67,7 +77,7 @@ const sider = defineCollection({
     });
 
     const cards = z.object({
-      type: z.literal('cards'),
+      type: z.literal('cards'), ...common,
       // boxes: hvide tekstkort i to kolonner. images: billedkort (4:5, overskrift i pille, tekst under), 3 på række ned til 760 px (aldrig 2+1).
       variant: z.enum(['boxes', 'images']).default('boxes'),
       heading: z.string(),
@@ -79,7 +89,7 @@ const sider = defineCollection({
     });
 
     const tiles = z.object({
-      type: z.literal('tiles'),
+      type: z.literal('tiles'), ...common,
       heading: z.string(),
       body: z.array(z.string()).default([]),
       tiles: z.array(
@@ -95,7 +105,7 @@ const sider = defineCollection({
     });
 
     const band = z.object({
-      type: z.literal('band'),
+      type: z.literal('band'), ...common,
       variant: z.enum(['standard', 'large']).default('standard'),
       heading: z.string(),
       body: z.array(z.string()).default([]),
@@ -108,7 +118,7 @@ const sider = defineCollection({
     });
 
     const categories = z.object({
-      type: z.literal('categories'),
+      type: z.literal('categories'), ...common,
       heading: z.string(),
       text: z.string(),
       items: z.array(
@@ -127,10 +137,10 @@ const sider = defineCollection({
       audiences: z.array(z.object({ kicker: z.string(), title: z.string(), href: z.string() })).default([]),
     });
 
-    const logos = z.object({ type: z.literal('logos'), label: z.string(), names: z.array(z.string()) });
+    const logos = z.object({ type: z.literal('logos'), ...common, label: z.string(), names: z.array(z.string()) });
 
     const cases = z.object({
-      type: z.literal('cases'),
+      type: z.literal('cases'), ...common,
       heading: z.string(),
       link: link,
       items: z.array(
@@ -138,10 +148,10 @@ const sider = defineCollection({
       ),
     });
 
-    const quote = z.object({ type: z.literal('quote'), text: z.string(), author: z.string() });
+    const quote = z.object({ type: z.literal('quote'), ...common, text: z.string(), author: z.string() });
 
     const caseBlock = z.object({
-      type: z.literal('case'),
+      type: z.literal('case'), ...common,
       variant: z.enum(['strip', 'banner']).default('strip'),
       kicker: z.string(),
       title: z.string(),
@@ -152,7 +162,7 @@ const sider = defineCollection({
 
     // Cases i et gitter: ét billede (4:5) og én linje pr. kunde (kunde, resultat og evt. "Se casen").
     const caseList = z.object({
-      type: z.literal('caseList'),
+      type: z.literal('caseList'), ...common,
       heading: z.string().optional(),
       items: z.array(
         z.object({
@@ -167,7 +177,7 @@ const sider = defineCollection({
     });
 
     const features = z.object({
-      type: z.literal('features'),
+      type: z.literal('features'), ...common,
       heading: z.string(),
       text: z.string().optional(),
       // Tekstpunkter: ingen billeder (én sektion med billedkort pr. side)
@@ -175,28 +185,28 @@ const sider = defineCollection({
     });
 
     const productGroups = z.object({
-      type: z.literal('productGroups'),
+      type: z.literal('productGroups'), ...common,
       heading: z.string(),
       body: z.array(z.string()).default([]),
       items: z.array(z.object({ title: z.string(), text: z.string(), image: media })),
     });
 
     const products = z.object({
-      type: z.literal('products'),
+      type: z.literal('products'), ...common,
       heading: z.string(),
       text: z.string(),
       items: z.array(z.object({ image: media, title: z.string(), text: z.string(), meta: z.string() })),
     });
 
     const split = z.object({
-      type: z.literal('split'),
+      type: z.literal('split'), ...common,
       heading: z.string(),
       text: z.string(),
       cards: z.array(z.object({ title: z.string(), text: z.string() })),
     });
 
     const values = z.object({
-      type: z.literal('values'),
+      type: z.literal('values'), ...common,
       heading: z.string(),
       text: z.string(),
       storyHeading: z.string(),
@@ -206,20 +216,20 @@ const sider = defineCollection({
     });
 
     const team = z.object({
-      type: z.literal('team'),
+      type: z.literal('team'), ...common,
       heading: z.string(),
       text: z.string(),
       members: z.array(z.object({ photo: media, name: z.string(), role: z.string(), link: link })),
     });
 
     const staff = z.object({
-      type: z.literal('staff'),
+      type: z.literal('staff'), ...common,
       heading: z.string(),
       text: z.string().optional(),
     });
 
     const info = z.object({
-      type: z.literal('info'),
+      type: z.literal('info'), ...common,
       cards: z.array(
         z.object({
           heading: z.string(),
@@ -236,7 +246,7 @@ const sider = defineCollection({
     // Karrusel med eksempler på pakker (Messer og events): hvide kort, man selv bladrer igennem.
     // Karrusel med billedkort (4:5, overskrift i pille, tekst under). Pilene sidder ude i siderne, midt på billederne.
     const carousel = z.object({
-      type: z.literal('carousel'),
+      type: z.literal('carousel'), ...common,
       heading: z.string(),
       body: z.array(z.string()).default([]),
       items: z.array(z.object({ title: z.string(), text: z.string(), image: media })),
@@ -244,7 +254,7 @@ const sider = defineCollection({
     });
 
     const quoteForm = z.object({
-      type: z.literal('quoteForm'),
+      type: z.literal('quoteForm'), ...common,
       heading: z.string(),
       body: z.string(),
       channels: z.array(z.object({ icon: z.enum(['phone', 'mail']), label: z.string(), value: z.string(), href: z.string() })).default([]),
@@ -253,13 +263,13 @@ const sider = defineCollection({
     });
 
     const locations = z.object({
-      type: z.literal('locations'),
+      type: z.literal('locations'), ...common,
       items: z.array(z.object({ name: z.string(), lines: z.array(z.string()), email: z.string().optional() })),
       card: z.object({ kicker: z.string(), title: z.string(), href: z.string() }),
     });
 
     const product = z.object({
-      type: z.literal('product'),
+      type: z.literal('product'), ...common,
       heading: z.string(),
       body: z.string(),
       gallery: z.array(media.extend({ shape: z.enum(['square', 'circle']).default('square') })),
@@ -268,7 +278,7 @@ const sider = defineCollection({
     });
 
     const faq = z.object({
-      type: z.literal('faq'),
+      type: z.literal('faq'), ...common,
       variant: z.enum(['standard', 'split']).default('standard'),
       heading: z.string(),
       intro: z.string().optional(),
@@ -279,7 +289,7 @@ const sider = defineCollection({
     });
 
     const next = z.object({
-      type: z.literal('next'),
+      type: z.literal('next'), ...common,
       variant: z.enum(['standard', 'large']).default('standard'),
       kicker: z.string().default('Hvor vil du hen nu?'),
       items: z.array(z.object({ title: z.string(), text: z.string(), href: z.string(), primary: z.boolean().default(false) })),
@@ -287,7 +297,16 @@ const sider = defineCollection({
 
     return z.object({
       url: z.string().describe('Sidens adresse, fx /firmajulegaver/'),
-      seo: z.object({ title: z.string(), description: z.string() }),
+      seo: z.object({
+        title: z.string(),
+        description: z.string(),
+        // Deling (Open Graph): billede helst 1200×630. Uden billede bruges toppens billede eller Site-standarden.
+        ogImage: image().optional(),
+        ogTitle: z.string().optional(),
+        ogDescription: z.string().optional(),
+        canonical: z.string().optional().describe('Kun hvis siden skal pege på en anden adresse'),
+        noindex: z.boolean().default(false).describe('Skjul siden for søgemaskiner og sitemap'),
+      }),
       menu: z.string().optional().describe('Hovedmenupunkt der markeres som aktivt'),
       scale: z.enum(['standard', 'large']).default('standard').describe('Typografi: standard (44 px h2) eller large (48 px h2)'),
       breadcrumbs: z.array(z.object({ label: z.string(), href: z.string().optional() })).optional(),
@@ -327,6 +346,18 @@ const site = defineCollection({
         z.object({ name: z.string(), lines: z.array(z.string()), phone: z.string().optional(), email: z.string().optional() }),
       ),
       legal: z.array(z.object({ label: z.string(), href: z.string().optional() })),
+      // SEO og GEO for hele sitet: navn, adresse til canonical og sitemap, standard-delingsbillede og virksomhedsoplysninger til strukturerede data.
+      seo: z
+        .object({
+          siteName: z.string().default('MarkOn'),
+          siteUrl: z.string().default('https://markon-dk.netlify.app').describe('Websitets rigtige adresse uden / til sidst'),
+          defaultOgImage: image().optional(),
+          legalName: z.string().optional(),
+          vatId: z.string().optional().describe('CVR-nummer'),
+          description: z.string().optional().describe('Kort beskrivelse af MarkOn til strukturerede data og llms.txt'),
+          sameAs: z.array(z.string()).default([]).describe('Profiler, fx LinkedIn og Instagram'),
+        })
+        .default({ siteName: 'MarkOn', siteUrl: 'https://markon-dk.netlify.app', sameAs: [] }),
       staff: z
         .array(
           z.object({

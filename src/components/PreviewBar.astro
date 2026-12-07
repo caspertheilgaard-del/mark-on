@@ -1,0 +1,15 @@
+---
+// Vises kun i preview-buildet (markon-preview), hvor kladder fra CMS'et er med.
+const built = new Date().toLocaleString('da-DK', { timeZone: 'Europe/Copenhagen', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+---
+<aside class="preview-bar" role="status">
+  <strong>Forhåndsvisning</strong> med kladder fra CMS'et · bygget {built} · ikke det offentlige website
+</aside>
+
+<style>
+  .preview-bar {
+    position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 100;
+    max-width: calc(100% - 24px); background: var(--c-text); color: #fff; border-radius: var(--radius-pill);
+    padding: 10px 18px; font-size: 13px; line-height: 1.4; box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.4); text-align: center;
+  }
+</style>
