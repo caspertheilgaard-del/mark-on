@@ -3,3 +3,6 @@ dist/
 .astro/
 .DS_Store
 screenshots-tmp/
+
+# billeder hentet fra Payload ved build
+src/assets/cms/

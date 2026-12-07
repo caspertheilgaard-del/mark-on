@@ -1,0 +1,8 @@
+# Netlify-site til Payload CMS (Base directory: cms). Miljøvariablerne står i cms/README.md.
+[build]
+  command = "npm run migrate && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NODE_ENV = "production"
