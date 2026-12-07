@@ -6,3 +6,8 @@
 [build.environment]
   NODE_VERSION = "22"
   NODE_ENV = "production"
+
+# Kør Payload/Next.js med Netlifys Next.js-runtime (serverfunktioner til /admin og /api).
+# Uden den viser Netlify kun .next-mappen som statiske filer, og alle sider giver 404.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
