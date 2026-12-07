@@ -1,6 +1,7 @@
 # Netlify-site til Payload CMS (Base directory: cms). Miljøvariablerne står i cms/README.md.
 [build]
-  command = "npm run migrate && npm run build"
+  # Første deploy flytter også indholdet ind (kun når der ingen sider er i Payload).
+  command = "npm run migrate && npm run import:foerste-gang && npm run build"
   publish = ".next"
 
 [build.environment]

@@ -4,6 +4,7 @@
  *   - src/content/site/site.json             -> globalen "site" (udgivet)
  *   - alle billeder, de bruger               -> samlingen "medier"
  * Kør fra cms/:  npm run import
+ * Netlify-buildet kører `npm run import:foerste-gang`, som kun importerer, når der ingen sider er.
  * Scriptet kan køres igen: det sletter først sider og medier og importerer forfra.
  * Netlify build hook kaldes ikke under importen.
  */
@@ -26,6 +27,16 @@ const kindToBlock = Object.fromEntries(Object.entries(heroMediaKinds).map(([bloc
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json }
 
 const payload = await getPayload({ config })
+
+// Første gang (fra Netlify-buildet): importér kun, hvis der ingen sider er endnu, så redigeret indhold aldrig overskrives.
+if (process.env.IMPORT_KUN_HVIS_TOM === '1') {
+  const { totalDocs } = await payload.count({ collection: 'sider', overrideAccess: true })
+  if (totalDocs > 0) {
+    console.log(`Import springes over: der er allerede ${totalDocs} sider i Payload.`)
+    process.exit(0)
+  }
+  console.log('Ingen sider i Payload endnu: importerer indholdet fra src/content/.')
+}
 
 // ---------- Billeder ----------
 const mediaIds = new Map<string, Promise<number | string>>()

@@ -28,14 +28,7 @@ Der er to sites på Netlify:
 2. **Netlify, nyt site til CMS'et**: *Add new site → Import an existing project →* vælg repoet `caspertheilgaard-del/mark-on`. Sæt *Base directory* til `cms`. Build-kommando og publish-mappe kommer fra `cms/netlify.toml`.
 3. Sæt miljøvariablerne for **markon-cms** (tabellen herunder) og deploy. Første build kører databasemigrationen og opretter tabellerne i Supabase.
 4. Åbn `https://<markon-cms>.netlify.app/admin` og opret den første bruger. Den bliver automatisk *Admin*.
-5. **Flyt indholdet ind én gang** fra din egen computer (kræver Node 22.23.5+):
-   ```bash
-   cd cms
-   npm install
-   cp .env.example .env   # udfyld med de samme værdier som på Netlify (markon-cms)
-   npm run import
-   ```
-   Scriptet tæller bagefter sider, sektioner og billeder i filerne og i Payload og skriver *OK* eller *AFVIGER*. Det kan køres igen: det sletter sider og medier i Payload og importerer forfra, men brugerne bevares. Build hooket kaldes ikke under importen.
+5. **Indholdet flyttes ind automatisk.** Buildet kører `npm run import:foerste-gang`, som importerer alle sider, Site og billeder, når der ingen sider er i Payload. I loggen står optællingen (Sider, Sektioner, Billeder med *OK*). Bagefter springes importen over, så redigeret indhold aldrig overskrives. Vil du importere forfra fra din egen computer, kan du stadig bruge `npm run import` med en `cms/.env` (se *Lokal udvikling*); det sletter sider og medier i Payload først.
 6. Sæt `PAYLOAD_URL` og opret build hooket for **markon-dk** (tabellen herunder), og sæt `NETLIFY_BUILD_HOOK_URL` på **markon-cms**.
 7. Tryk *Trigger deploy* på **markon-dk**. Byggeloggen skal vise `Hentede 27 sider fra Payload`.
 
