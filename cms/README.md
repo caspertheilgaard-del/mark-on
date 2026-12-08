@@ -52,6 +52,12 @@ Sættes i Netlify under *Site configuration → Environment variables → Add a 
 | `S3_SECRET_ACCESS_KEY` | Secret access key **(hemmelig)** | Samme sted som `S3_ACCESS_KEY_ID`. |
 | `NETLIFY_BUILD_HOOK_URL` | `https://api.netlify.com/build_hooks/<id>` **(hemmelig)** | Netlify → **markon-dk** (websitet, ikke CMS'et) → *Site configuration → Build & deploy → Continuous deployment → Build hooks → Add build hook*. Kald den fx "Payload". Branch: `main`. |
 
+| `SMTP_HOST` | fx `smtp.resend.com` | Mailserveren, der sender *glemt adgangskode* og invitationer. Uden den sendes ingen mails (de står kun i Netlifys funktionslog). |
+| `SMTP_PORT` | `465` (eller `587`) | Hos mailudbyderen. |
+| `SMTP_USER` | fx `resend` | Hos mailudbyderen. |
+| `SMTP_PASS` | Adgangskode eller API-nøgle **(hemmelig)** | Hos mailudbyderen, fx Resend → *API Keys → Create API key*. |
+| `EMAIL_FROM` | fx `cms@markon.as` | Afsenderen. Domænet skal være godkendt hos mailudbyderen (hos Resend: *Domains → Add domain* og DNS-posterne hos den, der har markon.as). |
+
 `NODE_VERSION` (22) står allerede i `cms/netlify.toml`. Payload kræver Node 22.23.5 eller nyere, og Netlify bruger den nyeste 22.x.
 
 ### markon-dk (Astro-websitet)
@@ -61,6 +67,15 @@ Sættes i Netlify under *Site configuration → Environment variables → Add a 
 | `PAYLOAD_URL` | `https://<markon-cms>.netlify.app` (uden `/` til sidst) | Samme adresse som `PAYLOAD_PUBLIC_SERVER_URL` ovenfor. Uden den bygger sitet fra JSON-filerne i repoet. |
 
 Websitet læser kun udgivet indhold, og det er offentligt, så der skal ingen nøgle til.
+
+## Kan ikke logge ind
+
+- **Siden hopper tilbage til login uden fejl:** `PAYLOAD_PUBLIC_SERVER_URL` skal være præcis CMS'ets adresse, `https://markon-cms.netlify.app`, ikke markon-dk og uden `/` til sidst. (Koden fjerner nu selv en `/` til sidst og godkender altid markon-cms.netlify.app.)
+- **Glemt adgangskode, og der kommer ingen mail:** mails kræver `SMTP_*` ovenfor. Indtil da kan du nulstille i buildet:
+  1. Netlify → **markon-cms** → *Environment variables*: sæt `ADMIN_NULSTIL_EMAIL` (din mail) og `ADMIN_NULSTIL_ADGANGSKODE` (ny adgangskode, mindst 12 tegn, **hemmelig**).
+  2. *Deploys → Trigger deploy → Deploy site*. Loggen skriver `Nødadgang: ny adgangskode sat for …` (eller *oprettet som Admin*, hvis brugeren ikke fandtes).
+  3. Log ind, og **slet de to variabler** igen. Skift gerne adgangskoden under din bruger.
+- **"Kontoen er låst":** efter for mange forkerte forsøg. Nulstillingen ovenfor låser også op.
 
 ## Lokal udvikling
 
