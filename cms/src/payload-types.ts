@@ -133,13 +133,13 @@ export interface Sider {
   id: number;
   titel: string;
   /**
-   * Fx /firmajulegaver/
+   * Fx /firmajulegaver/. Rettes selv til små bogstaver og "/" før og efter, når du gemmer.
    */
   url: string;
   /**
-   * Teknisk navn (filnavnet før CMS), fx firmajulegaver
+   * Teknisk navn. Lad det stå tomt, så laves det ud fra URL'en.
    */
-  slug: string;
+  slug?: string | null;
   seo?: {
     title?: string | null;
     description?: string | null;
