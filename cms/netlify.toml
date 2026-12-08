@@ -1,8 +1,9 @@
 # Netlify-site til Payload CMS (Base directory: cms). Miljøvariablerne står i cms/README.md.
 [build]
   # Første deploy flytter også indholdet ind (kun når der ingen sider er i Payload).
+  # felter:tjek stopper buildet, hvis de påkrævede felter ikke passer til websitets skema.
   # nulstil-adgang gør kun noget, når ADMIN_NULSTIL_EMAIL og ADMIN_NULSTIL_ADGANGSKODE er sat.
-  command = "npm run migrate && npm run nulstil-adgang && npm run import:foerste-gang && npm run build"
+  command = "npm run felter:tjek && npm run migrate && npm run nulstil-adgang && npm run import:foerste-gang && npm run build"
   publish = ".next"
 
 [build.environment]

@@ -140,15 +140,15 @@ export interface Sider {
    * Teknisk navn. Lad det stå tomt, så laves det ud fra URL'en.
    */
   slug?: string | null;
-  seo?: {
-    title?: string | null;
-    description?: string | null;
+  seo: {
+    title: string;
+    description: string;
   };
   menu?: string | null;
   scale?: ('standard' | 'large') | null;
   breadcrumbs?:
     | {
-        label?: string | null;
+        label: string;
         href?: string | null;
         id?: string | null;
       }[]
@@ -158,7 +158,7 @@ export interface Sider {
         | {
             variant?: ('standard' | 'large' | 'front') | null;
             eyebrow?: string | null;
-            heading?: string | null;
+            heading: string;
             body?:
               | {
                   linje?: string | null;
@@ -167,27 +167,27 @@ export interface Sider {
               | null;
             ctas?:
               | {
-                  label?: string | null;
-                  href?: string | null;
+                  label: string;
+                  href: string;
                   id?: string | null;
                 }[]
               | null;
             stats?:
               | {
-                  value?: string | null;
-                  label?: string | null;
+                  value: string;
+                  label: string;
                   id?: string | null;
                 }[]
               | null;
             media?:
               | (
                   | {
-                      image?: {
+                      image: {
                         src?: (number | null) | Medier;
                         /**
                          * Beskriv billedet her på siden
                          */
-                        alt?: string | null;
+                        alt: string;
                         /**
                          * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
                          */
@@ -200,36 +200,32 @@ export interface Sider {
                       blockType: 'heroImage';
                     }
                   | {
-                      alt?: string | null;
-                      background?: string | null;
+                      alt: string;
+                      background: string;
                       interval?: number | null;
-                      images?:
-                        | {
-                            billede: number | Medier;
-                            id?: string | null;
-                          }[]
-                        | null;
+                      images: {
+                        billede: number | Medier;
+                        id?: string | null;
+                      }[];
                       id?: string | null;
                       blockName?: string | null;
                       blockType: 'heroSwap';
                     }
                   | {
-                      images?:
-                        | {
-                            src?: (number | null) | Medier;
-                            /**
-                             * Beskriv billedet her på siden
-                             */
-                            alt?: string | null;
-                            /**
-                             * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
-                             */
-                            placeholder?: string | null;
-                            background?: ('sand' | 'white') | null;
-                            position?: string | null;
-                            id?: string | null;
-                          }[]
-                        | null;
+                      images: {
+                        src?: (number | null) | Medier;
+                        /**
+                         * Beskriv billedet her på siden
+                         */
+                        alt: string;
+                        /**
+                         * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                         */
+                        placeholder?: string | null;
+                        background?: ('sand' | 'white') | null;
+                        position?: string | null;
+                        id?: string | null;
+                      }[];
                       id?: string | null;
                       blockName?: string | null;
                       blockType: 'heroCollage';
@@ -237,30 +233,28 @@ export interface Sider {
                   | {
                       align?: ('start' | 'end') | null;
                       maxWidth?: number | null;
-                      items?:
-                        | {
-                            image?: {
-                              src?: (number | null) | Medier;
-                              /**
-                               * Beskriv billedet her på siden
-                               */
-                              alt?: string | null;
-                              /**
-                               * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
-                               */
-                              placeholder?: string | null;
-                              background?: ('sand' | 'white') | null;
-                              position?: string | null;
-                            };
-                            shape?: ('portrait' | 'tall' | 'circle') | null;
-                            grow?: number | null;
-                            offsetTop?: number | null;
-                            offsetBottom?: number | null;
-                            dot?: boolean | null;
-                            shadow?: boolean | null;
-                            id?: string | null;
-                          }[]
-                        | null;
+                      items: {
+                        image: {
+                          src?: (number | null) | Medier;
+                          /**
+                           * Beskriv billedet her på siden
+                           */
+                          alt: string;
+                          /**
+                           * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                           */
+                          placeholder?: string | null;
+                          background?: ('sand' | 'white') | null;
+                          position?: string | null;
+                        };
+                        shape: 'portrait' | 'tall' | 'circle';
+                        grow?: number | null;
+                        offsetTop?: number | null;
+                        offsetBottom?: number | null;
+                        dot?: boolean | null;
+                        shadow?: boolean | null;
+                        id?: string | null;
+                      }[];
                       id?: string | null;
                       blockName?: string | null;
                       blockType: 'heroPair';
@@ -273,7 +267,7 @@ export interface Sider {
           }
         | {
             variant?: ('boxes' | 'images') | null;
-            heading?: string | null;
+            heading: string;
             body?:
               | {
                   linje?: string | null;
@@ -282,7 +276,7 @@ export interface Sider {
               | null;
             cards?:
               | {
-                  heading?: string | null;
+                  heading: string;
                   body?:
                     | {
                         linje?: string | null;
@@ -325,7 +319,7 @@ export interface Sider {
                   /**
                    * Beskriv billedet her på siden
                    */
-                  alt?: string | null;
+                  alt: string;
                   /**
                    * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
                    */
@@ -344,51 +338,49 @@ export interface Sider {
             blockType: 'cards';
           }
         | {
-            heading?: string | null;
+            heading: string;
             body?:
               | {
                   linje?: string | null;
                   id?: string | null;
                 }[]
               | null;
-            tiles?:
-              | {
-                  title?: string | null;
-                  text?: string | null;
-                  href?: string | null;
-                  linkLabel?: string | null;
-                  image?: {
-                    src?: (number | null) | Medier;
-                    /**
-                     * Beskriv billedet her på siden
-                     */
-                    alt?: string | null;
-                    /**
-                     * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
-                     */
-                    placeholder?: string | null;
-                    background?: ('sand' | 'white') | null;
-                    position?: string | null;
-                  };
-                  swap?: {
-                    alt?: string | null;
-                    images?:
-                      | {
-                          billede: number | Medier;
-                          id?: string | null;
-                        }[]
-                      | null;
-                  };
-                  id?: string | null;
-                }[]
-              | null;
+            tiles: {
+              title: string;
+              text?: string | null;
+              href?: string | null;
+              linkLabel?: string | null;
+              image?: {
+                src?: (number | null) | Medier;
+                /**
+                 * Beskriv billedet her på siden
+                 */
+                alt?: string | null;
+                /**
+                 * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                 */
+                placeholder?: string | null;
+                background?: ('sand' | 'white') | null;
+                position?: string | null;
+              };
+              swap?: {
+                alt?: string | null;
+                images?:
+                  | {
+                      billede: number | Medier;
+                      id?: string | null;
+                    }[]
+                  | null;
+              };
+              id?: string | null;
+            }[];
             id?: string | null;
             blockName?: string | null;
             blockType: 'tiles';
           }
         | {
             variant?: ('standard' | 'large') | null;
-            heading?: string | null;
+            heading: string;
             body?:
               | {
                   linje?: string | null;
@@ -399,8 +391,8 @@ export interface Sider {
             steps?:
               | {
                   kicker?: string | null;
-                  title?: string | null;
-                  text?: string | null;
+                  title: string;
+                  text: string;
                   id?: string | null;
                 }[]
               | null;
@@ -412,8 +404,8 @@ export interface Sider {
               | null;
             links?:
               | {
-                  label?: string | null;
-                  href?: string | null;
+                  label: string;
+                  href: string;
                   id?: string | null;
                 }[]
               | null;
@@ -436,45 +428,41 @@ export interface Sider {
             blockType: 'band';
           }
         | {
-            heading?: string | null;
-            text?: string | null;
-            items?:
-              | {
-                  title?: string | null;
-                  href?: string | null;
-                  text?: string | null;
-                  links?:
-                    | {
-                        label?: string | null;
-                        href?: string | null;
-                        id?: string | null;
-                      }[]
-                    | null;
-                  more?: string | null;
-                  image?: {
-                    src?: (number | null) | Medier;
-                    /**
-                     * Beskriv billedet her på siden
-                     */
-                    alt?: string | null;
-                    /**
-                     * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
-                     */
-                    placeholder?: string | null;
-                    background?: ('sand' | 'white') | null;
-                    position?: string | null;
-                  };
-                  ratio?: ('portrait' | 'tall') | null;
-                  offset?: number | null;
-                  pill?: ('top' | 'bottom') | null;
-                  id?: string | null;
-                }[]
-              | null;
+            heading: string;
+            text: string;
+            items: {
+              title: string;
+              href: string;
+              text: string;
+              links: {
+                label: string;
+                href: string;
+                id?: string | null;
+              }[];
+              more: string;
+              image: {
+                src?: (number | null) | Medier;
+                /**
+                 * Beskriv billedet her på siden
+                 */
+                alt: string;
+                /**
+                 * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                 */
+                placeholder?: string | null;
+                background?: ('sand' | 'white') | null;
+                position?: string | null;
+              };
+              ratio: 'portrait' | 'tall';
+              offset?: number | null;
+              pill?: ('top' | 'bottom') | null;
+              id?: string | null;
+            }[];
             audiences?:
               | {
-                  kicker?: string | null;
-                  title?: string | null;
-                  href?: string | null;
+                  kicker: string;
+                  title: string;
+                  href: string;
                   id?: string | null;
                 }[]
               | null;
@@ -483,71 +471,67 @@ export interface Sider {
             blockType: 'categories';
           }
         | {
-            label?: string | null;
-            names?:
-              | {
-                  linje?: string | null;
-                  id?: string | null;
-                }[]
-              | null;
+            label: string;
+            names: {
+              linje?: string | null;
+              id?: string | null;
+            }[];
             id?: string | null;
             blockName?: string | null;
             blockType: 'logos';
           }
         | {
-            heading?: string | null;
-            link?: {
-              label?: string | null;
+            heading: string;
+            link: {
+              label: string;
               /**
                * Fx /kontakt/, tel:+4586198686 eller #
                */
-              href?: string | null;
+              href: string;
             };
-            items?:
-              | {
-                  title?: string | null;
-                  text?: string | null;
-                  href?: string | null;
-                  image?: {
-                    src?: (number | null) | Medier;
-                    /**
-                     * Beskriv billedet her på siden
-                     */
-                    alt?: string | null;
-                    /**
-                     * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
-                     */
-                    placeholder?: string | null;
-                    background?: ('sand' | 'white') | null;
-                    position?: string | null;
-                  };
-                  size?: ('large' | 'small' | 'wide') | null;
-                  id?: string | null;
-                }[]
-              | null;
+            items: {
+              title: string;
+              text: string;
+              href: string;
+              image: {
+                src?: (number | null) | Medier;
+                /**
+                 * Beskriv billedet her på siden
+                 */
+                alt: string;
+                /**
+                 * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                 */
+                placeholder?: string | null;
+                background?: ('sand' | 'white') | null;
+                position?: string | null;
+              };
+              size: 'large' | 'small' | 'wide';
+              id?: string | null;
+            }[];
             id?: string | null;
             blockName?: string | null;
             blockType: 'cases';
           }
         | {
-            text?: string | null;
-            author?: string | null;
+            text: string;
+            author: string;
             id?: string | null;
             blockName?: string | null;
             blockType: 'quote';
           }
         | {
             variant?: ('strip' | 'banner') | null;
-            kicker?: string | null;
-            title?: string | null;
-            href?: string | null;
-            linkLabel?: string | null;
-            image?: {
+            kicker: string;
+            title: string;
+            href: string;
+            linkLabel: string;
+            image: {
               src?: (number | null) | Medier;
               /**
                * Beskriv billedet her på siden
                */
-              alt?: string | null;
+              alt: string;
               /**
                * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
                */
@@ -561,173 +545,159 @@ export interface Sider {
           }
         | {
             heading?: string | null;
-            items?:
-              | {
-                  customer?: string | null;
-                  result?: string | null;
-                  /**
-                   * Kort tekst, der toner frem på billedet (på touch under linjen)
-                   */
-                  hoverText?: string | null;
-                  href?: string | null;
-                  linkLabel?: string | null;
-                  image?: {
-                    src?: (number | null) | Medier;
-                    /**
-                     * Beskriv billedet her på siden
-                     */
-                    alt?: string | null;
-                    /**
-                     * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
-                     */
-                    placeholder?: string | null;
-                    background?: ('sand' | 'white') | null;
-                    position?: string | null;
-                  };
-                  id?: string | null;
-                }[]
-              | null;
+            items: {
+              customer: string;
+              result?: string | null;
+              /**
+               * Kort tekst, der toner frem på billedet (på touch under linjen)
+               */
+              hoverText?: string | null;
+              href?: string | null;
+              linkLabel?: string | null;
+              image: {
+                src?: (number | null) | Medier;
+                /**
+                 * Beskriv billedet her på siden
+                 */
+                alt: string;
+                /**
+                 * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                 */
+                placeholder?: string | null;
+                background?: ('sand' | 'white') | null;
+                position?: string | null;
+              };
+              id?: string | null;
+            }[];
             id?: string | null;
             blockName?: string | null;
             blockType: 'caseList';
           }
         | {
-            heading?: string | null;
+            heading: string;
             text?: string | null;
-            items?:
-              | {
-                  title?: string | null;
-                  text?: string | null;
-                  label?: string | null;
-                  value?: string | null;
-                  id?: string | null;
-                }[]
-              | null;
+            items: {
+              title: string;
+              text: string;
+              label?: string | null;
+              value?: string | null;
+              id?: string | null;
+            }[];
             id?: string | null;
             blockName?: string | null;
             blockType: 'features';
           }
         | {
-            heading?: string | null;
+            heading: string;
             body?:
               | {
                   linje?: string | null;
                   id?: string | null;
                 }[]
               | null;
-            items?:
-              | {
-                  title?: string | null;
-                  text?: string | null;
-                  image?: {
-                    src?: (number | null) | Medier;
-                    /**
-                     * Beskriv billedet her på siden
-                     */
-                    alt?: string | null;
-                    /**
-                     * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
-                     */
-                    placeholder?: string | null;
-                    background?: ('sand' | 'white') | null;
-                    position?: string | null;
-                  };
-                  id?: string | null;
-                }[]
-              | null;
+            items: {
+              title: string;
+              text: string;
+              image: {
+                src?: (number | null) | Medier;
+                /**
+                 * Beskriv billedet her på siden
+                 */
+                alt: string;
+                /**
+                 * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                 */
+                placeholder?: string | null;
+                background?: ('sand' | 'white') | null;
+                position?: string | null;
+              };
+              id?: string | null;
+            }[];
             id?: string | null;
             blockName?: string | null;
             blockType: 'productGroups';
           }
         | {
-            heading?: string | null;
-            text?: string | null;
-            items?:
-              | {
-                  image?: {
-                    src?: (number | null) | Medier;
-                    /**
-                     * Beskriv billedet her på siden
-                     */
-                    alt?: string | null;
-                    /**
-                     * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
-                     */
-                    placeholder?: string | null;
-                    background?: ('sand' | 'white') | null;
-                    position?: string | null;
-                  };
-                  title?: string | null;
-                  text?: string | null;
-                  meta?: string | null;
-                  id?: string | null;
-                }[]
-              | null;
+            heading: string;
+            text: string;
+            items: {
+              image: {
+                src?: (number | null) | Medier;
+                /**
+                 * Beskriv billedet her på siden
+                 */
+                alt: string;
+                /**
+                 * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                 */
+                placeholder?: string | null;
+                background?: ('sand' | 'white') | null;
+                position?: string | null;
+              };
+              title: string;
+              text: string;
+              meta: string;
+              id?: string | null;
+            }[];
             id?: string | null;
             blockName?: string | null;
             blockType: 'products';
           }
         | {
-            heading?: string | null;
-            text?: string | null;
-            cards?:
-              | {
-                  title?: string | null;
-                  text?: string | null;
-                  id?: string | null;
-                }[]
-              | null;
+            heading: string;
+            text: string;
+            cards: {
+              title: string;
+              text: string;
+              id?: string | null;
+            }[];
             id?: string | null;
             blockName?: string | null;
             blockType: 'split';
           }
         | {
-            heading?: string | null;
-            text?: string | null;
-            storyHeading?: string | null;
-            story?: string | null;
-            processHeading?: string | null;
-            steps?:
-              | {
-                  title?: string | null;
-                  text?: string | null;
-                  id?: string | null;
-                }[]
-              | null;
+            heading: string;
+            text: string;
+            storyHeading: string;
+            story: string;
+            processHeading: string;
+            steps: {
+              title: string;
+              text: string;
+              id?: string | null;
+            }[];
             id?: string | null;
             blockName?: string | null;
             blockType: 'values';
           }
         | {
-            heading?: string | null;
-            text?: string | null;
-            members?:
-              | {
-                  photo?: {
-                    src?: (number | null) | Medier;
-                    /**
-                     * Beskriv billedet her på siden
-                     */
-                    alt?: string | null;
-                    /**
-                     * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
-                     */
-                    placeholder?: string | null;
-                    background?: ('sand' | 'white') | null;
-                    position?: string | null;
-                  };
-                  name?: string | null;
-                  role?: string | null;
-                  link?: {
-                    label?: string | null;
-                    /**
-                     * Fx /kontakt/, tel:+4586198686 eller #
-                     */
-                    href?: string | null;
-                  };
-                  id?: string | null;
-                }[]
-              | null;
+            heading: string;
+            text: string;
+            members: {
+              photo: {
+                src?: (number | null) | Medier;
+                /**
+                 * Beskriv billedet her på siden
+                 */
+                alt: string;
+                /**
+                 * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                 */
+                placeholder?: string | null;
+                background?: ('sand' | 'white') | null;
+                position?: string | null;
+              };
+              name: string;
+              role: string;
+              link: {
+                label: string;
+                /**
+                 * Fx /kontakt/, tel:+4586198686 eller #
+                 */
+                href: string;
+              };
+              id?: string | null;
+            }[];
             id?: string | null;
             blockName?: string | null;
             blockType: 'team';
@@ -736,42 +706,40 @@ export interface Sider {
             /**
              * Medarbejderne redigeres i Site → Medarbejdere
              */
-            heading?: string | null;
+            heading: string;
             text?: string | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'staff';
           }
         | {
-            cards?:
-              | {
-                  heading?: string | null;
-                  text?: string | null;
-                  extra?: string | null;
-                  cta?: {
-                    label?: string | null;
-                    /**
-                     * Fx /kontakt/, tel:+4586198686 eller #
-                     */
-                    href?: string | null;
-                  };
-                  links?:
-                    | {
-                        label?: string | null;
-                        href?: string | null;
-                        id?: string | null;
-                      }[]
-                    | null;
-                  id?: string | null;
-                }[]
-              | null;
+            cards: {
+              heading: string;
+              text: string;
+              extra?: string | null;
+              cta?: {
+                label?: string | null;
+                /**
+                 * Fx /kontakt/, tel:+4586198686 eller #
+                 */
+                href?: string | null;
+              };
+              links?:
+                | {
+                    label: string;
+                    href: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[];
             gallery?:
               | {
                   src?: (number | null) | Medier;
                   /**
                    * Beskriv billedet her på siden
                    */
-                  alt?: string | null;
+                  alt: string;
                   /**
                    * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
                    */
@@ -786,14 +754,14 @@ export interface Sider {
             blockType: 'info';
           }
         | {
-            heading?: string | null;
-            body?: string | null;
+            heading: string;
+            body: string;
             channels?:
               | {
-                  icon?: ('phone' | 'mail') | null;
-                  label?: string | null;
-                  value?: string | null;
-                  href?: string | null;
+                  icon: 'phone' | 'mail';
+                  label: string;
+                  value: string;
+                  href: string;
                   id?: string | null;
                 }[]
               | null;
@@ -802,7 +770,7 @@ export interface Sider {
              */
             needs?:
               | {
-                  label?: string | null;
+                  label: string;
                   checked?: boolean | null;
                   id?: string | null;
                 }[]
@@ -813,63 +781,57 @@ export interface Sider {
             blockType: 'quoteForm';
           }
         | {
-            items?:
-              | {
-                  name?: string | null;
-                  lines?:
-                    | {
-                        linje?: string | null;
-                        id?: string | null;
-                      }[]
-                    | null;
-                  email?: string | null;
-                  id?: string | null;
-                }[]
-              | null;
-            card?: {
-              kicker?: string | null;
-              title?: string | null;
-              href?: string | null;
+            items: {
+              name: string;
+              lines: {
+                linje?: string | null;
+                id?: string | null;
+              }[];
+              email?: string | null;
+              id?: string | null;
+            }[];
+            card: {
+              kicker: string;
+              title: string;
+              href: string;
             };
             id?: string | null;
             blockName?: string | null;
             blockType: 'locations';
           }
         | {
-            heading?: string | null;
-            body?: string | null;
-            gallery?:
-              | {
-                  src?: (number | null) | Medier;
-                  /**
-                   * Beskriv billedet her på siden
-                   */
-                  alt?: string | null;
-                  /**
-                   * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
-                   */
-                  placeholder?: string | null;
-                  background?: ('sand' | 'white') | null;
-                  position?: string | null;
-                  shape?: ('square' | 'circle') | null;
-                  id?: string | null;
-                }[]
-              | null;
+            heading: string;
+            body: string;
+            gallery: {
+              src?: (number | null) | Medier;
+              /**
+               * Beskriv billedet her på siden
+               */
+              alt: string;
+              /**
+               * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+               */
+              placeholder?: string | null;
+              background?: ('sand' | 'white') | null;
+              position?: string | null;
+              shape?: ('square' | 'circle') | null;
+              id?: string | null;
+            }[];
             facts?:
               | {
-                  label?: string | null;
-                  value?: string | null;
+                  label: string;
+                  value: string;
                   id?: string | null;
                 }[]
               | null;
-            formHeading?: string | null;
+            formHeading: string;
             id?: string | null;
             blockName?: string | null;
             blockType: 'product';
           }
         | {
             variant?: ('standard' | 'split') | null;
-            heading?: string | null;
+            heading: string;
             intro?: string | null;
             cta?: {
               label?: string | null;
@@ -889,18 +851,14 @@ export interface Sider {
              * Kun hvis den afviger
              */
             spaceAbove?: number | null;
-            items?:
-              | {
-                  question?: string | null;
-                  answer?:
-                    | {
-                        linje?: string | null;
-                        id?: string | null;
-                      }[]
-                    | null;
-                  id?: string | null;
-                }[]
-              | null;
+            items: {
+              question: string;
+              answer: {
+                linje?: string | null;
+                id?: string | null;
+              }[];
+              id?: string | null;
+            }[];
             id?: string | null;
             blockName?: string | null;
             blockType: 'faq';
@@ -908,47 +866,43 @@ export interface Sider {
         | {
             variant?: ('standard' | 'large') | null;
             kicker?: string | null;
-            items?:
-              | {
-                  title?: string | null;
-                  text?: string | null;
-                  href?: string | null;
-                  primary?: boolean | null;
-                  id?: string | null;
-                }[]
-              | null;
+            items: {
+              title: string;
+              text: string;
+              href: string;
+              primary?: boolean | null;
+              id?: string | null;
+            }[];
             id?: string | null;
             blockName?: string | null;
             blockType: 'next';
           }
         | {
-            heading?: string | null;
+            heading: string;
             body?:
               | {
                   linje?: string | null;
                   id?: string | null;
                 }[]
               | null;
-            items?:
-              | {
-                  title?: string | null;
-                  text?: string | null;
-                  image?: {
-                    src?: (number | null) | Medier;
-                    /**
-                     * Beskriv billedet her på siden
-                     */
-                    alt?: string | null;
-                    /**
-                     * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
-                     */
-                    placeholder?: string | null;
-                    background?: ('sand' | 'white') | null;
-                    position?: string | null;
-                  };
-                  id?: string | null;
-                }[]
-              | null;
+            items: {
+              title: string;
+              text: string;
+              image: {
+                src?: (number | null) | Medier;
+                /**
+                 * Beskriv billedet her på siden
+                 */
+                alt: string;
+                /**
+                 * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                 */
+                placeholder?: string | null;
+                background?: ('sand' | 'white') | null;
+                position?: string | null;
+              };
+              id?: string | null;
+            }[];
             cta?: {
               label?: string | null;
               /**
@@ -1961,106 +1915,94 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface Site {
   id: number;
   logo: number | Medier;
-  tagline?: string | null;
-  phone?: {
-    label?: string | null;
+  tagline: string;
+  phone: {
+    label: string;
     /**
      * Fx /kontakt/, tel:+4586198686 eller #
      */
-    href?: string | null;
+    href: string;
   };
-  email?: string | null;
-  cta?: {
-    label?: string | null;
+  email: string;
+  cta: {
+    label: string;
     /**
      * Fx /kontakt/, tel:+4586198686 eller #
      */
-    href?: string | null;
+    href: string;
   };
-  menu?:
-    | {
-        label?: string | null;
-        href?: string | null;
-        allLabel?: string | null;
-        intro?: string | null;
-        /**
-         * Kun sider, der findes
-         */
-        children?:
-          | {
-              label?: string | null;
-              href?: string | null;
-              id?: string | null;
-            }[]
-          | null;
-        cards?:
-          | {
-              kicker?: string | null;
-              title?: string | null;
-              href?: string | null;
-              image?: {
-                src?: (number | null) | Medier;
-                alt?: string | null;
-              };
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
+  menu: {
+    label: string;
+    href: string;
+    allLabel?: string | null;
+    intro?: string | null;
+    /**
+     * Kun sider, der findes
+     */
+    children?:
+      | {
+          label: string;
+          href: string;
+          id?: string | null;
+        }[]
+      | null;
+    cards?:
+      | {
+          kicker: string;
+          title: string;
+          href: string;
+          image: {
+            src: number | Medier;
+            alt: string;
+          };
+          id?: string | null;
+        }[]
+      | null;
+    id?: string | null;
+  }[];
   megaLinks?:
     | {
-        label?: string | null;
-        href?: string | null;
+        label: string;
+        href: string;
         id?: string | null;
       }[]
     | null;
-  locations?:
-    | {
-        name?: string | null;
-        lines?:
-          | {
-              linje?: string | null;
-              id?: string | null;
-            }[]
-          | null;
-        phone?: string | null;
-        email?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  legal?:
-    | {
-        label?: string | null;
-        href?: string | null;
-        id?: string | null;
-      }[]
-    | null;
+  locations: {
+    name: string;
+    lines: {
+      linje?: string | null;
+      id?: string | null;
+    }[];
+    phone?: string | null;
+    email?: string | null;
+    id?: string | null;
+  }[];
+  legal: {
+    label: string;
+    href?: string | null;
+    id?: string | null;
+  }[];
   /**
    * Mød holdet på Om os og Kontakt. "Ledelse og salg" først.
    */
-  staff?:
-    | {
-        title?: string | null;
-        people?:
-          | {
-              name?: string | null;
-              role?: string | null;
-              photo?: {
-                src?: (number | null) | Medier;
-                alt?: string | null;
-              };
-              phone?: {
-                label?: string | null;
-                number?: string | null;
-              };
-              email?: string | null;
-              id?: string | null;
-            }[]
-          | null;
-        id?: string | null;
-      }[]
-    | null;
+  staff: {
+    title: string;
+    people: {
+      name: string;
+      role?: string | null;
+      photo?: {
+        src?: (number | null) | Medier;
+        alt?: string | null;
+      };
+      phone?: {
+        label?: string | null;
+        number?: string | null;
+      };
+      email?: string | null;
+      id?: string | null;
+    }[];
+    id?: string | null;
+  }[];
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;

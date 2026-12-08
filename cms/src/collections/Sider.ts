@@ -2,6 +2,8 @@ import type { CollectionConfig } from 'payload'
 import { pageBlocks } from '../blocks'
 import { isAdmin, isLoggedIn, publishedOrLoggedIn } from '../access'
 import { buildOnDelete, buildOnPublish } from '../hooks/netlifyBuild'
+import { applyRequired } from '../fields/paakraevet'
+import paakraevet from '../blocks/paakraevet.json'
 
 /* Websitet bygges kun, hvis alle udgivne sider er gyldige. Derfor tjekkes det her, før en side kan udgives. */
 const URL_RE = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*$/
@@ -120,3 +122,6 @@ export const Sider: CollectionConfig = {
     { name: 'blocks', label: 'Sektioner', type: 'blocks', labels: { singular: 'Sektion', plural: 'Sektioner' }, blocks: pageBlocks },
   ],
 }
+
+// Samme påkrævede felter som websitet (src/content.config.ts), så en udgivet side altid kan bygges.
+export const siderMangler = applyRequired(Sider.fields, paakraevet.sider as never)

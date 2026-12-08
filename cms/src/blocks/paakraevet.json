@@ -1,0 +1,882 @@
+{
+  "_note": "Laves af cms/scripts/felter/generer.ts ud fra src/content.config.ts. Ret ikke i hånden: kør `npm run felter` i cms/.",
+  "sider": {
+    "seo": {
+      "fields": {
+        "title": {
+          "mode": "always"
+        },
+        "description": {
+          "mode": "always"
+        }
+      }
+    },
+    "breadcrumbs": {
+      "fields": {
+        "label": {
+          "mode": "always"
+        }
+      }
+    },
+    "blocks": {
+      "blocks": {
+        "band": {
+          "heading": {
+            "mode": "always"
+          },
+          "steps": {
+            "fields": {
+              "title": {
+                "mode": "always"
+              },
+              "text": {
+                "mode": "always"
+              }
+            }
+          },
+          "links": {
+            "fields": {
+              "label": {
+                "mode": "always"
+              },
+              "href": {
+                "mode": "always"
+              }
+            }
+          },
+          "cta": {
+            "fields": {
+              "label": {
+                "mode": "ifFilled"
+              },
+              "href": {
+                "mode": "ifFilled"
+              }
+            }
+          },
+          "link": {
+            "fields": {
+              "label": {
+                "mode": "ifFilled"
+              },
+              "href": {
+                "mode": "ifFilled"
+              }
+            }
+          }
+        },
+        "cards": {
+          "heading": {
+            "mode": "always"
+          },
+          "cards": {
+            "fields": {
+              "heading": {
+                "mode": "always"
+              },
+              "link": {
+                "fields": {
+                  "label": {
+                    "mode": "ifFilled"
+                  },
+                  "href": {
+                    "mode": "ifFilled"
+                  }
+                }
+              },
+              "image": {
+                "fields": {
+                  "alt": {
+                    "mode": "ifFilled"
+                  }
+                }
+              }
+            }
+          },
+          "link": {
+            "fields": {
+              "label": {
+                "mode": "ifFilled"
+              },
+              "href": {
+                "mode": "ifFilled"
+              }
+            }
+          },
+          "gallery": {
+            "fields": {
+              "alt": {
+                "mode": "always"
+              }
+            }
+          }
+        },
+        "carousel": {
+          "heading": {
+            "mode": "always"
+          },
+          "items": {
+            "mode": "always",
+            "fields": {
+              "title": {
+                "mode": "always"
+              },
+              "text": {
+                "mode": "always"
+              },
+              "image": {
+                "fields": {
+                  "alt": {
+                    "mode": "always"
+                  }
+                }
+              }
+            }
+          },
+          "cta": {
+            "fields": {
+              "label": {
+                "mode": "ifFilled"
+              },
+              "href": {
+                "mode": "ifFilled"
+              }
+            }
+          }
+        },
+        "case": {
+          "kicker": {
+            "mode": "always"
+          },
+          "title": {
+            "mode": "always"
+          },
+          "href": {
+            "mode": "always"
+          },
+          "linkLabel": {
+            "mode": "always"
+          },
+          "image": {
+            "fields": {
+              "alt": {
+                "mode": "always"
+              }
+            }
+          }
+        },
+        "caseList": {
+          "items": {
+            "mode": "always",
+            "fields": {
+              "customer": {
+                "mode": "always"
+              },
+              "image": {
+                "fields": {
+                  "alt": {
+                    "mode": "always"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "cases": {
+          "heading": {
+            "mode": "always"
+          },
+          "link": {
+            "fields": {
+              "label": {
+                "mode": "always"
+              },
+              "href": {
+                "mode": "always"
+              }
+            }
+          },
+          "items": {
+            "mode": "always",
+            "fields": {
+              "title": {
+                "mode": "always"
+              },
+              "text": {
+                "mode": "always"
+              },
+              "href": {
+                "mode": "always"
+              },
+              "image": {
+                "fields": {
+                  "alt": {
+                    "mode": "always"
+                  }
+                }
+              },
+              "size": {
+                "mode": "always"
+              }
+            }
+          }
+        },
+        "categories": {
+          "heading": {
+            "mode": "always"
+          },
+          "text": {
+            "mode": "always"
+          },
+          "items": {
+            "mode": "always",
+            "fields": {
+              "title": {
+                "mode": "always"
+              },
+              "href": {
+                "mode": "always"
+              },
+              "text": {
+                "mode": "always"
+              },
+              "links": {
+                "mode": "always",
+                "fields": {
+                  "label": {
+                    "mode": "always"
+                  },
+                  "href": {
+                    "mode": "always"
+                  }
+                }
+              },
+              "more": {
+                "mode": "always"
+              },
+              "image": {
+                "fields": {
+                  "alt": {
+                    "mode": "always"
+                  }
+                }
+              },
+              "ratio": {
+                "mode": "always"
+              }
+            }
+          },
+          "audiences": {
+            "fields": {
+              "kicker": {
+                "mode": "always"
+              },
+              "title": {
+                "mode": "always"
+              },
+              "href": {
+                "mode": "always"
+              }
+            }
+          }
+        },
+        "faq": {
+          "heading": {
+            "mode": "always"
+          },
+          "cta": {
+            "fields": {
+              "label": {
+                "mode": "ifFilled"
+              },
+              "href": {
+                "mode": "ifFilled"
+              }
+            }
+          },
+          "link": {
+            "fields": {
+              "label": {
+                "mode": "ifFilled"
+              },
+              "href": {
+                "mode": "ifFilled"
+              }
+            }
+          },
+          "items": {
+            "mode": "always",
+            "fields": {
+              "question": {
+                "mode": "always"
+              },
+              "answer": {
+                "mode": "always"
+              }
+            }
+          }
+        },
+        "features": {
+          "heading": {
+            "mode": "always"
+          },
+          "items": {
+            "mode": "always",
+            "fields": {
+              "title": {
+                "mode": "always"
+              },
+              "text": {
+                "mode": "always"
+              }
+            }
+          }
+        },
+        "hero": {
+          "heading": {
+            "mode": "always"
+          },
+          "ctas": {
+            "fields": {
+              "label": {
+                "mode": "always"
+              },
+              "href": {
+                "mode": "always"
+              }
+            }
+          },
+          "stats": {
+            "fields": {
+              "value": {
+                "mode": "always"
+              },
+              "label": {
+                "mode": "always"
+              }
+            }
+          },
+          "media": {
+            "blocks": {
+              "heroCollage": {
+                "images": {
+                  "mode": "always",
+                  "fields": {
+                    "alt": {
+                      "mode": "always"
+                    }
+                  }
+                }
+              },
+              "heroImage": {
+                "image": {
+                  "fields": {
+                    "alt": {
+                      "mode": "always"
+                    }
+                  }
+                }
+              },
+              "heroPair": {
+                "items": {
+                  "mode": "always",
+                  "fields": {
+                    "image": {
+                      "fields": {
+                        "alt": {
+                          "mode": "always"
+                        }
+                      }
+                    },
+                    "shape": {
+                      "mode": "always"
+                    }
+                  }
+                }
+              },
+              "heroSwap": {
+                "alt": {
+                  "mode": "always"
+                },
+                "background": {
+                  "mode": "always"
+                },
+                "images": {
+                  "mode": "always"
+                }
+              }
+            }
+          }
+        },
+        "info": {
+          "cards": {
+            "mode": "always",
+            "fields": {
+              "heading": {
+                "mode": "always"
+              },
+              "text": {
+                "mode": "always"
+              },
+              "cta": {
+                "fields": {
+                  "label": {
+                    "mode": "ifFilled"
+                  },
+                  "href": {
+                    "mode": "ifFilled"
+                  }
+                }
+              },
+              "links": {
+                "fields": {
+                  "label": {
+                    "mode": "always"
+                  },
+                  "href": {
+                    "mode": "always"
+                  }
+                }
+              }
+            }
+          },
+          "gallery": {
+            "fields": {
+              "alt": {
+                "mode": "always"
+              }
+            }
+          }
+        },
+        "locations": {
+          "items": {
+            "mode": "always",
+            "fields": {
+              "name": {
+                "mode": "always"
+              },
+              "lines": {
+                "mode": "always"
+              }
+            }
+          },
+          "card": {
+            "fields": {
+              "kicker": {
+                "mode": "always"
+              },
+              "title": {
+                "mode": "always"
+              },
+              "href": {
+                "mode": "always"
+              }
+            }
+          }
+        },
+        "logos": {
+          "label": {
+            "mode": "always"
+          },
+          "names": {
+            "mode": "always"
+          }
+        },
+        "next": {
+          "items": {
+            "mode": "always",
+            "fields": {
+              "title": {
+                "mode": "always"
+              },
+              "text": {
+                "mode": "always"
+              },
+              "href": {
+                "mode": "always"
+              }
+            }
+          }
+        },
+        "product": {
+          "heading": {
+            "mode": "always"
+          },
+          "body": {
+            "mode": "always"
+          },
+          "gallery": {
+            "mode": "always",
+            "fields": {
+              "alt": {
+                "mode": "always"
+              }
+            }
+          },
+          "facts": {
+            "fields": {
+              "label": {
+                "mode": "always"
+              },
+              "value": {
+                "mode": "always"
+              }
+            }
+          },
+          "formHeading": {
+            "mode": "always"
+          }
+        },
+        "productGroups": {
+          "heading": {
+            "mode": "always"
+          },
+          "items": {
+            "mode": "always",
+            "fields": {
+              "title": {
+                "mode": "always"
+              },
+              "text": {
+                "mode": "always"
+              },
+              "image": {
+                "fields": {
+                  "alt": {
+                    "mode": "always"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "products": {
+          "heading": {
+            "mode": "always"
+          },
+          "text": {
+            "mode": "always"
+          },
+          "items": {
+            "mode": "always",
+            "fields": {
+              "image": {
+                "fields": {
+                  "alt": {
+                    "mode": "always"
+                  }
+                }
+              },
+              "title": {
+                "mode": "always"
+              },
+              "text": {
+                "mode": "always"
+              },
+              "meta": {
+                "mode": "always"
+              }
+            }
+          }
+        },
+        "quote": {
+          "text": {
+            "mode": "always"
+          },
+          "author": {
+            "mode": "always"
+          }
+        },
+        "quoteForm": {
+          "heading": {
+            "mode": "always"
+          },
+          "body": {
+            "mode": "always"
+          },
+          "channels": {
+            "fields": {
+              "icon": {
+                "mode": "always"
+              },
+              "label": {
+                "mode": "always"
+              },
+              "value": {
+                "mode": "always"
+              },
+              "href": {
+                "mode": "always"
+              }
+            }
+          },
+          "needs": {
+            "fields": {
+              "label": {
+                "mode": "always"
+              }
+            }
+          }
+        },
+        "split": {
+          "heading": {
+            "mode": "always"
+          },
+          "text": {
+            "mode": "always"
+          },
+          "cards": {
+            "mode": "always",
+            "fields": {
+              "title": {
+                "mode": "always"
+              },
+              "text": {
+                "mode": "always"
+              }
+            }
+          }
+        },
+        "staff": {
+          "heading": {
+            "mode": "always"
+          }
+        },
+        "team": {
+          "heading": {
+            "mode": "always"
+          },
+          "text": {
+            "mode": "always"
+          },
+          "members": {
+            "mode": "always",
+            "fields": {
+              "photo": {
+                "fields": {
+                  "alt": {
+                    "mode": "always"
+                  }
+                }
+              },
+              "name": {
+                "mode": "always"
+              },
+              "role": {
+                "mode": "always"
+              },
+              "link": {
+                "fields": {
+                  "label": {
+                    "mode": "always"
+                  },
+                  "href": {
+                    "mode": "always"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "tiles": {
+          "heading": {
+            "mode": "always"
+          },
+          "tiles": {
+            "mode": "always",
+            "fields": {
+              "title": {
+                "mode": "always"
+              },
+              "image": {
+                "fields": {
+                  "alt": {
+                    "mode": "ifFilled"
+                  }
+                }
+              },
+              "swap": {
+                "fields": {
+                  "alt": {
+                    "mode": "ifFilled"
+                  },
+                  "images": {
+                    "mode": "ifFilled"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "values": {
+          "heading": {
+            "mode": "always"
+          },
+          "text": {
+            "mode": "always"
+          },
+          "storyHeading": {
+            "mode": "always"
+          },
+          "story": {
+            "mode": "always"
+          },
+          "processHeading": {
+            "mode": "always"
+          },
+          "steps": {
+            "mode": "always",
+            "fields": {
+              "title": {
+                "mode": "always"
+              },
+              "text": {
+                "mode": "always"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "site": {
+    "logo": {
+      "mode": "always"
+    },
+    "tagline": {
+      "mode": "always"
+    },
+    "phone": {
+      "fields": {
+        "label": {
+          "mode": "always"
+        },
+        "href": {
+          "mode": "always"
+        }
+      }
+    },
+    "email": {
+      "mode": "always"
+    },
+    "menu": {
+      "mode": "always",
+      "fields": {
+        "label": {
+          "mode": "always"
+        },
+        "href": {
+          "mode": "always"
+        },
+        "children": {
+          "fields": {
+            "label": {
+              "mode": "always"
+            },
+            "href": {
+              "mode": "always"
+            }
+          }
+        },
+        "cards": {
+          "fields": {
+            "kicker": {
+              "mode": "always"
+            },
+            "title": {
+              "mode": "always"
+            },
+            "href": {
+              "mode": "always"
+            },
+            "image": {
+              "fields": {
+                "src": {
+                  "mode": "always"
+                },
+                "alt": {
+                  "mode": "always"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "megaLinks": {
+      "fields": {
+        "label": {
+          "mode": "always"
+        },
+        "href": {
+          "mode": "always"
+        }
+      }
+    },
+    "cta": {
+      "fields": {
+        "label": {
+          "mode": "always"
+        },
+        "href": {
+          "mode": "always"
+        }
+      }
+    },
+    "locations": {
+      "mode": "always",
+      "fields": {
+        "name": {
+          "mode": "always"
+        },
+        "lines": {
+          "mode": "always"
+        }
+      }
+    },
+    "legal": {
+      "mode": "always",
+      "fields": {
+        "label": {
+          "mode": "always"
+        }
+      }
+    },
+    "staff": {
+      "mode": "always",
+      "fields": {
+        "title": {
+          "mode": "always"
+        },
+        "people": {
+          "mode": "always",
+          "fields": {
+            "name": {
+              "mode": "always"
+            },
+            "photo": {
+              "fields": {
+                "src": {
+                  "mode": "ifFilled"
+                },
+                "alt": {
+                  "mode": "ifFilled"
+                }
+              }
+            },
+            "phone": {
+              "fields": {
+                "label": {
+                  "mode": "ifFilled"
+                },
+                "number": {
+                  "mode": "ifFilled"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
