@@ -33,6 +33,15 @@ const ratio = { portrait: '3 / 4', tall: '4 / 5', circle: '1 / 1' } as const;
     <div class:list={['media', hideCls]}><div class="single"><Media {...media.image} eager shadow /></div></div>
   )}
 
+  {media?.kind === 'video' && (
+    <div class:list={['media', hideCls]}>
+      <div class="single">
+        <Media {...media.poster} eager shadow />
+        <video class="hero-video" src={media.video} autoplay muted loop playsinline aria-hidden="true" style={media.poster.position ? `object-position:${media.poster.position}` : undefined}></video>
+      </div>
+    </div>
+  )}
+
   {media?.kind === 'swap' && (
     <div class:list={['media', 'swap-wrap', hideCls]}>
       <div class="swap" role="img" aria-label={media.alt} style={`background:${media.background};--n:${media.images.length};--t:${media.interval}s`}>
@@ -91,6 +100,9 @@ const ratio = { portrait: '3 / 4', tall: '4 / 5', circle: '1 / 1' } as const;
   .stats dd { margin: 0; font-size: 14px; font-weight: 600; }
 
   .single { max-width: 440px; margin-left: auto; position: relative; }
+  /* Video i toppen: ligger oven på stillbilledet (samme form). Ved reduceret bevægelse står stillbilledet alene. */
+  .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .hero-video { display: none; } }
 
   .swap-wrap { position: relative; max-width: 480px; margin-left: auto; }
   .swap {

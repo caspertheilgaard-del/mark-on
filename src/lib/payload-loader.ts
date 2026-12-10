@@ -24,18 +24,32 @@ import { fillTaggedProducts } from './produkt-tags';
  * - Team: valgte medarbejdere først; Site → staff: grupperne får medarbejderne med samme gruppe.
  * - Produktlister med et tag -> produktsiderne med tagget (src/lib/produkt-tags.ts).
  * - Faste tekster: {navn} -> værdi i alle tekster (src/lib/faste-tekster.ts), også fra JSON-filerne.
+ *
+ * Fokuspunkt: har et billede i Medier et fokuspunkt, der ikke er midten (50/50), og er feltet
+ * "Billedudsnit" (position) tomt, får billedfeltet position "X% Y%" (object-position ved beskæring).
+ * Filer (PDF og video fra samlingen Filer) bliver til /filer/<filnavn>; src/pages/filer/ henter dem ved build.
  */
 
 type Kind = 'sider' | 'site';
 
 const KEEP_EMPTY = new Set(['body', 'blocks']); // påkrævede lister, der godt må være tomme
-const HERO_MEDIA_KINDS: Record<string, string> = { heroImage: 'image', heroSwap: 'swap', heroCollage: 'collage', heroPair: 'pair' };
+const HERO_MEDIA_KINDS: Record<string, string> = { heroImage: 'image', heroSwap: 'swap', heroCollage: 'collage', heroPair: 'pair', heroVideo: 'video' };
 // overside, autoBrodkrummer og flytteLog bruges kun i CMS'et (URL og brødkrummer er allerede udregnet).
 const DROP_KEYS = new Set(['id', 'blockName', 'blockType', 'createdAt', 'updatedAt', '_status', 'titel', 'slug', 'globalType', 'overside', 'autoBrodkrummer', 'flytteLog']);
 
-type MediaDoc = { filename: string; mimeType: string; url: string; filesize?: number };
+type MediaDoc = { filename: string; mimeType: string; url: string; filesize?: number; focalX?: number | null; focalY?: number | null };
 const isMediaDoc = (v: unknown): v is MediaDoc =>
   !!v && typeof v === 'object' && typeof (v as MediaDoc).filename === 'string' && typeof (v as MediaDoc).mimeType === 'string';
+const isImageDoc = (v: unknown): v is MediaDoc => isMediaDoc(v) && v.mimeType.startsWith('image/');
+
+/** Fokuspunktet som object-position, når det ikke er midten. Ellers undefined (uændret output). */
+export function focalPosition(m: MediaDoc): string | undefined {
+  const x = typeof m.focalX === 'number' ? m.focalX : 50;
+  const y = typeof m.focalY === 'number' ? m.focalY : 50;
+  if (x === 50 && y === 50) return undefined;
+  const pct = (n: number) => `${Math.round(Math.min(100, Math.max(0, n)) * 10) / 10}%`;
+  return `${pct(x)} ${pct(y)}`;
+}
 
 export function payloadLoader(kind: Kind, base: string): Loader {
   return {
@@ -248,7 +262,7 @@ async function loadFromPayload(ctx: LoaderContext, kind: Kind, base: string, url
 
   const convert = (value: unknown, key = ''): unknown => {
     if (value === null || value === undefined) return undefined;
-    if (isMediaDoc(value)) return mediaPath(value);
+    if (isMediaDoc(value)) return isImageDoc(value) ? mediaPath(value) : `/filer/${encodeURIComponent(value.filename)}`;
     if (Array.isArray(value)) {
       // Toppens billede: én Payload-blok -> media: { kind, ... }
       if (key === 'media' && value[0]?.blockType) {
@@ -273,10 +287,16 @@ async function loadFromPayload(ctx: LoaderContext, kind: Kind, base: string, url
       if ('src' in obj && 'alt' in obj && 'background' in obj && obj.src == null && obj.alt == null && obj.placeholder == null) return undefined;
       const out: Record<string, unknown> = {};
       if (typeof obj.blockType === 'string') out.type = obj.blockType;
+
       for (const [k, v] of Object.entries(obj)) {
         if (DROP_KEYS.has(k)) continue;
         const c = convert(v, k);
         if (c !== undefined) out[k] = c;
+      }
+      // Billedfelt uden eget udsnit: brug billedets fokuspunkt fra Medier.
+      if (isImageDoc(obj.src) && !(typeof obj.position === 'string' && obj.position.trim())) {
+        const pos = focalPosition(obj.src);
+        if (pos) out.position = pos;
       }
       return Object.keys(out).length ? out : undefined;
     }

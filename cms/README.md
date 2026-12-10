@@ -10,7 +10,8 @@ Redaktør → Payload (cms/, Next.js) → "Offentliggør ændringer" → Netlify
 ```
 
 - **Sider**: én side pr. URL. Den består af sektioner (25 bloktyper, de samme som i `src/content.config.ts`). En side kan ligge under en anden (*Overside*); så følger URL og brødkrummer med.
-- **Medier**: billeder. Alt-tekst er påkrævet.
+- **Medier**: billeder. Alt-tekst er påkrævet. Fokuspunkt, tjek af format og nedskalering ved upload, forslag til alt-tekst med AI (se *Opsætning af nye funktioner*).
+- **Filer**: kataloger (PDF) og videoer. Websitet kopierer dem til `/filer/` ved build.
 - **Site**: logo, menu og mega menu, kontakt, footer og medarbejdergrupper (svarer til `src/content/site/site.json`).
 - **Indhold**: samlinger, der skrives ét sted og vælges i sektionerne: Genbrugelige sektioner, Sideskabeloner, Cases, Medarbejdere, FAQ, Tags og Faste tekster. Astro-loaderen folder valgene ud, så websitet får samme form som før (se *Opsætning af nye funktioner*).
 - **Brugere**: rollerne *Admin* (alt, også brugere og sletning af sider) og *Redaktør* (redigere og udgive indhold).
@@ -58,6 +59,9 @@ Sættes i Netlify under *Site configuration → Environment variables → Add a 
 | `SMTP_USER` | fx `resend` | Hos mailudbyderen. |
 | `SMTP_PASS` | Adgangskode eller API-nøgle **(hemmelig)** | Hos mailudbyderen, fx Resend → *API Keys → Create API key*. |
 | `EMAIL_FROM` | fx `cms@markon.as` | Afsenderen. Domænet skal være godkendt hos mailudbyderen (hos Resend: *Domains → Add domain* og DNS-posterne hos den, der har markon.as). |
+| `ANTHROPIC_API_KEY` | API-nøgle til Claude, starter med `sk-ant-` **(hemmelig)** | console.anthropic.com → *API Keys* → *Create Key*. Slår knappen *Foreslå alt-tekst* til. Uden den vises en kort forklaring i Medier, og knappen er væk i sektionerne. Sæt den med scope *Builds* og *Functions*. |
+| `ANTHROPIC_MODEL` | Valgfri, fx `claude-haiku-5-5` | Modellen til alt-tekster. Tom = `claude-haiku-5-5`. |
+| `S3_KLIENT_UPLOAD` | Valgfri: `1` | Store filer i *Filer* (PDF og video over ca. 6 MB) uploades direkte fra browseren til Supabase i stedet for gennem Netlify, som afviser kald over ca. 6 MB. Kræver, at bucketen tillader upload fra CMS'ets adresse (CORS). Ikke afprøvet mod Supabase endnu: prøv med en stor PDF, før I regner med det. |
 
 `NODE_VERSION` (22) står allerede i `cms/netlify.toml`. Payload kræver Node 22.23.5 eller nyere, og Netlify bruger den nyeste 22.x.
 
@@ -94,6 +98,12 @@ Websitet læser kun udgivet indhold, og det er offentligt, så der skal ingen n�
 | Kopiér side og sektion | Ingen (Payload har det). **Side:** ⋮ øverst til højre → *Duplikér*. Kopien bliver en kladde, URL og id får `-kopi` (`-kopi-2` osv.), og titlen får *(kopi)*. **Sektion:** ⋯ på sektionen → *Duplikér* (på samme side) eller *Kopiér række* og så ⋯ → *Indsæt række* på en anden side. *Kopiér felt*/*Indsæt felt* på *Sektioner* kopierer alle sektioner. | Payload → Sider |
 | Versioner | Ingen (Payload har det). Fanen *Versioner* øverst på en side (og på Site): vælg en version for at se forskellen til den nuværende (*Sammenlign version med*), og tryk *Gendan denne version*. Op til 50 versioner gemmes pr. side. | Payload → Sider → Versioner |
 | Forhåndsbilleder af sektioner | Ingen. *Tilføj sektion* viser et lille billede af hver sektionstype (`cms/public/blokke/`). Ændres designet, laves de igen med `npm run blokbilleder` i `cms/` (kræver Playwright med Chromium: `npx playwright install chromium`). | Lokalt, `cms/` |
+| Fokuspunkt på billeder | Ingen. Åbn billedet i *Medier*, tryk *Rediger billede*, og sæt fokuspunktet på det vigtige. Websitet bruger det som udsnit alle steder, billedet beskæres (sektioner, cases, medarbejdere, mega menu, produktlister), når *Billedudsnit* i billedfeltet er tomt. Et udfyldt *Billedudsnit* vinder. Midten (50/50) er standard og ændrer intet. *Beskær* i samme vindue gemmer en beskåret kopi. Gælder ikke *Skiftende billeder* (muleposerne), som er en ren liste af billeder. | Payload → Medier |
+| Tjek af billedformat | Ingen. Billeder under 200 px brede afvises ved upload (portrætterne på websitet er 232-360 px, så grænsen er sat derefter; SVG tjekkes ikke). Under billedfeltet står en advarsel (ikke en fejl), når formatet ikke passer til stedet, fx 4:5 i billedkort og karrusel og 1200 × 630 px til delingsbilleder. Kortet over forventede formater står i `cms/src/fields/billedformater.ts`. | Payload → Sider, Site, Cases, Medarbejdere |
+| Automatisk nedskalering | Ingen. Billeder over 2560 px på den længste led bliver gjort mindre ved upload (aldrig større) og gemt i samme format (JPG, PNG, WebP, AVIF) med fornuftig komprimering. Mindre billeder gemmes præcis som de er, så websitet genkender importens billeder. Websitet laver selv de størrelser, det skal bruge. | Payload → Medier |
+| Forslag til alt-tekst (AI) | `ANTHROPIC_API_KEY` (og evt. `ANTHROPIC_MODEL`), se tabellen ovenfor. *Foreslå alt-tekst* under alt-feltet i Medier og i sektionernes billedfelter sender billedet (formindsket) til Claude og sætter et forslag ind. Læs det, ret det, og gem selv. Der gemmes intet automatisk. | Netlify → **markon-cms** → *Site configuration → Environment variables*; nøglen fra console.anthropic.com → *API Keys* |
+| Kataloger (PDF) og video | Ingen variabel. Upload under *Filer* (PDF, mp4, webm). Billeder og filer er adskilt, så de aldrig blandes, når man vælger. Linkfelter har *Vælg fil*, der indsætter `/filer/<filnavn>`. Ved build kopierer websitet alle filer til `/filer/` på sin egen adresse. Filen kommer derfor først på websitet ved næste build (uploades den, bygges websitet). Netlify tager imod højst ca. 6 MB pr. upload; større filer kræver `S3_KLIENT_UPLOAD`. | Payload → Filer |
+| Video i toppen | Ingen. I *Billede i toppen* vælges *Video (uden lyd)*: en video fra *Filer* og et stillbillede (4:5). Videoen kører automatisk uden lyd og i ring oven på stillbilledet. Besøgende, der har slået animationer fra, ser kun stillbilledet. Hold videoen kort og lille. | Payload → Sider → Toppen |
 | Viderestillinger (301/302) | Ingen variabel. Websitet skriver de aktive i `dist/_redirects` ved build. Uden `PAYLOAD_URL` læses `src/content/viderestillinger.json`. Gamle adresser fra Sigurds migreringsplan kan lægges ind her. | Payload → Indstillinger → Viderestillinger |
 
 ## Kan ikke logge ind

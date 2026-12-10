@@ -102,13 +102,104 @@ export function SideListe({ onVaelg, onLuk }: { onVaelg: (url: string) => void; 
   )
 }
 
+export type FilValg = { id: number | string; titel?: string | null; filename?: string | null; mimeType?: string | null }
+let filCache: Promise<FilValg[]> | null = null
+
+/** Filerne (PDF og video) fra samlingen Filer, hentet én gang pr. minut. */
+function hentFiler(api: string): Promise<FilValg[]> {
+  if (!filCache) {
+    const qs = 'limit=0&depth=0&sort=titel&select[titel]=true&select[filename]=true&select[mimeType]=true'
+    filCache = fetch(`${api}/filer?${qs}`, { credentials: 'include' })
+      .then((r) => (r.ok ? r.json() : { docs: [] }))
+      .then((j: { docs?: FilValg[] }) => j.docs ?? [])
+      .catch(() => [])
+    setTimeout(() => (filCache = null), 60_000)
+  }
+  return filCache
+}
+
+/** Adressen på websitet: Astro kopierer filerne til /filer/<filnavn> ved build. */
+export const filUrl = (filename: string) => `/filer/${encodeURIComponent(filename)}`
+
+function FilListe({ onVaelg, onLuk }: { onVaelg: (url: string) => void; onLuk: () => void }) {
+  const { config } = useConfig()
+  const api = `${config.serverURL ?? ''}${config.routes?.api ?? '/api'}`
+  const [filer, setFiler] = useState<FilValg[] | null>(null)
+  const [q, setQ] = useState('')
+  const input = useRef<HTMLInputElement>(null)
+  useEffect(() => {
+    hentFiler(api).then(setFiler)
+    input.current?.focus()
+  }, [api])
+  const vist = useMemo(() => {
+    const n = norm(q.trim())
+    return (filer ?? []).filter((f) => f.filename && (!n || norm(`${f.titel ?? ''} ${f.filename}`).includes(n))).slice(0, 60)
+  }, [filer, q])
+  return (
+    <div
+      style={{ marginTop: 6, border: `1px solid ${C.line}`, borderRadius: 8, background: C.card, padding: 8, maxWidth: 560 }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault()
+          onLuk()
+        }
+      }}
+    >
+      <input
+        ref={input}
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder="Søg efter fil (titel eller filnavn)"
+        aria-label="Søg efter fil"
+        style={{ width: '100%', padding: '8px 10px', border: `1px solid ${C.line}`, borderRadius: 6, font: 'inherit' }}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' && vist[0]?.filename) {
+            e.preventDefault()
+            onVaelg(filUrl(vist[0].filename))
+          }
+        }}
+      />
+      <ul role="listbox" aria-label="Filer" style={{ listStyle: 'none', margin: '6px 0 0', padding: 0, maxHeight: 260, overflowY: 'auto' }}>
+        {filer === null && <li style={{ padding: 8, color: C.muted }}>Henter filer …</li>}
+        {filer !== null && !vist.length && (
+          <li style={{ padding: 8, color: C.muted }}>{filer.length ? 'Ingen filer passer.' : 'Der er ingen filer endnu. Upload kataloger og videoer under Filer.'}</li>
+        )}
+        {vist.map((f) => (
+          <li key={f.id}>
+            <button
+              type="button"
+              role="option"
+              aria-selected={false}
+              onClick={() => f.filename && onVaelg(filUrl(f.filename))}
+              style={{
+                display: 'flex', justifyContent: 'space-between', gap: 12, width: '100%', textAlign: 'left', padding: '8px 10px',
+                minHeight: 36, background: 'none', border: 0, borderRadius: 6, cursor: 'pointer', color: C.text, font: 'inherit',
+              }}
+              onMouseEnter={(e) => (e.currentTarget.style.background = C.bg)}
+              onMouseLeave={(e) => (e.currentTarget.style.background = 'none')}
+            >
+              <span>
+                {f.titel || f.filename}
+                <span style={{ color: C.muted }}> · {f.mimeType === 'application/pdf' ? 'PDF' : 'video'}</span>
+              </span>
+              <code style={{ color: C.muted }}>{f.filename}</code>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  )
+}
+
 export const LinkVaelger: React.FC<TextFieldClientProps> = (props) => {
   const { path, readOnly } = props
   const { value, setValue } = useField<string>({ path })
   const { config } = useConfig()
   const api = `${config.serverURL ?? ''}${config.routes?.api ?? '/api'}`
-  const [aaben, setAaben] = useState(false)
+  const [aaben, setAaben] = useState<false | 'side' | 'fil'>(false)
   const [sider, setSider] = useState<SideValg[] | null>(null)
+  const [filer, setFiler] = useState<FilValg[] | null>(null)
   useEffect(() => {
     hentSider(api).then(setSider)
   }, [api])
@@ -117,18 +208,42 @@ export const LinkVaelger: React.FC<TextFieldClientProps> = (props) => {
   const intern = v.startsWith('/') && !v.startsWith('//')
   const side = intern && sider ? sider.find((s) => s.url && bare(s.url) === bare(v)) : undefined
   const fil = /\.[a-z0-9]{2,5}$/i.test(bare(v))
+  const cmsFil = v.startsWith('/filer/')
+  useEffect(() => {
+    if (cmsFil) hentFiler(api).then(setFiler)
+  }, [api, cmsFil])
+  const valgtFil = cmsFil && filer ? filer.find((f) => f.filename && filUrl(f.filename) === bare(v)) : undefined
 
   const controls = readOnly ? null : (
     <div style={{ marginTop: 6, fontSize: 13, color: C.muted }}>
       <button
         type="button"
-        onClick={() => setAaben((a) => !a)}
-        aria-expanded={aaben}
+        onClick={() => setAaben((a) => (a === 'side' ? false : 'side'))}
+        aria-expanded={aaben === 'side'}
         style={{ minHeight: 30, background: 'none', border: `1px solid ${C.line}`, borderRadius: 6, padding: '4px 10px', color: C.red, cursor: 'pointer', font: 'inherit', fontWeight: 600 }}
       >
-        {aaben ? 'Luk listen' : 'Vælg side'}
+        {aaben === 'side' ? 'Luk listen' : 'Vælg side'}
       </button>
-      {intern && sider && (
+      <button
+        type="button"
+        onClick={() => setAaben((a) => (a === 'fil' ? false : 'fil'))}
+        aria-expanded={aaben === 'fil'}
+        style={{ marginLeft: 6, minHeight: 30, background: 'none', border: `1px solid ${C.line}`, borderRadius: 6, padding: '4px 10px', color: C.red, cursor: 'pointer', font: 'inherit', fontWeight: 600 }}
+      >
+        {aaben === 'fil' ? 'Luk listen' : 'Vælg fil'}
+      </button>
+      {cmsFil && filer && (
+        <span style={{ marginLeft: 10 }}>
+          {valgtFil ? (
+            <>
+              Fil: <strong style={{ color: C.text }}>{valgtFil.titel || valgtFil.filename}</strong> (kommer på websitet ved næste build)
+            </>
+          ) : (
+            <span style={{ color: C.red }}>Ingen fil under Filer hedder {v}.</span>
+          )}
+        </span>
+      )}
+      {intern && !cmsFil && sider && (
         <span style={{ marginLeft: 10 }}>
           {side ? (
             <>
@@ -140,7 +255,16 @@ export const LinkVaelger: React.FC<TextFieldClientProps> = (props) => {
           )}
         </span>
       )}
-      {aaben && (
+      {aaben === 'fil' && (
+        <FilListe
+          onVaelg={(url) => {
+            setValue(url)
+            setAaben(false)
+          }}
+          onLuk={() => setAaben(false)}
+        />
+      )}
+      {aaben === 'side' && (
         <SideListe
           onVaelg={(url) => {
             setValue(url)

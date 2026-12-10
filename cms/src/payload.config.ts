@@ -7,7 +7,9 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { Filer } from './collections/Filer'
 import { Medier } from './collections/Medier'
+import { tilfoejBilledformater } from './fields/billedformater'
 import { Sider } from './collections/Sider'
 import { Users } from './collections/Users'
 import { Viderestillinger } from './collections/Viderestillinger'
@@ -46,6 +48,14 @@ const email = process.env.SMTP_HOST
     })
   : undefined
 
+const collections = [Sider, Medier, Filer, GenbrugeligeSektioner, Sideskabeloner, Cases, Medarbejdere, FaqSpoergsmaal, Tags, Viderestillinger, Users]
+const globals = [Site, FasteTekster]
+// Advarsel ved billedfelter, når formatet ikke passer til stedet (src/fields/billedformater.ts).
+tilfoejBilledformater(collections, globals)
+
+// Store uploads direkte fra browseren til Supabase (uden om Netlifys grænse på ca. 6 MB pr. kald), kun for Filer.
+const klientUpload = useS3 && process.env.S3_KLIENT_UPLOAD === '1'
+
 export default buildConfig({
   serverURL,
   csrf: origins,
@@ -60,8 +70,8 @@ export default buildConfig({
     supportedLanguages: { da },
     fallbackLanguage: 'da',
   },
-  collections: [Sider, Medier, GenbrugeligeSektioner, Sideskabeloner, Cases, Medarbejdere, FaqSpoergsmaal, Tags, Viderestillinger, Users],
-  globals: [Site, FasteTekster],
+  collections,
+  globals,
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
@@ -74,7 +84,8 @@ export default buildConfig({
   plugins: [
     s3Storage({
       enabled: useS3,
-      collections: { medier: true },
+      collections: { medier: true, filer: true },
+      clientUploads: klientUpload ? { access: ({ collectionSlug, req }) => collectionSlug === 'filer' && Boolean(req.user) } : false,
       bucket: process.env.S3_BUCKET || '',
       config: {
         endpoint: process.env.S3_ENDPOINT,

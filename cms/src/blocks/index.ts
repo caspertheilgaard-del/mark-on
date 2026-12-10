@@ -59,7 +59,7 @@ const tagFields = (what: string): Field[] => [
   { name: 'maxAntal', label: 'Højst antal produktsider', type: 'number', min: 1, admin: { description: 'Kun når der er valgt et tag. Tom = 6.' } },
 ]
 
-// Toppens billede: én af fire slags (hedder `media.kind` i zod). Kan skjules på mobil/tablet (hele billedområdet).
+// Toppens billede: én af fem slags (hedder `media.kind` i zod). Kan skjules på mobil/tablet (hele billedområdet).
 const hideMedia = hideOnField('Billedet i toppen vises ikke på de valgte skærme, så teksten får pladsen. Mobil er under 641 px, tablet 641-1100 px.')
 
 const heroMediaBlocks: Block[] = [
@@ -107,6 +107,25 @@ const heroMediaBlocks: Block[] = [
       hideMedia,
     ],
   },
+  {
+    slug: 'heroVideo',
+    labels: { singular: 'Video (uden lyd)', plural: 'Videoer' },
+    fields: [
+      {
+        name: 'video',
+        label: 'Video',
+        type: 'upload',
+        relationTo: 'filer',
+        filterOptions: { mimeType: { contains: 'video' } },
+        admin: {
+          description:
+            'En kort video (mp4 eller webm) fra Filer. Den kører automatisk uden lyd og i ring. Hold den lille (helst under 5 MB). Besøgende, der har slået animationer fra, ser kun stillbilledet.',
+        },
+      },
+      media('poster', 'Stillbillede', []),
+      hideMedia,
+    ],
+  },
 ]
 
 /** Forbindelsen mellem Payload-blokkene i toppen og `media.kind` i zod. */
@@ -115,6 +134,7 @@ export const heroMediaKinds: Record<string, string> = {
   heroSwap: 'swap',
   heroCollage: 'collage',
   heroPair: 'pair',
+  heroVideo: 'video',
 }
 
 const hero: Block = {

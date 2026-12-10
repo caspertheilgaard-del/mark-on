@@ -18,7 +18,7 @@ const OUT = path.resolve(dirname, '../../src/blocks/paakraevet.json')
 // Lister, som Astro-loaderen beholder, selv når de er tomme (KEEP_EMPTY i src/lib/payload-loader.ts)
 const KEEP_EMPTY = new Set(['body', 'blocks'])
 // Toppens billede: zod `kind` -> Payload-blok (heroMediaKinds i cms/src/blocks)
-const KIND_TO_BLOCK: Record<string, string> = { image: 'heroImage', swap: 'heroSwap', collage: 'heroCollage', pair: 'heroPair' }
+const KIND_TO_BLOCK: Record<string, string> = { image: 'heroImage', swap: 'heroSwap', collage: 'heroCollage', pair: 'heroPair', video: 'heroVideo' }
 
 type Spec = { [field: string]: Node }
 /** always: skal altid udfyldes. ifFilled: skal udfyldes, når noget andet i samme gruppe er udfyldt. */

@@ -1,4 +1,5 @@
 import type { ArrayField, Field, GroupField, UploadField } from 'payload'
+import { altForslagAktiv } from '../lib/altForslagAktiv'
 import { formateret, hrefField } from './links'
 
 /*
@@ -70,7 +71,15 @@ export const imageList = (name: string, label: string): ArrayField => ({
 /** Et billede, eller en synlig pladsholder til MarkOn har leveret billedet (som `media` i zod). */
 export const mediaFields = (extra: Field[] = []): Field[] => [
   upload('src'),
-  { name: 'alt', label: 'Alt-tekst', type: 'text', admin: { description: 'Beskriv billedet her på siden' } },
+  {
+    name: 'alt',
+    label: 'Alt-tekst',
+    type: 'text',
+    admin: {
+      description: 'Beskriv billedet her på siden',
+      components: { afterInput: [{ path: '/components/AltForslag#AltForslag', clientProps: { aktiv: altForslagAktiv(), kilde: 'soeskende' } }] },
+    },
+  },
   { name: 'placeholder', label: 'Pladsholder', type: 'text', admin: { description: 'Vises, til billedet findes, fx [BILLEDE: GAVESHOP]' } },
   {
     name: 'background',
@@ -82,7 +91,12 @@ export const mediaFields = (extra: Field[] = []): Field[] => [
       { label: 'Hvid', value: 'white' },
     ],
   },
-  { name: 'position', label: 'Billedudsnit (object-position)', type: 'text' },
+  {
+    name: 'position',
+    label: 'Billedudsnit (object-position)',
+    type: 'text',
+    admin: { description: 'Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).' },
+  },
   ...extra,
 ]
 

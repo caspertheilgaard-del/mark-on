@@ -21,6 +21,7 @@ function heroImage(hero: Obj | undefined): Obj | undefined {
   if (m.kind === 'image') return m.image;
   if (m.kind === 'collage') return m.images?.[0];
   if (m.kind === 'pair') return m.items?.[0]?.image;
+  if (m.kind === 'video') return m.poster;
   if (m.kind === 'swap' && m.images?.[0]) return { src: m.images[0], alt: m.alt };
   return undefined;
 }

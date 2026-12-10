@@ -57,6 +57,8 @@ const sider = defineCollection({
             images: z.array(image()),
           }),
           z.object({ kind: z.literal('collage'), hideOn, images: z.array(media).length(3) }),
+          // Video uden lyd (mp4/webm) med et stillbillede, der vises før videoen og ved prefers-reduced-motion.
+          z.object({ kind: z.literal('video'), hideOn, video: z.string().describe('Videofilens adresse, fx /filer/film.mp4'), poster: media }),
           z.object({
             kind: z.literal('pair'),
             hideOn,
@@ -359,7 +361,7 @@ const site = defineCollection({
           intro: z.string().optional().describe('Kort tekst under overskriften i mega menuen'),
           children: z.array(link).optional().describe('Undersider i mega menuen (kun sider, der findes)'),
           cards: z
-            .array(z.object({ kicker: z.string(), title: z.string(), href: z.string(), image: z.object({ src: image(), alt: z.string() }) }))
+            .array(z.object({ kicker: z.string(), title: z.string(), href: z.string(), image: z.object({ src: image(), alt: z.string(), position: z.string().optional() }) }))
             .optional()
             .describe('To billeder i højre side af mega menuen (4:5)'),
         }),
@@ -390,7 +392,7 @@ const site = defineCollection({
               z.object({
                 name: z.string(),
                 role: z.string().optional(),
-                photo: z.object({ src: image(), alt: z.string() }).optional(),
+                photo: z.object({ src: image(), alt: z.string(), position: z.string().optional() }).optional(),
                 phone: z.object({ label: z.string(), number: z.string() }).optional(),
                 email: z.string().optional(),
               }),

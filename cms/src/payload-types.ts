@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     sider: Sider;
     medier: Medier;
+    filer: Filer;
     'genbrugelige-sektioner': GenbrugeligeSektioner;
     sideskabeloner: Sideskabeloner;
     cases: Case;
@@ -86,6 +87,7 @@ export interface Config {
   collectionsSelect: {
     sider: SiderSelect<false> | SiderSelect<true>;
     medier: MedierSelect<false> | MedierSelect<true>;
+    filer: FilerSelect<false> | FilerSelect<true>;
     'genbrugelige-sektioner': GenbrugeligeSektionerSelect<false> | GenbrugeligeSektionerSelect<true>;
     sideskabeloner: SideskabelonerSelect<false> | SideskabelonerSelect<true>;
     cases: CasesSelect<false> | CasesSelect<true>;
@@ -258,6 +260,9 @@ export interface Sider {
                          */
                         placeholder?: string | null;
                         background?: ('sand' | 'white') | null;
+                        /**
+                         * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                         */
                         position?: string | null;
                       };
                       /**
@@ -296,6 +301,9 @@ export interface Sider {
                          */
                         placeholder?: string | null;
                         background?: ('sand' | 'white') | null;
+                        /**
+                         * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                         */
                         position?: string | null;
                         id?: string | null;
                       }[];
@@ -322,6 +330,9 @@ export interface Sider {
                            */
                           placeholder?: string | null;
                           background?: ('sand' | 'white') | null;
+                          /**
+                           * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                           */
                           position?: string | null;
                         };
                         shape: 'portrait' | 'tall' | 'circle';
@@ -339,6 +350,35 @@ export interface Sider {
                       id?: string | null;
                       blockName?: string | null;
                       blockType: 'heroPair';
+                    }
+                  | {
+                      /**
+                       * En kort video (mp4 eller webm) fra Filer. Den kører automatisk uden lyd og i ring. Hold den lille (helst under 5 MB). Besøgende, der har slået animationer fra, ser kun stillbilledet.
+                       */
+                      video: number | Filer;
+                      poster: {
+                        src?: (number | null) | Medier;
+                        /**
+                         * Beskriv billedet her på siden
+                         */
+                        alt: string;
+                        /**
+                         * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                         */
+                        placeholder?: string | null;
+                        background?: ('sand' | 'white') | null;
+                        /**
+                         * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                         */
+                        position?: string | null;
+                      };
+                      /**
+                       * Billedet i toppen vises ikke på de valgte skærme, så teksten får pladsen. Mobil er under 641 px, tablet 641-1100 px.
+                       */
+                      hideOn?: ('mobile' | 'tablet')[] | null;
+                      id?: string | null;
+                      blockName?: string | null;
+                      blockType: 'heroVideo';
                     }
                 )[]
               | null;
@@ -390,6 +430,9 @@ export interface Sider {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   id?: string | null;
@@ -414,6 +457,9 @@ export interface Sider {
                    */
                   placeholder?: string | null;
                   background?: ('sand' | 'white') | null;
+                  /**
+                   * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                   */
                   position?: string | null;
                   title?: string | null;
                   text?: string | null;
@@ -468,6 +514,9 @@ export interface Sider {
                  */
                 placeholder?: string | null;
                 background?: ('sand' | 'white') | null;
+                /**
+                 * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                 */
                 position?: string | null;
               };
               swap?: {
@@ -587,6 +636,9 @@ export interface Sider {
                  */
                 placeholder?: string | null;
                 background?: ('sand' | 'white') | null;
+                /**
+                 * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                 */
                 position?: string | null;
               };
               ratio: 'portrait' | 'tall';
@@ -670,6 +722,9 @@ export interface Sider {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   size?: ('large' | 'small' | 'wide') | null;
@@ -723,6 +778,9 @@ export interface Sider {
                */
               placeholder?: string | null;
               background?: ('sand' | 'white') | null;
+              /**
+               * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+               */
               position?: string | null;
             };
             /**
@@ -766,6 +824,9 @@ export interface Sider {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   id?: string | null;
@@ -831,6 +892,9 @@ export interface Sider {
                  */
                 placeholder?: string | null;
                 background?: ('sand' | 'white') | null;
+                /**
+                 * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                 */
                 position?: string | null;
               };
               id?: string | null;
@@ -875,6 +939,9 @@ export interface Sider {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   title?: string | null;
@@ -971,6 +1038,9 @@ export interface Sider {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   name?: string | null;
@@ -1059,6 +1129,9 @@ export interface Sider {
                    */
                   placeholder?: string | null;
                   background?: ('sand' | 'white') | null;
+                  /**
+                   * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                   */
                   position?: string | null;
                   id?: string | null;
                 }[]
@@ -1157,6 +1230,9 @@ export interface Sider {
                */
               placeholder?: string | null;
               background?: ('sand' | 'white') | null;
+              /**
+               * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+               */
               position?: string | null;
               shape?: ('square' | 'circle') | null;
               id?: string | null;
@@ -1291,6 +1367,9 @@ export interface Sider {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   /**
@@ -1397,6 +1476,8 @@ export interface Sider {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Billeder til websitet. Klik på billedet og vælg fokuspunkt (det vigtige i billedet), så beskæres det rigtigt overalt. Meget store billeder bliver gjort mindre automatisk.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "medier".
  */
@@ -1406,7 +1487,6 @@ export interface Medier {
    * Beskriv billedet for dem, der ikke kan se det. Kan tilpasses, hvor billedet bruges.
    */
   alt: string;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1475,6 +1555,9 @@ export interface Sideskabeloner {
                          */
                         placeholder?: string | null;
                         background?: ('sand' | 'white') | null;
+                        /**
+                         * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                         */
                         position?: string | null;
                       };
                       /**
@@ -1513,6 +1596,9 @@ export interface Sideskabeloner {
                          */
                         placeholder?: string | null;
                         background?: ('sand' | 'white') | null;
+                        /**
+                         * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                         */
                         position?: string | null;
                         id?: string | null;
                       }[];
@@ -1539,6 +1625,9 @@ export interface Sideskabeloner {
                            */
                           placeholder?: string | null;
                           background?: ('sand' | 'white') | null;
+                          /**
+                           * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                           */
                           position?: string | null;
                         };
                         shape: 'portrait' | 'tall' | 'circle';
@@ -1556,6 +1645,35 @@ export interface Sideskabeloner {
                       id?: string | null;
                       blockName?: string | null;
                       blockType: 'heroPair';
+                    }
+                  | {
+                      /**
+                       * En kort video (mp4 eller webm) fra Filer. Den kører automatisk uden lyd og i ring. Hold den lille (helst under 5 MB). Besøgende, der har slået animationer fra, ser kun stillbilledet.
+                       */
+                      video: number | Filer;
+                      poster: {
+                        src?: (number | null) | Medier;
+                        /**
+                         * Beskriv billedet her på siden
+                         */
+                        alt: string;
+                        /**
+                         * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                         */
+                        placeholder?: string | null;
+                        background?: ('sand' | 'white') | null;
+                        /**
+                         * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                         */
+                        position?: string | null;
+                      };
+                      /**
+                       * Billedet i toppen vises ikke på de valgte skærme, så teksten får pladsen. Mobil er under 641 px, tablet 641-1100 px.
+                       */
+                      hideOn?: ('mobile' | 'tablet')[] | null;
+                      id?: string | null;
+                      blockName?: string | null;
+                      blockType: 'heroVideo';
                     }
                 )[]
               | null;
@@ -1607,6 +1725,9 @@ export interface Sideskabeloner {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   id?: string | null;
@@ -1631,6 +1752,9 @@ export interface Sideskabeloner {
                    */
                   placeholder?: string | null;
                   background?: ('sand' | 'white') | null;
+                  /**
+                   * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                   */
                   position?: string | null;
                   title?: string | null;
                   text?: string | null;
@@ -1685,6 +1809,9 @@ export interface Sideskabeloner {
                  */
                 placeholder?: string | null;
                 background?: ('sand' | 'white') | null;
+                /**
+                 * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                 */
                 position?: string | null;
               };
               swap?: {
@@ -1804,6 +1931,9 @@ export interface Sideskabeloner {
                  */
                 placeholder?: string | null;
                 background?: ('sand' | 'white') | null;
+                /**
+                 * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                 */
                 position?: string | null;
               };
               ratio: 'portrait' | 'tall';
@@ -1887,6 +2017,9 @@ export interface Sideskabeloner {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   size?: ('large' | 'small' | 'wide') | null;
@@ -1940,6 +2073,9 @@ export interface Sideskabeloner {
                */
               placeholder?: string | null;
               background?: ('sand' | 'white') | null;
+              /**
+               * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+               */
               position?: string | null;
             };
             /**
@@ -1983,6 +2119,9 @@ export interface Sideskabeloner {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   id?: string | null;
@@ -2048,6 +2187,9 @@ export interface Sideskabeloner {
                  */
                 placeholder?: string | null;
                 background?: ('sand' | 'white') | null;
+                /**
+                 * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                 */
                 position?: string | null;
               };
               id?: string | null;
@@ -2092,6 +2234,9 @@ export interface Sideskabeloner {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   title?: string | null;
@@ -2188,6 +2333,9 @@ export interface Sideskabeloner {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   name?: string | null;
@@ -2276,6 +2424,9 @@ export interface Sideskabeloner {
                    */
                   placeholder?: string | null;
                   background?: ('sand' | 'white') | null;
+                  /**
+                   * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                   */
                   position?: string | null;
                   id?: string | null;
                 }[]
@@ -2374,6 +2525,9 @@ export interface Sideskabeloner {
                */
               placeholder?: string | null;
               background?: ('sand' | 'white') | null;
+              /**
+               * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+               */
               position?: string | null;
               shape?: ('square' | 'circle') | null;
               id?: string | null;
@@ -2508,6 +2662,9 @@ export interface Sideskabeloner {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   /**
@@ -2594,6 +2751,28 @@ export interface Sideskabeloner {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Kataloger (PDF) og videoer (mp4 eller webm). Link til en fil med "Vælg fil" under et linkfelt; på websitet hedder den /filer/<filnavn>. Filen kommer på websitet ved næste build.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "filer".
+ */
+export interface Filer {
+  id: number;
+  /**
+   * Fx "Katalog firmatøj 2027". Vises kun i CMS'et (og i listen under "Vælg fil").
+   */
+  titel: string;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
+}
+/**
  * Skriv en case én gang, og vælg den i sektionerne Case-mosaik, Case-bånd og Case-gitter. Ændringer bygger websitet igen.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2633,6 +2812,9 @@ export interface Case {
      */
     placeholder?: string | null;
     background?: ('sand' | 'white') | null;
+    /**
+     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+     */
     position?: string | null;
   };
   updatedAt: string;
@@ -2774,6 +2956,9 @@ export interface GenbrugeligeSektioner {
                          */
                         placeholder?: string | null;
                         background?: ('sand' | 'white') | null;
+                        /**
+                         * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                         */
                         position?: string | null;
                       };
                       /**
@@ -2812,6 +2997,9 @@ export interface GenbrugeligeSektioner {
                          */
                         placeholder?: string | null;
                         background?: ('sand' | 'white') | null;
+                        /**
+                         * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                         */
                         position?: string | null;
                         id?: string | null;
                       }[];
@@ -2838,6 +3026,9 @@ export interface GenbrugeligeSektioner {
                            */
                           placeholder?: string | null;
                           background?: ('sand' | 'white') | null;
+                          /**
+                           * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                           */
                           position?: string | null;
                         };
                         shape: 'portrait' | 'tall' | 'circle';
@@ -2855,6 +3046,35 @@ export interface GenbrugeligeSektioner {
                       id?: string | null;
                       blockName?: string | null;
                       blockType: 'heroPair';
+                    }
+                  | {
+                      /**
+                       * En kort video (mp4 eller webm) fra Filer. Den kører automatisk uden lyd og i ring. Hold den lille (helst under 5 MB). Besøgende, der har slået animationer fra, ser kun stillbilledet.
+                       */
+                      video: number | Filer;
+                      poster: {
+                        src?: (number | null) | Medier;
+                        /**
+                         * Beskriv billedet her på siden
+                         */
+                        alt: string;
+                        /**
+                         * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                         */
+                        placeholder?: string | null;
+                        background?: ('sand' | 'white') | null;
+                        /**
+                         * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                         */
+                        position?: string | null;
+                      };
+                      /**
+                       * Billedet i toppen vises ikke på de valgte skærme, så teksten får pladsen. Mobil er under 641 px, tablet 641-1100 px.
+                       */
+                      hideOn?: ('mobile' | 'tablet')[] | null;
+                      id?: string | null;
+                      blockName?: string | null;
+                      blockType: 'heroVideo';
                     }
                 )[]
               | null;
@@ -2906,6 +3126,9 @@ export interface GenbrugeligeSektioner {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   id?: string | null;
@@ -2930,6 +3153,9 @@ export interface GenbrugeligeSektioner {
                    */
                   placeholder?: string | null;
                   background?: ('sand' | 'white') | null;
+                  /**
+                   * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                   */
                   position?: string | null;
                   title?: string | null;
                   text?: string | null;
@@ -2984,6 +3210,9 @@ export interface GenbrugeligeSektioner {
                  */
                 placeholder?: string | null;
                 background?: ('sand' | 'white') | null;
+                /**
+                 * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                 */
                 position?: string | null;
               };
               swap?: {
@@ -3103,6 +3332,9 @@ export interface GenbrugeligeSektioner {
                  */
                 placeholder?: string | null;
                 background?: ('sand' | 'white') | null;
+                /**
+                 * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                 */
                 position?: string | null;
               };
               ratio: 'portrait' | 'tall';
@@ -3186,6 +3418,9 @@ export interface GenbrugeligeSektioner {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   size?: ('large' | 'small' | 'wide') | null;
@@ -3239,6 +3474,9 @@ export interface GenbrugeligeSektioner {
                */
               placeholder?: string | null;
               background?: ('sand' | 'white') | null;
+              /**
+               * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+               */
               position?: string | null;
             };
             /**
@@ -3282,6 +3520,9 @@ export interface GenbrugeligeSektioner {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   id?: string | null;
@@ -3347,6 +3588,9 @@ export interface GenbrugeligeSektioner {
                  */
                 placeholder?: string | null;
                 background?: ('sand' | 'white') | null;
+                /**
+                 * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                 */
                 position?: string | null;
               };
               id?: string | null;
@@ -3391,6 +3635,9 @@ export interface GenbrugeligeSektioner {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   title?: string | null;
@@ -3487,6 +3734,9 @@ export interface GenbrugeligeSektioner {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   name?: string | null;
@@ -3575,6 +3825,9 @@ export interface GenbrugeligeSektioner {
                    */
                   placeholder?: string | null;
                   background?: ('sand' | 'white') | null;
+                  /**
+                   * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                   */
                   position?: string | null;
                   id?: string | null;
                 }[]
@@ -3673,6 +3926,9 @@ export interface GenbrugeligeSektioner {
                */
               placeholder?: string | null;
               background?: ('sand' | 'white') | null;
+              /**
+               * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+               */
               position?: string | null;
               shape?: ('square' | 'circle') | null;
               id?: string | null;
@@ -3807,6 +4063,9 @@ export interface GenbrugeligeSektioner {
                      */
                     placeholder?: string | null;
                     background?: ('sand' | 'white') | null;
+                    /**
+                     * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                     */
                     position?: string | null;
                   };
                   /**
@@ -3972,6 +4231,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'medier';
         value: number | Medier;
+      } | null)
+    | ({
+        relationTo: 'filer';
+        value: number | Filer;
       } | null)
     | ({
         relationTo: 'genbrugelige-sektioner';
@@ -4182,6 +4445,23 @@ export interface SiderSelect<T extends boolean = true> {
                                 dot?: T;
                                 shadow?: T;
                                 id?: T;
+                              };
+                          hideOn?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                    heroVideo?:
+                      | T
+                      | {
+                          video?: T;
+                          poster?:
+                            | T
+                            | {
+                                src?: T;
+                                alt?: T;
+                                placeholder?: T;
+                                background?: T;
+                                position?: T;
                               };
                           hideOn?: T;
                           id?: T;
@@ -4942,7 +5222,6 @@ export interface SiderSelect<T extends boolean = true> {
  */
 export interface MedierSelect<T extends boolean = true> {
   alt?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -4954,6 +5233,22 @@ export interface MedierSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "filer_select".
+ */
+export interface FilerSelect<T extends boolean = true> {
+  titel?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  url?: T;
+  thumbnailURL?: T;
+  filename?: T;
+  mimeType?: T;
+  filesize?: T;
+  width?: T;
+  height?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5066,6 +5361,23 @@ export interface GenbrugeligeSektionerSelect<T extends boolean = true> {
                                 dot?: T;
                                 shadow?: T;
                                 id?: T;
+                              };
+                          hideOn?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                    heroVideo?:
+                      | T
+                      | {
+                          video?: T;
+                          poster?:
+                            | T
+                            | {
+                                src?: T;
+                                alt?: T;
+                                placeholder?: T;
+                                background?: T;
+                                position?: T;
                               };
                           hideOn?: T;
                           id?: T;
@@ -5920,6 +6232,23 @@ export interface SideskabelonerSelect<T extends boolean = true> {
                                 dot?: T;
                                 shadow?: T;
                                 id?: T;
+                              };
+                          hideOn?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                    heroVideo?:
+                      | T
+                      | {
+                          video?: T;
+                          poster?:
+                            | T
+                            | {
+                                src?: T;
+                                alt?: T;
+                                placeholder?: T;
+                                background?: T;
+                                position?: T;
                               };
                           hideOn?: T;
                           id?: T;

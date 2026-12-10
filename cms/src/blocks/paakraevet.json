@@ -404,6 +404,18 @@
                 "images": {
                   "mode": "always"
                 }
+              },
+              "heroVideo": {
+                "video": {
+                  "mode": "always"
+                },
+                "poster": {
+                  "fields": {
+                    "alt": {
+                      "mode": "always"
+                    }
+                  }
+                }
               }
             }
           }
