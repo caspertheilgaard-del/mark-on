@@ -384,6 +384,24 @@ const site = defineCollection({
           sameAs: z.array(z.string()).default([]).describe('Profiler, fx LinkedIn og Instagram'),
         })
         .default({ siteName: 'MarkOn', siteUrl: 'https://markon-dk.netlify.app', sameAs: [] }),
+      // Banner øverst på alle sider i en periode (Site → Banner). Start og slut er ISO-tidspunkter.
+      banner: z
+        .object({
+          aktiv: z.boolean().default(false),
+          tekst: z.string().optional().describe('Kort tekst, med **fed**, *kursiv* og [links](/side/)'),
+          link: z.object({ label: z.string().optional(), href: z.string().optional() }).optional(),
+          start: z.string().optional(),
+          slut: z.string().optional(),
+        })
+        .optional(),
+      // Google Tag Manager og cookiebanner (Site → Tracking). Tomt = intet indsættes.
+      tracking: z
+        .object({
+          gtmId: z.string().optional(),
+          cmp: z.enum(['ingen', 'cookiebot', 'cookieinformation']).default('ingen'),
+          cmpId: z.string().optional(),
+        })
+        .optional(),
       staff: z
         .array(
           z.object({

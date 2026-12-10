@@ -1,0 +1,36 @@
+---
+import { getEntry } from 'astro:content';
+import { rich } from '../lib/rich';
+/*
+ * Banner øverst på alle sider (Site → Banner) i en periode.
+ * Websitet er statisk, så perioden tjekkes to gange:
+ *  - ved build: er slut passeret, kommer banneret slet ikke med; er start ikke nået, får det `hidden`.
+ *  - i browseren: et lille inline-script lige efter banneret viser eller skjuler det ud fra data-start/data-slut,
+ *    før resten af siden tegnes (så der ikke kommer et spring). Uden JavaScript gælder build-tidspunktet.
+ */
+const banner = (await getEntry('site', 'site'))!.data.banner;
+const now = Date.now();
+const t = (s?: string) => (s ? Date.parse(s) : NaN);
+const slut = t(banner?.slut);
+const start = t(banner?.start);
+const show = Boolean(banner?.aktiv && banner.tekst?.trim()) && !(slut <= now);
+const hidden = show && start > now;
+const href = banner?.link?.href?.trim();
+const label = banner?.link?.label?.trim();
+// Stilen står inline og kun, når banneret vises, så websitets CSS er uændret uden banner.
+const CSS = `.banner { background: var(--c-surface); border-bottom: 1px solid var(--c-line); color: var(--c-text); font-size: var(--fs-small); line-height: 1.4; } .banner[hidden] { display: none; } .banner-in { margin: 0 auto; min-height: var(--tap); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 16px; padding-block: 4px; text-align: center; } .banner-in b { font-weight: 700; } .banner a { color: var(--c-red); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; display: inline-flex; align-items: center; min-height: var(--tap); } .banner a:hover { color: var(--c-red-hover); } .banner-in a { color: var(--c-red); }`;
+---
+{show && (
+  <Fragment>
+  <style is:inline set:html={CSS} />
+  <aside class="banner" aria-label="Besked" data-start={banner!.start} data-slut={banner!.slut} hidden={hidden}>
+    <p class="container banner-in">
+      <span set:html={rich(banner!.tekst!)} />
+      {href && label && <a href={href}>{label}</a>}
+    </p>
+  </aside>
+  </Fragment>
+)}
+{show && (banner!.start || banner!.slut) && (
+  <script is:inline>(function(b){if(!b)return;var n=Date.now(),s=Date.parse(b.getAttribute('data-start')||''),e=Date.parse(b.getAttribute('data-slut')||'');b.hidden=s>n||e<=n})(document.currentScript&&document.currentScript.previousElementSibling)</script>
+)}
