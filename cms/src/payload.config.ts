@@ -11,6 +11,13 @@ import { Medier } from './collections/Medier'
 import { Sider } from './collections/Sider'
 import { Users } from './collections/Users'
 import { Viderestillinger } from './collections/Viderestillinger'
+import { Cases } from './collections/Cases'
+import { FaqSpoergsmaal } from './collections/FaqSpoergsmaal'
+import { GenbrugeligeSektioner } from './collections/GenbrugeligeSektioner'
+import { Medarbejdere } from './collections/Medarbejdere'
+import { Sideskabeloner } from './collections/Sideskabeloner'
+import { Tags } from './collections/Tags'
+import { FasteTekster } from './globals/FasteTekster'
 import { Site } from './globals/Site'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -53,8 +60,8 @@ export default buildConfig({
     supportedLanguages: { da },
     fallbackLanguage: 'da',
   },
-  collections: [Sider, Medier, Viderestillinger, Users],
-  globals: [Site],
+  collections: [Sider, Medier, GenbrugeligeSektioner, Sideskabeloner, Cases, Medarbejdere, FaqSpoergsmaal, Tags, Viderestillinger, Users],
+  globals: [Site, FasteTekster],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({

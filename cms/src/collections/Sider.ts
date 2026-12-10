@@ -1,10 +1,11 @@
-import type { CollectionConfig, Validate } from 'payload'
+import type { CollectionConfig, PayloadRequest, Validate } from 'payload'
 import { blocks as blocksValidator } from 'payload/shared'
 import { blockNames, pageBlocks } from '../blocks'
 import { h1Problem, type BlockLike } from '../fields/overskrifter'
 import { isAdmin, isLoggedIn, publishedOrLoggedIn } from '../access'
 import { buildOnDelete, buildOnPublish } from '../hooks/netlifyBuild'
 import { applyRequired } from '../fields/paakraevet'
+import { tjekFasteTekster } from '../fields/fasteTekster'
 import paakraevet from '../blocks/paakraevet.json'
 
 /* Websitet bygges kun, hvis alle udgivne sider er gyldige. Derfor tjekkes det her, før en side kan udgives. */
@@ -31,12 +32,50 @@ const slugFromUrl = (url: string) => url.replace(/^\/|\/$/g, '').replace(/\//g, 
 const requiredText = (label: string) => (value: unknown) =>
   (typeof value === 'string' && value.trim() !== '') || `${label} skal udfyldes, før siden kan offentliggøres.`
 
-/** Kun én H1 pr. side. Tjekkes kun ved udgivelse (Payload validerer ikke kladder). */
-const oneH1: Validate = (value, options) => {
-  const problem = h1Problem((value ?? []) as BlockLike[], blockNames)
+type Row = BlockLike & { sektion?: unknown }
+
+/**
+ * "Genbrugelig sektion" -> den udgivne sektion, den peger på (som websitet viser den).
+ * Returnerer en fejltekst, hvis sektionen ikke findes eller ikke er udgivet.
+ */
+async function expandReusable(blocks: Row[], req: PayloadRequest): Promise<Row[] | string> {
+  const out: Row[] = []
+  for (const [i, b] of blocks.entries()) {
+    if (b?.blockType !== 'genbrugelig') {
+      out.push(b)
+      continue
+    }
+    const ref = b.sektion as { id?: number | string } | number | string | null | undefined
+    const id = ref && typeof ref === 'object' ? ref.id : ref
+    if (id == null || id === '') return `Sektion ${i + 1} (Genbrugelig sektion): vælg en sektion.`
+    const doc = (await req.payload
+      .findByID({ collection: 'genbrugelige-sektioner' as never, id, depth: 0, req, overrideAccess: true, disableErrors: true })
+      .catch(() => null)) as { navn?: string; _status?: string; sektion?: Row[] } | null
+    if (!doc) return `Sektion ${i + 1} (Genbrugelig sektion): sektionen findes ikke længere. Vælg en anden.`
+    if (doc._status !== 'published')
+      return `Sektion ${i + 1} (Genbrugelig sektion): "${doc.navn}" er ikke offentliggjort endnu. Offentliggør den under Indhold → Genbrugelige sektioner først.`
+    out.push(...(doc.sektion ?? []))
+  }
+  return out
+}
+
+/** Kun én H1 pr. side, også når en genbrugelig sektion har den. Tjekkes kun ved udgivelse (Payload validerer ikke kladder). */
+const oneH1: Validate = async (value, options) => {
+  const blocks = (value ?? []) as Row[]
+  const expanded = blocks.some((b) => b?.blockType === 'genbrugelig') ? await expandReusable(blocks, options.req) : blocks
+  if (typeof expanded === 'string') return expanded
+  const problem = h1Problem(expanded, blockNames)
   if (problem) return problem
   return blocksValidator(value as never, options as never)
 }
+
+/** Fjerner id'er (Payload laver nye), så en kopi af skabelonens sektioner ikke deler rækker med skabelonen. */
+const withoutIds = (v: unknown): unknown =>
+  Array.isArray(v)
+    ? v.map(withoutIds)
+    : v && typeof v === 'object'
+      ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'id').map(([k, x]) => [k, withoutIds(x)]))
+      : v
 
 /** Canonical: en sti på websitet (/side/) eller en fuld adresse (https://…). */
 const canonicalValid = (value: unknown) =>
@@ -68,7 +107,23 @@ export const Sider: CollectionConfig = {
         if (typeof data.url === 'string' && !data.slug) data.slug = slugFromUrl(data.url)
         return data
       },
+      // "Start fra skabelon": en side uden sektioner får en kopi af skabelonens sektioner.
+      async ({ data, originalDoc, req }) => {
+        if (!data?.skabelon) return data
+        const ref = data.skabelon as { id?: number | string } | number | string
+        const id = typeof ref === 'object' ? ref.id : ref
+        const blocks = (data.blocks ?? originalDoc?.blocks ?? []) as unknown[]
+        if (id != null && !blocks.length) {
+          const tpl = (await req.payload
+            .findByID({ collection: 'sideskabeloner' as never, id, depth: 0, draft: true, req, overrideAccess: true, disableErrors: true })
+            .catch(() => null)) as { blocks?: unknown[] } | null
+          if (tpl?.blocks?.length) data.blocks = withoutIds(tpl.blocks)
+        }
+        data.skabelon = null
+        return data
+      },
     ],
+    beforeChange: [tjekFasteTekster as never],
     afterChange: [buildOnPublish],
     afterDelete: [buildOnDelete],
   },
@@ -198,12 +253,35 @@ export const Sider: CollectionConfig = {
       ],
     },
     {
+      name: 'skabelon',
+      label: 'Start fra skabelon',
+      type: 'relationship',
+      relationTo: 'sideskabeloner',
+      admin: {
+        condition: (data) => !(data?.blocks as unknown[] | undefined)?.length,
+        description:
+          'Valgfrit, kun på en side uden sektioner. Vælg en skabelon og tryk "Gem kladde": siden får en kopi af skabelonens sektioner med pladsholdere, som du retter. Skabeloner: Indhold → Sideskabeloner.',
+      },
+    },
+    {
       name: 'blocks',
       label: 'Sektioner',
       type: 'blocks',
       labels: { singular: 'Sektion', plural: 'Sektioner' },
       blocks: pageBlocks,
       validate: oneH1,
+    },
+    { name: 'fasteTekster', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/FasteTeksterHjaelp#FasteTeksterHjaelp' } } },
+    {
+      name: 'tags',
+      label: 'Tags',
+      type: 'relationship',
+      relationTo: 'tags',
+      hasMany: true,
+      admin: {
+        position: 'sidebar',
+        description: 'Fx på produktsider. En produktliste (Karrusel eller Produkter), der viser et tag, viser siden, når den er udgivet. Tags: Indhold → Tags.',
+      },
     },
     {
       name: 'kampagne',

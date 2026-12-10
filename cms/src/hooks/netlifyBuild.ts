@@ -45,3 +45,9 @@ export const buildOnDeleteAlways: CollectionAfterDeleteHook = async ({ doc, req,
   await triggerBuild(req, `${collection.slug} slettet`)
   return doc
 }
+
+/** Til globaler uden kladder (fx Faste tekster): byg ved hver ændring. */
+export const buildOnGlobalChange: GlobalAfterChangeHook = async ({ doc, req, global }) => {
+  await triggerBuild(req, `${global.slug} ændret`)
+  return doc
+}

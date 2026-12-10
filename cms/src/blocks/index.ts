@@ -1,4 +1,4 @@
-import type { Block } from 'payload'
+import type { Block, Field } from 'payload'
 import {
   checkbox,
   imageList,
@@ -19,6 +19,42 @@ import { hideOnField, visning } from '../fields/visning'
  * og felterne har de samme navne. Ændres et felt her, skal zod-skemaet og komponenten i
  * src/components/blocks/ følge med.
  */
+
+/*
+ * Valg fra samlingerne (Cases, FAQ, Medarbejdere, Tags, Genbrugelige sektioner). Astro-loaderen
+ * (src/lib/payload-loader.ts) folder valgene ud til de felter, sektionen ellers har skrevet direkte,
+ * så komponenterne får samme form som før. Felter, websitet kræver, kræves ikke, når valget er udfyldt
+ * (`custom.valgfriHvis`, se fields/paakraevet.ts).
+ */
+const valgt = (name: string) => ({ blockData }: { blockData?: Record<string, unknown> }) => {
+  const v = blockData?.[name]
+  return Array.isArray(v) ? v.length > 0 : v != null && v !== ''
+}
+
+/** Gør et felt valgfrit, når `name` er udfyldt i samme sektion. */
+const unless = <F extends Field>(field: F, name: string, note?: string): F =>
+  ({
+    ...field,
+    custom: { ...((field as { custom?: object }).custom ?? {}), valgfriHvis: valgt(name) },
+    ...(note ? { admin: { ...((field as { admin?: object }).admin ?? {}), description: note } } : {}),
+  }) as F
+
+const relation = (name: string, label: string, relationTo: string, description: string, hasMany = true): Field =>
+  ({ name, label, type: 'relationship', relationTo, hasMany, ...(hasMany ? { admin: { isSortable: true, description } } : { admin: { description } }) }) as Field
+
+// Produktlister: fyldes automatisk med produktsider med et tag.
+const tagFields = (what: string): Field[] => [
+  {
+    name: 'tag',
+    label: 'Vis produktsider med tagget',
+    type: 'relationship',
+    relationTo: 'tags',
+    admin: {
+      description: `Valgfrit. ${what} fyldes med de udgivne sider, der har tagget (feltet "Tags" i højre side af siden), sorteret efter titel (A-Å). Kort skrevet herunder står først. Titel, billede og tekst hentes fra siden: overskriften og det første billede i Produkt-toppen (ellers Toppen) og sidens SEO-beskrivelse.`,
+    },
+  },
+  { name: 'maxAntal', label: 'Højst antal produktsider', type: 'number', min: 1, admin: { description: 'Kun når der er valgt et tag. Tom = 6.' } },
+]
 
 // Toppens billede: én af fire slags (hedder `media.kind` i zod). Kan skjules på mobil/tablet (hele billedområdet).
 const hideMedia = hideOnField('Billedet i toppen vises ikke på de valgte skærme, så teksten får pladsen. Mobil er under 641 px, tablet 641-1100 px.')
@@ -191,12 +227,18 @@ const cases: Block = {
   fields: [
     text('heading', 'Overskrift'),
     link('link', 'Link'),
-    {
+    relation(
+      'fraSamling',
+      'Cases fra samlingen',
+      'cases',
+      'Vælg cases fra Indhold → Cases. Så bruges de i stedet for cases skrevet herunder. Størrelsen følger rækkefølgen: 1. stor, 2. og 3. små, 4. bred (og forfra).',
+    ),
+    unless({
       name: 'items',
       label: 'Cases',
       type: 'array',
       fields: [text('title', 'Titel'), textarea('text', 'Tekst'), text('href', 'Link'), media('image'), select('size', 'Størrelse', ['large', 'small', 'wide'])],
-    },
+    } as Field, 'fraSamling', 'Skrevet direkte. Bruges kun, når der ikke er valgt cases fra samlingen.'),
   ],
 }
 
@@ -212,10 +254,17 @@ const caseBlock: Block = {
   fields: [
     select('variant', 'Variant', ['strip', 'banner'], 'strip'),
     text('kicker', 'Lille overskrift'),
-    text('title', 'Titel'),
-    text('href', 'Link'),
-    text('linkLabel', 'Linktekst'),
-    media('image'),
+    relation(
+      'fraSamling',
+      'Case fra samlingen',
+      'cases',
+      'Vælg en case fra Indhold → Cases. Så hentes titel (casens titel eller kunde), link, linktekst og billede derfra, og felterne herunder bruges ikke.',
+      false,
+    ),
+    unless(text('title', 'Titel'), 'fraSamling'),
+    unless(text('href', 'Link'), 'fraSamling'),
+    unless(text('linkLabel', 'Linktekst'), 'fraSamling'),
+    unless(media('image'), 'fraSamling'),
   ],
 }
 
@@ -224,7 +273,8 @@ const caseList: Block = {
   labels: { singular: 'Case-gitter', plural: 'Case-gitre' },
   fields: [
     text('heading', 'Overskrift'),
-    {
+    relation('fraSamling', 'Cases fra samlingen', 'cases', 'Vælg cases fra Indhold → Cases. Så bruges de i stedet for cases skrevet herunder.'),
+    unless({
       name: 'items',
       label: 'Cases',
       type: 'array',
@@ -236,7 +286,7 @@ const caseList: Block = {
         { name: 'linkLabel', label: 'Linktekst', type: 'text', defaultValue: 'Se casen' },
         media('image'),
       ],
-    },
+    } as Field, 'fraSamling', 'Skrevet direkte. Bruges kun, når der ikke er valgt cases fra samlingen.'),
   ],
 }
 
@@ -266,7 +316,16 @@ const products: Block = {
   fields: [
     text('heading', 'Overskrift'),
     textarea('text', 'Tekst'),
-    { name: 'items', label: 'Produkter', type: 'array', fields: [media('image'), text('title', 'Titel'), textarea('text', 'Tekst'), text('meta', 'Lille tekst')] },
+    ...tagFields('Listen'),
+    unless(
+      {
+        name: 'items',
+        label: 'Produkter',
+        type: 'array',
+        fields: [media('image'), text('title', 'Titel'), textarea('text', 'Tekst'), text('meta', 'Lille tekst'), text('href', 'Link'), text('linkLabel', 'Linktekst')],
+      } as Field,
+      'tag',
+    ),
   ],
 }
 
@@ -299,7 +358,16 @@ const team: Block = {
   fields: [
     text('heading', 'Overskrift'),
     textarea('text', 'Tekst'),
-    { name: 'members', label: 'Personer', type: 'array', fields: [media('photo', 'Foto'), text('name', 'Navn'), text('role', 'Rolle'), link('link', 'Link')] },
+    relation(
+      'fraMedarbejdere',
+      'Personer fra Medarbejdere',
+      'medarbejdere',
+      'Vælg personer fra Indhold → Medarbejdere. De står først, før personer skrevet herunder. Linket er personens mail (ellers telefon).',
+    ),
+    unless(
+      { name: 'members', label: 'Personer', type: 'array', fields: [media('photo', 'Foto'), text('name', 'Navn'), text('role', 'Rolle'), link('link', 'Link')] } as Field,
+      'fraMedarbejdere',
+    ),
   ],
 }
 
@@ -307,7 +375,7 @@ const staff: Block = {
   slug: 'staff',
   labels: { singular: 'Mød holdet', plural: 'Mød holdet' },
   fields: [
-    { ...text('heading', 'Overskrift'), admin: { description: 'Medarbejderne redigeres i Site → Medarbejdere' } } as never,
+    { ...text('heading', 'Overskrift'), admin: { description: 'Personerne redigeres i Indhold → Medarbejdere, grupperne i Site → Medarbejdere.' } } as never,
     textarea('text', 'Tekst'),
   ],
 }
@@ -332,7 +400,11 @@ const carousel: Block = {
   fields: [
     text('heading', 'Overskrift'),
     lines('body', 'Brødtekst'),
-    { name: 'items', label: 'Kort', type: 'array', fields: [text('title', 'Titel'), textarea('text', 'Tekst'), media('image')] },
+    ...tagFields('Karrusellen'),
+    unless(
+      { name: 'items', label: 'Kort', type: 'array', fields: [text('title', 'Titel'), textarea('text', 'Tekst'), media('image'), text('href', 'Link'), text('linkLabel', 'Linktekst')] } as Field,
+      'tag',
+    ),
     link('cta', 'Knap'),
   ],
 }
@@ -391,7 +463,16 @@ const faq: Block = {
     link('cta', 'Knap'),
     link('link', 'Link'),
     { ...number('spaceAbove', 'Luft over (px)'), admin: { description: 'Kun hvis den afviger' } } as never,
-    { name: 'items', label: 'Spørgsmål', type: 'array', fields: [text('question', 'Spørgsmål'), lines('answer', 'Svar')] },
+    unless(
+      { name: 'items', label: 'Egne spørgsmål', type: 'array', fields: [text('question', 'Spørgsmål'), lines('answer', 'Svar')] } as Field,
+      'fraBibliotek',
+    ),
+    relation(
+      'fraBibliotek',
+      'Spørgsmål fra biblioteket',
+      'faq-spoergsmaal',
+      'Vælg spørgsmål fra Indhold → FAQ. De vises efter de egne spørgsmål ovenfor, i den rækkefølge, de står her. Rettes et spørgsmål i biblioteket, følger alle sider med.',
+    ),
   ],
 }
 
@@ -411,10 +492,32 @@ const next: Block = {
 }
 
 /** De 24 sektionstyper i samme rækkefølge som i zod-skemaet. Alle får boksen "Visning" nederst. */
-export const pageBlocks: Block[] = [
+export const sectionBlocks: Block[] = [
   hero, cards, tiles, band, categories, logos, cases, quote, caseBlock, caseList, features, productGroups, products,
   split, values, team, staff, info, quoteForm, locations, product, faq, next, carousel,
 ].map((b) => ({ ...b, fields: [...b.fields, visning(b.slug)] }))
+
+/** "Genbrugelig sektion": en sektion fra samlingen Genbrugelige sektioner. Loaderen sætter dens indhold ind her. */
+export const genbrugelig: Block = {
+  slug: 'genbrugelig',
+  labels: { singular: 'Genbrugelig sektion', plural: 'Genbrugelige sektioner' },
+  fields: [
+    {
+      name: 'sektion',
+      label: 'Sektion',
+      type: 'relationship',
+      relationTo: 'genbrugelige-sektioner',
+      required: true,
+      admin: {
+        description:
+          'Vælg en sektion fra Indhold → Genbrugelige sektioner. Den vises her, som den står der. Ret den der, så følger alle sider, der bruger den, med.',
+      },
+    },
+  ],
+}
+
+/** Sektionerne på en side: de 24 typer og "Genbrugelig sektion". */
+export const pageBlocks: Block[] = [...sectionBlocks, genbrugelig]
 
 /** Sektionernes navne i admin (til fejlbeskeder), fx { hero: 'Top' }. */
 export const blockNames: Record<string, string> = Object.fromEntries(

@@ -3,6 +3,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Loader, LoaderContext } from 'astro/loaders';
 import { glob } from 'astro/loaders';
+import { replaceTokens, toTekster, type Tekster } from './faste-tekster';
+import { fillTaggedProducts } from './produkt-tags';
 
 /*
  * Henter indholdet fra Payload CMS ved build og giver det til Astro i præcis samme form som
@@ -14,6 +16,14 @@ import { glob } from 'astro/loaders';
  * Billeder: findes filen allerede i src/assets/images med samme navn og størrelse, bruges den
  * (så stier og optimerede billeder er de samme som før). Ellers hentes den fra Payload til
  * src/assets/cms/ (ignoreres af git).
+ *
+ * Samlingerne i CMS'et foldes ud her, så komponenterne får samme form som før:
+ * - "Genbrugelig sektion" -> sektionen fra Genbrugelige sektioner (kun udgivne).
+ * - Cases fra samlingen -> felterne i Case-mosaik, Case-bånd og Case-gitter.
+ * - FAQ: egne spørgsmål, derefter de valgte fra biblioteket.
+ * - Team: valgte medarbejdere først; Site → staff: grupperne får medarbejderne med samme gruppe.
+ * - Produktlister med et tag -> produktsiderne med tagget (src/lib/produkt-tags.ts).
+ * - Faste tekster: {navn} -> værdi i alle tekster (src/lib/faste-tekster.ts), også fra JSON-filerne.
  */
 
 type Kind = 'sider' | 'site';
@@ -33,11 +43,49 @@ export function payloadLoader(kind: Kind, base: string): Loader {
       const url = process.env.PAYLOAD_URL?.replace(/\/$/, '');
       if (!url) {
         ctx.logger.info(`PAYLOAD_URL er ikke sat: bruger JSON-filerne i ${base}`);
-        return glob({ pattern: '**/*.json', base }).load(ctx);
+        return loadFromJson(ctx, kind, base);
       }
       await loadFromPayload(ctx, kind, base, url);
     },
   };
+}
+
+type Obj = Record<string, any>;
+
+/** Faste tekster og produktlister med tags, når der bygges fra JSON-filerne. Uden nogen af dem er det præcis den gamle glob-loader. */
+async function loadFromJson(ctx: LoaderContext, kind: Kind, base: string) {
+  const root = fileURLToPath(ctx.config.root);
+  const file = path.join(root, 'src/content/faste-tekster.json');
+  const tekster = fs.existsSync(file) ? toTekster(JSON.parse(fs.readFileSync(file, 'utf8')).tekster) : {};
+
+  // Alle sider (til produktlister med tags), med faste tekster sat ind.
+  let pages: Obj[] = [];
+  let usesTags = false;
+  if (kind === 'sider') {
+    const dir = path.join(root, base);
+    pages = fs
+      .readdirSync(dir)
+      .filter((f) => f.endsWith('.json'))
+      .map((f) => JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as Obj);
+    usesTags = pages.some((p) => (p.blocks ?? []).some((b: Obj) => b && ('tag' in b || 'maxAntal' in b)));
+    pages = pages.map((p) => replaceTokens(p, tekster, `Siden "${p.url}"`));
+  }
+  if (!Object.keys(tekster).length && !usesTags) return glob({ pattern: '**/*.json', base }).load(ctx);
+
+  // Indholdet afhænger nu også af andre filer: tag dem med i fingeraftrykket, så ændringer slår igennem.
+  const extra = JSON.stringify(tekster) + (usesTags ? JSON.stringify(pages.map((p) => [p.url, p.tags, p.seo, p.blocks?.[0]])) : '');
+  const wrapped: LoaderContext = {
+    ...ctx,
+    generateDigest: (data) => ctx.generateDigest(typeof data === 'string' ? data + extra : { ...data, __extra: extra }),
+    parseData: async (props) => {
+      let data = props.data as Obj;
+      const where = kind === 'sider' ? `Siden "${String(data.url ?? props.id)}"` : 'Site';
+      data = replaceTokens(data, tekster, where);
+      if (kind === 'sider') data = fillTaggedProducts(data, pages);
+      return ctx.parseData({ ...props, data } as never);
+    },
+  } as LoaderContext;
+  return glob({ pattern: '**/*.json', base }).load(wrapped);
 }
 
 async function getJson(url: string) {
@@ -46,15 +94,136 @@ async function getJson(url: string) {
   return res.json();
 }
 
+/** Til nyere samlinger: findes de ikke endnu i CMS'et (fx før migrationen er kørt), bygges der uden dem. */
+async function getJsonOr<T>(url: string, fallback: T, ctx: LoaderContext): Promise<T> {
+  try {
+    return await getJson(url);
+  } catch (err) {
+    ctx.logger.warn(`${(err as Error).message}: fortsætter uden`);
+    return fallback;
+  }
+}
+
+const isDoc = (v: unknown): v is Obj => !!v && typeof v === 'object' && !Array.isArray(v);
+const CASE_SIZES = ['large', 'small', 'small', 'wide'];
+
+/** Valg fra samlingerne (rå Payload-form) -> de felter, sektionen ellers har skrevet direkte. */
+function expandBlock(b: Obj, logger: LoaderContext['logger'], where: string): Obj | undefined {
+  const type = b.blockType;
+  if (type === 'cases' || type === 'caseList') {
+    const { fraSamling, ...rest } = b;
+    const picked = (fraSamling ?? []).filter(isDoc);
+    if (!picked.length) return rest;
+    if (type === 'cases') {
+      rest.items = picked.map((c: Obj, i: number) => ({ title: c.title || c.customer, text: c.text ?? '', href: c.href || '#', image: c.image, size: CASE_SIZES[i % 4] }));
+    } else {
+      rest.items = picked.map((c: Obj) => ({
+        customer: c.customer,
+        result: c.result || undefined,
+        hoverText: c.text || undefined,
+        href: c.href || undefined,
+        linkLabel: c.linkLabel || undefined,
+        image: c.image,
+      }));
+    }
+    return rest;
+  }
+  if (type === 'case') {
+    const { fraSamling, ...rest } = b;
+    if (!isDoc(fraSamling)) return rest;
+    return { ...rest, title: fraSamling.title || fraSamling.customer, href: fraSamling.href || '#', linkLabel: fraSamling.linkLabel || 'Se casen', image: fraSamling.image };
+  }
+  if (type === 'faq') {
+    const { fraBibliotek, ...rest } = b;
+    const picked = (fraBibliotek ?? []).filter(isDoc).map((q: Obj) => ({ question: q.question, answer: q.answer ?? [] }));
+    if (picked.length) rest.items = [...(rest.items ?? []), ...picked];
+    return rest;
+  }
+  if (type === 'team') {
+    const { fraMedarbejdere, ...rest } = b;
+    const picked = (fraMedarbejdere ?? []).filter(isDoc).map((m: Obj) => {
+      const mail = m.email?.trim();
+      const tel = m.phone?.number?.trim();
+      return {
+        photo: m.photo?.src ? m.photo : { alt: `Portræt af ${m.name}`, placeholder: `[FOTO: ${String(m.name).toUpperCase()}]` },
+        name: m.name,
+        role: m.role ?? '',
+        link: mail ? { label: mail, href: `mailto:${mail}` } : tel ? { label: tel, href: `tel:+45${tel.replace(/\D/g, '')}` } : { label: 'Kontakt', href: '/kontakt/' },
+      };
+    });
+    if (picked.length) rest.members = [...picked, ...(rest.members ?? [])];
+    return rest;
+  }
+  if (type === 'carousel' || type === 'products') {
+    // Tagget som slug; loaderen fylder listen, når alle sider er hentet.
+    const tag = isDoc(b.tag) ? b.tag.slug : undefined;
+    if (b.tag && !tag) logger.warn(`${where}: tagget i en produktliste findes ikke (længere)`);
+    return { ...b, tag };
+  }
+  return b;
+}
+
+function expandPage(doc: Obj, logger: LoaderContext['logger']): Obj {
+  const where = `Siden "${doc.url}"`;
+  const blocks: Obj[] = [];
+  for (const b of doc.blocks ?? []) {
+    let block = b;
+    if (b?.blockType === 'genbrugelig') {
+      // Kun udgivne sektioner kan læses offentligt; ellers er relationen bare et id (eller tom).
+      const inner = isDoc(b.sektion) ? b.sektion.sektion?.[0] : undefined;
+      if (!inner) {
+        logger.warn(`${where}: en genbrugelig sektion findes ikke eller er ikke udgivet, og er sprunget over`);
+        continue;
+      }
+      block = inner;
+    }
+    const e = expandBlock(block, logger, where);
+    if (e) blocks.push(e);
+  }
+  const tags = (doc.tags ?? []).filter(isDoc).map((t: Obj) => t.slug);
+  return { ...doc, blocks, tags };
+}
+
+/** Site → staff: grupperne i Sites rækkefølge med medarbejderne fra samlingen (samme gruppe-navn). */
+function expandStaff(site: Obj, people: Obj[]): Obj {
+  if (!people.length) return site;
+  const key = (s: unknown) => String(s ?? '').trim().toLowerCase();
+  const sorted = [...people].sort(
+    (a, z) => (a.raekkefoelge ?? 100) - (z.raekkefoelge ?? 100) || String(a.name).localeCompare(String(z.name), 'da'),
+  );
+  const toPerson = (m: Obj) => ({ name: m.name, role: m.role, photo: m.photo?.src ? m.photo : undefined, phone: m.phone, email: m.email });
+  const groups: Obj[] = (site.staff ?? []).map((g: Obj) => {
+    const mine = sorted.filter((m) => key(m.gruppe) === key(g.title));
+    return mine.length ? { ...g, people: mine.map(toPerson) } : g;
+  });
+  const known = new Set(groups.map((g) => key(g.title)));
+  for (const m of sorted) {
+    if (known.has(key(m.gruppe))) continue;
+    known.add(key(m.gruppe));
+    groups.push({ title: m.gruppe, people: sorted.filter((x) => key(x.gruppe) === key(m.gruppe)).map(toPerson) });
+  }
+  return { ...site, staff: groups };
+}
+
 async function loadFromPayload(ctx: LoaderContext, kind: Kind, base: string, url: string) {
   const { store, parseData, generateDigest, config, logger } = ctx;
   const root = fileURLToPath(config.root);
   const downloads: Promise<void>[] = [];
 
+  // depth=3: side -> genbrugelig sektion -> case -> billede
   const entries: { id: string; doc: Record<string, unknown> }[] =
     kind === 'sider'
-      ? (await getJson(`${url}/api/sider?limit=0&depth=2&pagination=false`)).docs.map((doc: Record<string, unknown>) => ({ id: String(doc.slug), doc }))
-      : [{ id: 'site', doc: await getJson(`${url}/api/globals/site?depth=2`) }];
+      ? (await getJson(`${url}/api/sider?limit=0&depth=3&pagination=false`)).docs.map((doc: Obj) => ({ id: String(doc.slug), doc: expandPage(doc, logger) }))
+      : [
+          {
+            id: 'site',
+            doc: expandStaff(
+              await getJson(`${url}/api/globals/site?depth=2`),
+              (await getJsonOr(`${url}/api/medarbejdere?limit=0&depth=1&pagination=false`, { docs: [] as Obj[] }, ctx)).docs,
+            ),
+          },
+        ];
+  const tekster: Tekster = toTekster((await getJsonOr(`${url}/api/globals/faste-tekster?depth=0`, {} as Obj, ctx)).tekster);
 
   // Et billede fra Payload -> en sti relativt til den "virtuelle" JSON-fil i src/content/<x>/
   const mediaPath = (m: MediaDoc): string => {
@@ -114,8 +283,13 @@ async function loadFromPayload(ctx: LoaderContext, kind: Kind, base: string, url
   };
 
   const parsed: { id: string; data: Record<string, unknown>; filePath: string; digest: string }[] = [];
-  for (const { id, doc } of entries) {
-    const raw = convert(doc) as Record<string, unknown>;
+  const converted = entries.map(({ id, doc }) => {
+    const where = kind === 'sider' ? `Siden "${String(doc.url ?? id)}"` : 'Site';
+    return { id, doc, raw: replaceTokens(convert(doc) as Record<string, unknown>, tekster, where) };
+  });
+  const allPages = kind === 'sider' ? converted.map((c) => c.raw) : [];
+  for (const { id, doc, raw: converted1 } of converted) {
+    const raw = (kind === 'sider' ? fillTaggedProducts(converted1, allPages) : converted1) as Record<string, unknown>;
     if (kind === 'site' && raw.seo && typeof raw.seo === 'object') {
       // Tomme felter i Site → SEO: lad zod-standarderne (fx siteName "MarkOn") gælde.
       const seo = Object.fromEntries(Object.entries(raw.seo as Record<string, unknown>).filter(([, v]) => !(typeof v === 'string' && !v.trim())));

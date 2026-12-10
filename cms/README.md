@@ -11,7 +11,8 @@ Redaktør → Payload (cms/, Next.js) → "Offentliggør ændringer" → Netlify
 
 - **Sider**: én side pr. URL. Den består af sektioner (24 bloktyper, de samme som i `src/content.config.ts`).
 - **Medier**: billeder. Alt-tekst er påkrævet.
-- **Site**: logo, menu og mega menu, kontakt, footer og medarbejdere (svarer til `src/content/site/site.json`).
+- **Site**: logo, menu og mega menu, kontakt, footer og medarbejdergrupper (svarer til `src/content/site/site.json`).
+- **Indhold**: samlinger, der skrives ét sted og vælges i sektionerne: Genbrugelige sektioner, Sideskabeloner, Cases, Medarbejdere, FAQ, Tags og Faste tekster. Astro-loaderen folder valgene ud, så websitet får samme form som før (se *Opsætning af nye funktioner*).
 - **Brugere**: rollerne *Admin* (alt, også brugere og sletning af sider) og *Redaktør* (redigere og udgive indhold).
 - **Kladder og versioner**: "Gem kladde" ændrer ikke websitet. "Offentliggør ændringer" udgiver og kalder Netlifys build hook. Tidligere udgaver ligger under fanen Versioner.
 
@@ -76,6 +77,13 @@ Websitet læser kun udgivet indhold, og det er offentligt, så der skal ingen n�
 | Kampagnesider | Ingen. Sæt flueben i *Kampagneside* i højre side: siden får noindex og kommer ikke i sitemap og llms.txt. Menuen styres som før. | Payload → Sider |
 | Site-SEO | Sæt *Websitets adresse* til det rigtige domæne (fx `https://markon.dk`), når det er flyttet. Tom = `https://markon-dk.netlify.app`. | Payload → Site → fanen *SEO* |
 | Overskriftsniveau og skjul på mobil/tablet | Ingen. Boksen *Visning* nederst i hver sektion (og *Skjul på* under toppens billede). Siden skal have præcis én H1 for at kunne udgives. | Payload → Sider → sektion |
+| Cases | Ingen. Skriv casen i *Indhold → Cases*, og vælg den i *Cases fra samlingen* i Case-mosaik, Case-gitter (flere) eller Case-bånd (én). Valgte cases bruges i stedet for dem, der er skrevet i sektionen. Mosaikkens størrelser følger rækkefølgen: stor, lille, lille, bred. | Payload → Indhold → Cases |
+| Medarbejdere | Ingen. CMS-buildet kopierer én gang personerne fra *Site → Medarbejdere* til samlingen (`npm run flyt-til-samlinger`). En gruppe i Site viser de medarbejdere, hvis *Gruppe* hedder det samme, sorteret efter *Rækkefølge*; har gruppen ingen, bruges Sites gamle liste. Sektionen Team kan også vælge personer. | Payload → Indhold → Medarbejdere |
+| FAQ-bibliotek | Ingen. Skriv spørgsmålet i *Indhold → FAQ*, og vælg det i FAQ-sektionens *Spørgsmål fra biblioteket*. De vises efter sektionens egne spørgsmål, i den valgte rækkefølge, og kommer med i sidens FAQPage-data. | Payload → Indhold → FAQ |
+| Faste tekster | Ingen. Skriv `{navn}` i en tekst på en side, en genbrugelig sektion eller i Site, fx `{telefon}`. Værdien sættes ind ved build. Et ukendt navn kan ikke udgives (dansk fejl i admin), og stopper buildet med sidens adresse, så det aldrig vises på websitet. Uden `PAYLOAD_URL`: `src/content/faste-tekster.json`. `[ANTAL]` og andre pladsholdere i firkantede parenteser påvirkes ikke. | Payload → Indhold → Faste tekster |
+| Tags og produktlister | Ingen. Opret tags i *Indhold → Tags*, sæt dem på produktsiderne (*Tags* i højre side), og vælg tagget i en Karrusel eller Produkter-sektion (*Vis produktsider med tagget*). Listen får de udgivne sider med tagget efter sektionens egne kort, sorteret A-Å efter titel, højst *Højst antal* (tom = 6). Titel og billede fra Produkt-toppen (ellers Toppen), tekst fra SEO-beskrivelsen, link til siden. | Payload → Indhold → Tags og Sider |
+| Genbrugelige sektioner | Ingen. Skriv sektionen i *Indhold → Genbrugelige sektioner*, offentliggør den, og vælg den på siderne med sektionstypen *Genbrugelig sektion*. Når den offentliggøres, bygges websitet igen. En side kan kun udgives, hvis sektionen er offentliggjort, og H1-tjekket tæller den med. | Payload → Indhold → Genbrugelige sektioner |
+| Sideskabeloner | Ingen. På en ny side uden sektioner: vælg *Start fra skabelon* og tryk *Gem kladde*; siden får en kopi af skabelonens sektioner. Importen laver *Firmagaveside* og *Produktside* med pladsholdere. | Payload → Indhold → Sideskabeloner |
 | Viderestillinger (301/302) | Ingen variabel. Websitet skriver de aktive i `dist/_redirects` ved build. Uden `PAYLOAD_URL` læses `src/content/viderestillinger.json`. Gamle adresser fra Sigurds migreringsplan kan lægges ind her. | Payload → Indstillinger → Viderestillinger |
 
 ## Kan ikke logge ind
@@ -100,6 +108,9 @@ npm run import          # første gang: indholdet fra src/content/ ind i Payload
 Byg websitet mod den lokale Payload fra roden: `PAYLOAD_URL=http://localhost:3000 npm run build`.
 
 ## Når datamodellen ændres
+
+Felter, som websitet kræver, kræves ikke, når sektionen henter indholdet fra en samling (fx Case-mosaikkens cases, når der er valgt cases fra samlingen). Det styres med `custom: { valgfriHvis }` på feltet (`src/fields/paakraevet.ts`, `unless()` i `src/blocks/index.ts`).
+
 
 Blokkene i `cms/src/blocks/index.ts` og zod-skemaet i `src/content.config.ts` skal have de samme felter.
 Ændrer du et felt:

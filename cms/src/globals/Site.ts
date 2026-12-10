@@ -2,7 +2,17 @@ import type { GlobalConfig } from 'payload'
 import { isLoggedIn } from '../access'
 import { lines, link, links, upload } from '../fields/helpers'
 import { buildOnGlobalPublish } from '../hooks/netlifyBuild'
-import { applyRequired } from '../fields/paakraevet'
+import { applyRequired, type ValgfriHvis } from '../fields/paakraevet'
+import { tjekFasteTekster } from '../fields/fasteTekster'
+
+/** En gruppe behøver ingen personer skrevet her, når der er medarbejdere med samme gruppe i samlingen. */
+const harMedarbejdere: ValgfriHvis = async ({ siblingData, req }) => {
+  const title = typeof siblingData?.title === 'string' ? siblingData.title.trim() : ''
+  const r = req as { payload?: { count: (a: object) => Promise<{ totalDocs: number }> } } | undefined
+  if (!title || !r?.payload) return false
+  const { totalDocs } = await r.payload.count({ collection: 'medarbejdere', where: { gruppe: { equals: title } }, overrideAccess: true })
+  return totalDocs > 0
+}
 import paakraevet from '../blocks/paakraevet.json'
 
 /* Svarer til src/content/site/site.json: menu, kontakt, footer og medarbejdere. */
@@ -11,7 +21,7 @@ export const Site: GlobalConfig = {
   label: 'Site (menu, kontakt og footer)',
   versions: { drafts: { schedulePublish: false }, max: 50 },
   access: { read: () => true, update: isLoggedIn, readVersions: isLoggedIn },
-  hooks: { afterChange: [buildOnGlobalPublish] },
+  hooks: { beforeChange: [tjekFasteTekster as never], afterChange: [buildOnGlobalPublish] },
   fields: [
     {
       type: 'tabs',
@@ -139,13 +149,21 @@ export const Site: GlobalConfig = {
               name: 'staff',
               label: 'Grupper',
               type: 'array',
-              admin: { description: 'Mød holdet på Om os og Kontakt. "Ledelse og salg" først.' },
+              admin: {
+                description:
+                  'Mød holdet på Om os og Kontakt, i denne rækkefølge ("Ledelse og salg" først). Personerne redigeres i Indhold → Medarbejdere: en gruppe viser de medarbejdere, hvis "Gruppe" hedder det samme. Medarbejdere i en gruppe, der ikke står her, kommer til sidst.',
+              },
               fields: [
                 { name: 'title', label: 'Gruppe', type: 'text' },
                 {
                   name: 'people',
-                  label: 'Personer',
+                  label: 'Personer skrevet direkte (gammel måde)',
                   type: 'array',
+                  custom: { valgfriHvis: harMedarbejdere },
+                  admin: {
+                    initCollapsed: true,
+                    description: 'Bruges kun, hvis ingen medarbejdere i Indhold → Medarbejdere har denne gruppe. Ret hellere personerne der.',
+                  },
                   fields: [
                     { name: 'name', label: 'Navn', type: 'text' },
                     { name: 'role', label: 'Rolle', type: 'text' },

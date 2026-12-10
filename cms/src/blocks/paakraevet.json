@@ -572,9 +572,6 @@
               },
               "text": {
                 "mode": "always"
-              },
-              "meta": {
-                "mode": "always"
               }
             }
           }

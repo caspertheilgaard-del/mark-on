@@ -15,6 +15,7 @@
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "import": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/import.ts",
     "import:foerste-gang": "cross-env NODE_OPTIONS=--no-deprecation IMPORT_KUN_HVIS_TOM=1 payload run scripts/import.ts",
+    "flyt-til-samlinger": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/flyt-til-samlinger.ts",
     "nulstil-adgang": "payload run scripts/nulstil-adgang.ts",
     "felter": "tsx --tsconfig scripts/felter/tsconfig.json scripts/felter/generer.ts",
     "felter:tjek": "tsx --tsconfig scripts/felter/tsconfig.json scripts/felter/generer.ts --tjek"

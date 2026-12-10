@@ -59,7 +59,10 @@ export const SeoPreview: React.FC = () => {
   const path = typeof fields.url?.value === 'string' ? (fields.url.value as string) : '/'
   const hasOgImage = Boolean(fields['seo.ogImage']?.value)
   const hidden = Boolean(fields['seo.noindex']?.value) || Boolean(fields.kampagne?.value)
-  const h1s = findH1s(blocksFrom(fields))
+  const blocks = blocksFrom(fields)
+  const h1s = findH1s(blocks)
+  // En genbrugelig sektion kan have sidens H1; den tjekkes først ved udgivelse.
+  const reusable = blocks.some((b) => b.blockType === 'genbrugelig')
 
   const host = siteUrl.replace(/^https?:\/\//, '')
   const crumbs = path.split('/').filter(Boolean)
@@ -71,7 +74,7 @@ export const SeoPreview: React.FC = () => {
   else if (description.length < DESC_MIN) warnings.push(`Beskrivelsen er kun ${description.length} tegn. Skriv gerne ${DESC_MIN}-${DESC_MAX} tegn.`)
   else if (description.length > DESC_MAX) warnings.push(`Beskrivelsen er ${description.length} tegn. Google viser ca. ${DESC_MAX}.`)
   if (!hasOgImage) warnings.push('Intet delingsbillede. Ved deling bruges toppens billede eller standardbilledet fra Site → SEO.')
-  if (h1s.length === 0) warnings.push('Siden har ingen H1 (hovedoverskrift). Vælg H1 under "Visning" på én sektion.')
+  if (h1s.length === 0 && !reusable) warnings.push('Siden har ingen H1 (hovedoverskrift). Vælg H1 under "Visning" på én sektion.')
   if (h1s.length > 1) warnings.push(`Siden har ${h1s.length} H1'ere: ${describeH1s(h1s, blockNames)}. Der må kun være én.`)
 
   return (

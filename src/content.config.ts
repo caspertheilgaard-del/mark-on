@@ -197,7 +197,10 @@ const sider = defineCollection({
       type: z.literal('products'), ...common,
       heading: z.string(),
       text: z.string(),
-      items: z.array(z.object({ image: media, title: z.string(), text: z.string(), meta: z.string() })),
+      // Kan fyldes automatisk med produktsider med et tag (se payload-loader.ts); de har link og evt. ingen meta.
+      items: z.array(
+        z.object({ image: media, title: z.string(), text: z.string(), meta: z.string().optional(), href: z.string().optional(), linkLabel: z.string().optional() }),
+      ),
     });
 
     const split = z.object({
@@ -251,7 +254,8 @@ const sider = defineCollection({
       type: z.literal('carousel'), ...common,
       heading: z.string(),
       body: z.array(z.string()).default([]),
-      items: z.array(z.object({ title: z.string(), text: z.string(), image: media })),
+      // href: link under teksten (fx til en produktside, når karrusellen viser produktsider med et tag).
+      items: z.array(z.object({ title: z.string(), text: z.string(), image: media, href: z.string().optional(), linkLabel: z.string().optional() })),
       cta: link.optional(),
     });
 
