@@ -1504,6 +1504,7 @@ export interface Medier {
    * Beskriv billedet for dem, der ikke kan se det. Kan tilpasses, hvor billedet bruges.
    */
   alt: string;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -2779,6 +2780,7 @@ export interface Filer {
    * Fx "Katalog firmatøj 2027". Vises kun i CMS'et (og i listen under "Vælg fil").
    */
   titel: string;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -5413,6 +5415,7 @@ export interface SiderSelect<T extends boolean = true> {
  */
 export interface MedierSelect<T extends boolean = true> {
   alt?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -5431,6 +5434,7 @@ export interface MedierSelect<T extends boolean = true> {
  */
 export interface FilerSelect<T extends boolean = true> {
   titel?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
