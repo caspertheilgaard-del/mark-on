@@ -95,8 +95,9 @@ Blokkene i `cms/src/blocks/index.ts` og zod-skemaet i `src/content.config.ts` sk
 Ændrer du et felt:
 
 1. Ret blokken i `cms/src/blocks/index.ts` og skemaet og komponenten i Astro (`src/components/blocks/`).
-2. `cd cms && npm run migrate:create -- <navn>` laver en migration. Commit den. Netlify kører den ved næste build.
-3. `npm run generate:types` og `npm run generate:importmap`.
+2. `cd cms && npm run felter` opdaterer `src/blocks/paakraevet.json`: de felter, websitet kræver, og som CMS'et derfor kræver, før en side kan offentliggøres. CMS-buildet stopper (`npm run felter:tjek`), hvis filen ikke passer til skemaet.
+3. `npm run migrate:create -- <navn>` laver en migration (kør den med `S3_*` sat). Commit den. Netlify kører den ved næste build.
+4. `npm run generate:types` og `npm run generate:importmap`.
 
 To konventioner holder formatet ens begge veje. Astro-loaderen (`src/lib/payload-loader.ts`) pakker dem ud igen:
 - En liste af tekster (fx `body`) er i Payload et array med feltet `linje`.

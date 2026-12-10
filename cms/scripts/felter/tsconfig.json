@@ -1,0 +1,11 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "astro:content": ["./astro-content.ts"],
+      "astro/zod": ["./astro-zod.ts"],
+      "astro/loaders": ["./astro-loaders.ts"]
+    }
+  }
+}
