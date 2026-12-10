@@ -47,17 +47,19 @@ const sider = defineCollection({
       stats: z.array(z.object({ value: z.string(), label: z.string() })).optional(),
       media: z
         .discriminatedUnion('kind', [
-          z.object({ kind: z.literal('image'), image: media }),
+          z.object({ kind: z.literal('image'), hideOn, image: media }),
           z.object({
             kind: z.literal('swap'),
+            hideOn,
             alt: z.string(),
             background: z.string(),
             interval: z.number().default(2).describe('Sekunder pr. billede'),
             images: z.array(image()),
           }),
-          z.object({ kind: z.literal('collage'), images: z.array(media).length(3) }),
+          z.object({ kind: z.literal('collage'), hideOn, images: z.array(media).length(3) }),
           z.object({
             kind: z.literal('pair'),
+            hideOn,
             align: z.enum(['start', 'end']).default('start'),
             maxWidth: z.number().optional(),
             items: z.array(
@@ -306,7 +308,10 @@ const sider = defineCollection({
         ogDescription: z.string().optional(),
         canonical: z.string().optional().describe('Kun hvis siden skal pege på en anden adresse'),
         noindex: z.boolean().default(false).describe('Skjul siden for søgemaskiner og sitemap'),
+        // "Kort fortalt": 2-3 sætninger, som AI-søgning kan citere (llms.txt og JSON-LD). Vises ikke på siden.
+        summary: z.string().optional().describe('Kort fortalt'),
       }),
+      kampagne: z.boolean().default(false).describe('Kampagneside: vises ikke i sitemap, llms.txt og søgemaskiner'),
       menu: z.string().optional().describe('Hovedmenupunkt der markeres som aktivt'),
       scale: z.enum(['standard', 'large']).default('standard').describe('Typografi: standard (44 px h2) eller large (48 px h2)'),
       breadcrumbs: z.array(z.object({ label: z.string(), href: z.string().optional() })).optional(),

@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection, getEntry } from 'astro:content';
-import { abs } from '../lib/seo';
+import { abs, isHidden } from '../lib/seo';
 
 /*
  * llms.txt (GEO): en kort, læsbar oversigt over MarkOn og sidernes indhold til AI-søgemaskiner
@@ -10,10 +10,14 @@ const plain = (s = '') => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 
 export const GET: APIRoute = async () => {
   const site = (await getEntry('site', 'site'))!.data;
-  const pages = (await getCollection('sider')).map((p) => p.data).filter((p) => !p.seo.noindex);
+  const pages = (await getCollection('sider')).map((p) => p.data).filter((p) => !isHidden(p));
+  // Ét punkt pr. side; "Kort fortalt" står under linket, når det er udfyldt.
+  const item = (p: (typeof pages)[number]) =>
+    `- [${plain(p.seo.title.split(' | ')[0])}](${abs(site, p.url)}): ${plain(p.seo.description)}` +
+    (p.seo.summary?.trim() ? `\n  ${plain(p.seo.summary)}` : '');
   const section = (title: string, prefix: string) => {
     const list = pages.filter((p) => p.url !== '/' && p.url.startsWith(prefix)).sort((a, b) => a.url.localeCompare(b.url));
-    return list.length ? `\n## ${title}\n\n${list.map((p) => `- [${plain(p.seo.title.split(' | ')[0])}](${abs(site, p.url)}): ${plain(p.seo.description)}`).join('\n')}\n` : '';
+    return list.length ? `\n## ${title}\n\n${list.map(item).join('\n')}\n` : '';
   };
   const used = ['/merchandise/', '/firmagaver/', '/firmajulegaver/', '/firmatoej/', '/inspiration/'];
   const other = pages.filter((p) => p.url !== '/' && !used.some((u) => p.url.startsWith(u)));
@@ -29,7 +33,7 @@ export const GET: APIRoute = async () => {
     section('Firmagaver', '/firmagaver/') + section('Julegaver', '/firmajulegaver/'),
     section('Firmatøj', '/firmatoej/'),
     section('Inspiration og cases', '/inspiration/'),
-    other.length ? `\n## Andet\n\n${other.map((p) => `- [${plain(p.seo.title.split(' | ')[0])}](${abs(site, p.url)}): ${plain(p.seo.description)}`).join('\n')}\n` : '',
+    other.length ? `\n## Andet\n\n${other.map(item).join('\n')}\n` : '',
   ].join('\n');
   return new Response(body.replace(/\n{3,}/g, '\n\n'), { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
 };

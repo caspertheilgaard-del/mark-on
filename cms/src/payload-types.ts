@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     sider: Sider;
     medier: Medier;
+    viderestillinger: Viderestillinger;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -79,6 +80,7 @@ export interface Config {
   collectionsSelect: {
     sider: SiderSelect<false> | SiderSelect<true>;
     medier: MedierSelect<false> | MedierSelect<true>;
+    viderestillinger: ViderestillingerSelect<false> | ViderestillingerSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -140,9 +142,42 @@ export interface Sider {
    * Teknisk navn. Lad det stå tomt, så laves det ud fra URL'en.
    */
   slug?: string | null;
+  /**
+   * Sådan vises siden i Google, når den deles, og i AI-søgning.
+   */
   seo: {
+    /**
+     * Overskriften i Googles resultat. Højst ca. 60 tegn, fx "Firmagaver med logo | MarkOn".
+     */
     title: string;
+    /**
+     * Teksten under titlen i Google. 70-160 tegn.
+     */
     description: string;
+    /**
+     * Valgfrit. 2-3 sætninger om, hvad siden handler om, som AI-søgning (fx ChatGPT og Google AI) kan citere. Vises ikke på siden, men i llms.txt og sidens strukturerede data.
+     */
+    summary?: string | null;
+    /**
+     * Vises, når siden deles på LinkedIn og Facebook. 1200 × 630 px. Tom = toppens billede, ellers standardbilledet under Site → SEO.
+     */
+    ogImage?: (number | null) | Medier;
+    /**
+     * Tom = SEO-titlen.
+     */
+    ogTitle?: string | null;
+    /**
+     * Tom = SEO-beskrivelsen.
+     */
+    ogDescription?: string | null;
+    /**
+     * Kun hvis siden er en kopi af en anden side, og Google skal bruge den anden, fx /firmagaver/. Tom = sidens egen adresse.
+     */
+    canonical?: string | null;
+    /**
+     * Siden kommer ikke i Google, sitemap og llms.txt. Den kan stadig åbnes med et link.
+     */
+    noindex?: boolean | null;
   };
   menu?: string | null;
   scale?: ('standard' | 'large') | null;
@@ -195,6 +230,10 @@ export interface Sider {
                         background?: ('sand' | 'white') | null;
                         position?: string | null;
                       };
+                      /**
+                       * Billedet i toppen vises ikke på de valgte skærme, så teksten får pladsen. Mobil er under 641 px, tablet 641-1100 px.
+                       */
+                      hideOn?: ('mobile' | 'tablet')[] | null;
                       id?: string | null;
                       blockName?: string | null;
                       blockType: 'heroImage';
@@ -207,6 +246,10 @@ export interface Sider {
                         billede: number | Medier;
                         id?: string | null;
                       }[];
+                      /**
+                       * Billedet i toppen vises ikke på de valgte skærme, så teksten får pladsen. Mobil er under 641 px, tablet 641-1100 px.
+                       */
+                      hideOn?: ('mobile' | 'tablet')[] | null;
                       id?: string | null;
                       blockName?: string | null;
                       blockType: 'heroSwap';
@@ -226,6 +269,10 @@ export interface Sider {
                         position?: string | null;
                         id?: string | null;
                       }[];
+                      /**
+                       * Billedet i toppen vises ikke på de valgte skærme, så teksten får pladsen. Mobil er under 641 px, tablet 641-1100 px.
+                       */
+                      hideOn?: ('mobile' | 'tablet')[] | null;
                       id?: string | null;
                       blockName?: string | null;
                       blockType: 'heroCollage';
@@ -255,12 +302,24 @@ export interface Sider {
                         shadow?: boolean | null;
                         id?: string | null;
                       }[];
+                      /**
+                       * Billedet i toppen vises ikke på de valgte skærme, så teksten får pladsen. Mobil er under 641 px, tablet 641-1100 px.
+                       */
+                      hideOn?: ('mobile' | 'tablet')[] | null;
                       id?: string | null;
                       blockName?: string | null;
                       blockType: 'heroPair';
                     }
                 )[]
               | null;
+            /**
+             * Tom = H1. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'hero';
@@ -333,6 +392,18 @@ export interface Sider {
                   id?: string | null;
                 }[]
               | null;
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Tom = H3. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'cards';
@@ -374,6 +445,18 @@ export interface Sider {
               };
               id?: string | null;
             }[];
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Tom = H3. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'tiles';
@@ -423,6 +506,14 @@ export interface Sider {
                */
               href?: string | null;
             };
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'band';
@@ -466,6 +557,18 @@ export interface Sider {
                   id?: string | null;
                 }[]
               | null;
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Tom = H3. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'categories';
@@ -476,6 +579,10 @@ export interface Sider {
               linje?: string | null;
               id?: string | null;
             }[];
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'logos';
@@ -509,6 +616,14 @@ export interface Sider {
               size: 'large' | 'small' | 'wide';
               id?: string | null;
             }[];
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'cases';
@@ -516,6 +631,10 @@ export interface Sider {
         | {
             text: string;
             author: string;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'quote';
@@ -539,6 +658,10 @@ export interface Sider {
               background?: ('sand' | 'white') | null;
               position?: string | null;
             };
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'case';
@@ -569,6 +692,14 @@ export interface Sider {
               };
               id?: string | null;
             }[];
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'caseList';
@@ -583,6 +714,18 @@ export interface Sider {
               value?: string | null;
               id?: string | null;
             }[];
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Tom = H3. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'features';
@@ -613,6 +756,18 @@ export interface Sider {
               };
               id?: string | null;
             }[];
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Tom = H3. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'productGroups';
@@ -639,6 +794,18 @@ export interface Sider {
               meta: string;
               id?: string | null;
             }[];
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Tom = H3. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'products';
@@ -651,6 +818,14 @@ export interface Sider {
               text: string;
               id?: string | null;
             }[];
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'split';
@@ -666,6 +841,18 @@ export interface Sider {
               text: string;
               id?: string | null;
             }[];
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Tom = H3. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'values';
@@ -698,6 +885,18 @@ export interface Sider {
               };
               id?: string | null;
             }[];
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Tom = H3. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'team';
@@ -708,6 +907,18 @@ export interface Sider {
              */
             heading: string;
             text?: string | null;
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Tom = H3. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'staff';
@@ -749,6 +960,14 @@ export interface Sider {
                   id?: string | null;
                 }[]
               | null;
+            /**
+             * Tom = H2. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'info';
@@ -776,6 +995,14 @@ export interface Sider {
                 }[]
               | null;
             note?: string | null;
+            /**
+             * Tom = H1. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'quoteForm';
@@ -795,6 +1022,14 @@ export interface Sider {
               title: string;
               href: string;
             };
+            /**
+             * Tom = H2. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'locations';
@@ -825,6 +1060,14 @@ export interface Sider {
                 }[]
               | null;
             formHeading: string;
+            /**
+             * Tom = H1. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'product';
@@ -859,6 +1102,18 @@ export interface Sider {
               }[];
               id?: string | null;
             }[];
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Tom = H3. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'faq';
@@ -873,6 +1128,14 @@ export interface Sider {
               primary?: boolean | null;
               id?: string | null;
             }[];
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'next';
@@ -910,12 +1173,28 @@ export interface Sider {
                */
               href?: string | null;
             };
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Tom = H3. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
             id?: string | null;
             blockName?: string | null;
             blockType: 'carousel';
           }
       )[]
     | null;
+  /**
+   * Til landingssider for annoncer og mails. Siden får noindex. Læg den ikke i menuen, hvis den kun skal nås via kampagnen.
+   */
+  kampagne?: boolean | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
@@ -941,6 +1220,33 @@ export interface Medier {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * Sender besøgende og Google videre fra en gammel adresse til en ny, fx når en side er flyttet. Gælder fra næste build af websitet.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "viderestillinger".
+ */
+export interface Viderestillinger {
+  id: number;
+  /**
+   * Fx /gammel-side/. Uden domænet.
+   */
+  fra: string;
+  /**
+   * Fx /firmagaver/ eller https://… til et andet website.
+   */
+  til: string;
+  /**
+   * Brug 301, når siden er flyttet for altid. Så følger Google med.
+   */
+  type: '301' | '302';
+  /**
+   * Slå fra for at sætte viderestillingen på pause uden at slette den.
+   */
+  aktiv?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1006,6 +1312,10 @@ export interface PayloadLockedDocument {
         value: number | Medier;
       } | null)
     | ({
+        relationTo: 'viderestillinger';
+        value: number | Viderestillinger;
+      } | null)
+    | ({
         relationTo: 'users';
         value: number | User;
       } | null);
@@ -1064,6 +1374,12 @@ export interface SiderSelect<T extends boolean = true> {
     | {
         title?: T;
         description?: T;
+        summary?: T;
+        ogImage?: T;
+        ogTitle?: T;
+        ogDescription?: T;
+        canonical?: T;
+        noindex?: T;
       };
   menu?: T;
   scale?: T;
@@ -1118,6 +1434,7 @@ export interface SiderSelect<T extends boolean = true> {
                                 background?: T;
                                 position?: T;
                               };
+                          hideOn?: T;
                           id?: T;
                           blockName?: T;
                         };
@@ -1133,6 +1450,7 @@ export interface SiderSelect<T extends boolean = true> {
                                 billede?: T;
                                 id?: T;
                               };
+                          hideOn?: T;
                           id?: T;
                           blockName?: T;
                         };
@@ -1149,6 +1467,7 @@ export interface SiderSelect<T extends boolean = true> {
                                 position?: T;
                                 id?: T;
                               };
+                          hideOn?: T;
                           id?: T;
                           blockName?: T;
                         };
@@ -1177,10 +1496,13 @@ export interface SiderSelect<T extends boolean = true> {
                                 shadow?: T;
                                 id?: T;
                               };
+                          hideOn?: T;
                           id?: T;
                           blockName?: T;
                         };
                   };
+              headingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1242,6 +1564,9 @@ export interface SiderSelect<T extends boolean = true> {
                     linkLabel?: T;
                     id?: T;
                   };
+              headingLevel?: T;
+              subheadingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1284,6 +1609,9 @@ export interface SiderSelect<T extends boolean = true> {
                         };
                     id?: T;
                   };
+              headingLevel?: T;
+              subheadingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1332,6 +1660,8 @@ export interface SiderSelect<T extends boolean = true> {
                     label?: T;
                     href?: T;
                   };
+              headingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1376,6 +1706,9 @@ export interface SiderSelect<T extends boolean = true> {
                     href?: T;
                     id?: T;
                   };
+              headingLevel?: T;
+              subheadingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1389,6 +1722,7 @@ export interface SiderSelect<T extends boolean = true> {
                     linje?: T;
                     id?: T;
                   };
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1420,6 +1754,8 @@ export interface SiderSelect<T extends boolean = true> {
                     size?: T;
                     id?: T;
                   };
+              headingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1428,6 +1764,7 @@ export interface SiderSelect<T extends boolean = true> {
           | {
               text?: T;
               author?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1448,6 +1785,7 @@ export interface SiderSelect<T extends boolean = true> {
                     background?: T;
                     position?: T;
                   };
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1474,6 +1812,8 @@ export interface SiderSelect<T extends boolean = true> {
                         };
                     id?: T;
                   };
+              headingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1491,6 +1831,9 @@ export interface SiderSelect<T extends boolean = true> {
                     value?: T;
                     id?: T;
                   };
+              headingLevel?: T;
+              subheadingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1520,6 +1863,9 @@ export interface SiderSelect<T extends boolean = true> {
                         };
                     id?: T;
                   };
+              headingLevel?: T;
+              subheadingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1545,6 +1891,9 @@ export interface SiderSelect<T extends boolean = true> {
                     meta?: T;
                     id?: T;
                   };
+              headingLevel?: T;
+              subheadingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1560,6 +1909,8 @@ export interface SiderSelect<T extends boolean = true> {
                     text?: T;
                     id?: T;
                   };
+              headingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1578,6 +1929,9 @@ export interface SiderSelect<T extends boolean = true> {
                     text?: T;
                     id?: T;
                   };
+              headingLevel?: T;
+              subheadingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1608,6 +1962,9 @@ export interface SiderSelect<T extends boolean = true> {
                         };
                     id?: T;
                   };
+              headingLevel?: T;
+              subheadingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1616,6 +1973,9 @@ export interface SiderSelect<T extends boolean = true> {
           | {
               heading?: T;
               text?: T;
+              headingLevel?: T;
+              subheadingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1653,6 +2013,8 @@ export interface SiderSelect<T extends boolean = true> {
                     position?: T;
                     id?: T;
                   };
+              subheadingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1678,6 +2040,8 @@ export interface SiderSelect<T extends boolean = true> {
                     id?: T;
                   };
               note?: T;
+              headingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1704,6 +2068,8 @@ export interface SiderSelect<T extends boolean = true> {
                     title?: T;
                     href?: T;
                   };
+              subheadingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1731,6 +2097,8 @@ export interface SiderSelect<T extends boolean = true> {
                     id?: T;
                   };
               formHeading?: T;
+              headingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1765,6 +2133,9 @@ export interface SiderSelect<T extends boolean = true> {
                         };
                     id?: T;
                   };
+              headingLevel?: T;
+              subheadingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1782,6 +2153,8 @@ export interface SiderSelect<T extends boolean = true> {
                     primary?: T;
                     id?: T;
                   };
+              headingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
@@ -1817,10 +2190,14 @@ export interface SiderSelect<T extends boolean = true> {
                     label?: T;
                     href?: T;
                   };
+              headingLevel?: T;
+              subheadingLevel?: T;
+              hideOn?: T;
               id?: T;
               blockName?: T;
             };
       };
+  kampagne?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -1842,6 +2219,18 @@ export interface MedierSelect<T extends boolean = true> {
   height?: T;
   focalX?: T;
   focalY?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "viderestillinger_select".
+ */
+export interface ViderestillingerSelect<T extends boolean = true> {
+  fra?: T;
+  til?: T;
+  type?: T;
+  aktiv?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1982,6 +2371,35 @@ export interface Site {
     href?: string | null;
     id?: string | null;
   }[];
+  seo?: {
+    /**
+     * Tom = MarkOn.
+     */
+    siteName?: string | null;
+    /**
+     * Bruges til canonical, sitemap og delingslinks. Ret den, når det rigtige domæne er sat op. Tom = https://markon-dk.netlify.app.
+     */
+    siteUrl?: string | null;
+    /**
+     * Bruges, når en side deles og hverken har sit eget delingsbillede eller et billede i toppen. 1200 × 630 px.
+     */
+    defaultOgImage?: (number | null) | Medier;
+    legalName?: string | null;
+    vatId?: string | null;
+    /**
+     * 1-2 sætninger. Bruges i strukturerede data og øverst i llms.txt. Tom = forsidens SEO-beskrivelse.
+     */
+    description?: string | null;
+    /**
+     * MarkOns profiler, fx LinkedIn og Instagram. Fortæller Google, at de hører til MarkOn.
+     */
+    sameAs?:
+      | {
+          linje: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
   /**
    * Mød holdet på Om os og Kontakt. "Ledelse og salg" først.
    */
@@ -2084,6 +2502,22 @@ export interface SiteSelect<T extends boolean = true> {
         label?: T;
         href?: T;
         id?: T;
+      };
+  seo?:
+    | T
+    | {
+        siteName?: T;
+        siteUrl?: T;
+        defaultOgImage?: T;
+        legalName?: T;
+        vatId?: T;
+        description?: T;
+        sameAs?:
+          | T
+          | {
+              linje?: T;
+              id?: T;
+            };
       };
   staff?:
     | T

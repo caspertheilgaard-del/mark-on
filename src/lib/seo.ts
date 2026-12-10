@@ -18,6 +18,9 @@ const plain = (s = '') => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
 export const siteUrl = (site: Site) => site.seo.siteUrl.replace(/\/$/, '');
 export const abs = (site: Site, path: string) => new URL(path, `${siteUrl(site)}/`).href;
 
+/** Skal siden skjules for søgemaskiner, sitemap og llms.txt? (noindex eller kampagneside) */
+export const isHidden = (page: Page) => Boolean(page.seo.noindex || page.kampagne);
+
 /** Toppens første billede bruges som delingsbillede, hvis siden ikke har sit eget. */
 function heroImage(page: Page): ImageMetadata | undefined {
   const hero = page.blocks.find((b) => b.type === 'hero');
@@ -74,6 +77,8 @@ export async function jsonLd(page: Page, site: Site, pageUrl: string, image?: st
     url: pageUrl,
     name: page.seo.title,
     description: page.seo.description,
+    // "Kort fortalt" fra CMS'et: et kort resumé, som AI-søgning kan citere.
+    ...(page.seo.summary?.trim() ? { abstract: plain(page.seo.summary) } : {}),
     inLanguage: 'da-DK',
     isPartOf: { '@id': website['@id'] },
     about: { '@id': org['@id'] },

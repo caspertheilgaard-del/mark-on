@@ -34,3 +34,14 @@ export const buildOnGlobalPublish: GlobalAfterChangeHook = async ({ doc, req, gl
   if (isPublished(doc)) await triggerBuild(req, `${global.slug} udgivet`)
   return doc
 }
+
+/** Til samlinger uden kladder (fx viderestillinger): byg ved hver ændring. */
+export const buildOnChange: CollectionAfterChangeHook = async ({ doc, req, collection }) => {
+  await triggerBuild(req, `${collection.slug} ændret`)
+  return doc
+}
+
+export const buildOnDeleteAlways: CollectionAfterDeleteHook = async ({ doc, req, collection }) => {
+  await triggerBuild(req, `${collection.slug} slettet`)
+  return doc
+}

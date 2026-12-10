@@ -73,6 +73,66 @@ export const Site: GlobalConfig = {
           ],
         },
         {
+          // Gemmes som `seo` (som site.seo i zod). Tomme felter = websitets standard.
+          name: 'seo',
+          label: 'SEO',
+          description: 'Oplysninger om MarkOn til Google, deling og AI-søgning (strukturerede data og llms.txt).',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                { name: 'siteName', label: 'Websitets navn', type: 'text', admin: { placeholder: 'MarkOn', description: 'Tom = MarkOn.' } },
+                {
+                  name: 'siteUrl',
+                  label: 'Websitets adresse',
+                  type: 'text',
+                  validate: (value: unknown) =>
+                    !value || (typeof value === 'string' && /^https?:\/\/[^\s/]+\/?$/.test(value.trim())) ||
+                    'Skriv hele adressen uden sti, fx https://markon.dk.',
+                  admin: {
+                    placeholder: 'https://markon-dk.netlify.app',
+                    description: 'Bruges til canonical, sitemap og delingslinks. Ret den, når det rigtige domæne er sat op. Tom = https://markon-dk.netlify.app.',
+                  },
+                },
+              ],
+            },
+            {
+              ...upload('defaultOgImage', 'Standard-delingsbillede'),
+              admin: { description: 'Bruges, når en side deles og hverken har sit eget delingsbillede eller et billede i toppen. 1200 × 630 px.' },
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'legalName', label: 'Juridisk navn', type: 'text', admin: { placeholder: 'MarkOn A/S' } },
+                { name: 'vatId', label: 'CVR-nummer', type: 'text' },
+              ],
+            },
+            {
+              name: 'description',
+              label: 'Kort beskrivelse af MarkOn',
+              type: 'textarea',
+              admin: { description: '1-2 sætninger. Bruges i strukturerede data og øverst i llms.txt. Tom = forsidens SEO-beskrivelse.' },
+            },
+            {
+              name: 'sameAs',
+              label: 'Profiler',
+              type: 'array',
+              labels: { singular: 'Profil', plural: 'Profiler' },
+              admin: { description: 'MarkOns profiler, fx LinkedIn og Instagram. Fortæller Google, at de hører til MarkOn.' },
+              fields: [
+                {
+                  name: 'linje',
+                  label: 'Adresse',
+                  type: 'text',
+                  required: true,
+                  validate: (value: unknown) =>
+                    (typeof value === 'string' && /^https?:\/\/\S+$/.test(value.trim())) || 'Skriv hele adressen, fx https://www.linkedin.com/company/…',
+                },
+              ],
+            },
+          ],
+        },
+        {
           label: 'Medarbejdere',
           fields: [
             {

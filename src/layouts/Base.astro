@@ -5,7 +5,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import PreviewBar from '../components/PreviewBar.astro';
-import { abs, isPreview, jsonLd, ogImage } from '../lib/seo';
+import { abs, isHidden, isPreview, jsonLd, ogImage } from '../lib/seo';
 interface Props {
   title: string;
   description: string;
@@ -17,7 +17,7 @@ const { title, description, current, scale = 'standard', page } = Astro.props;
 const site = (await getEntry('site', 'site'))!.data;
 const seo = page?.seo;
 const canonical = abs(site, seo?.canonical || Astro.url.pathname);
-const noindex = Boolean(seo?.noindex) || isPreview;
+const noindex = (page ? isHidden(page) : false) || isPreview;
 const og = page ? await ogImage(page, site) : undefined;
 const ld = page ? await jsonLd(page, site, canonical, og?.url) : undefined;
 const plain = (s: string) => s.replace(/\*\*/g, '');

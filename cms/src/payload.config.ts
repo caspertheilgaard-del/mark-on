@@ -10,6 +10,7 @@ import { fileURLToPath } from 'url'
 import { Medier } from './collections/Medier'
 import { Sider } from './collections/Sider'
 import { Users } from './collections/Users'
+import { Viderestillinger } from './collections/Viderestillinger'
 import { Site } from './globals/Site'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -52,7 +53,7 @@ export default buildConfig({
     supportedLanguages: { da },
     fallbackLanguage: 'da',
   },
-  collections: [Sider, Medier, Users],
+  collections: [Sider, Medier, Viderestillinger, Users],
   globals: [Site],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },

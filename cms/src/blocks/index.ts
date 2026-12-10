@@ -12,6 +12,7 @@ import {
   text,
   textarea,
 } from '../fields/helpers'
+import { hideOnField, visning } from '../fields/visning'
 
 /*
  * Én blok pr. sektionstype i src/content.config.ts (Astro). Blokkens slug er sektionens `type`,
@@ -19,12 +20,14 @@ import {
  * src/components/blocks/ følge med.
  */
 
-// Toppens billede: én af fire slags (hedder `media.kind` i zod).
+// Toppens billede: én af fire slags (hedder `media.kind` i zod). Kan skjules på mobil/tablet (hele billedområdet).
+const hideMedia = hideOnField('Billedet i toppen vises ikke på de valgte skærme, så teksten får pladsen. Mobil er under 641 px, tablet 641-1100 px.')
+
 const heroMediaBlocks: Block[] = [
   {
     slug: 'heroImage',
     labels: { singular: 'Ét billede', plural: 'Ét billede' },
-    fields: [media('image')],
+    fields: [media('image'), hideMedia],
   },
   {
     slug: 'heroSwap',
@@ -34,12 +37,13 @@ const heroMediaBlocks: Block[] = [
       text('background', 'Baggrundsfarve (fx #c4664e)'),
       { ...number('interval', 'Sekunder pr. billede', 2), admin: { step: 0.1 } } as never,
       imageList('images', 'Billeder'),
+      hideMedia,
     ],
   },
   {
     slug: 'heroCollage',
     labels: { singular: 'Collage (3 billeder)', plural: 'Collager' },
-    fields: [{ name: 'images', label: 'Billeder', type: 'array', minRows: 3, maxRows: 3, fields: mediaFields() }],
+    fields: [{ name: 'images', label: 'Billeder', type: 'array', minRows: 3, maxRows: 3, fields: mediaFields() }, hideMedia],
   },
   {
     slug: 'heroPair',
@@ -61,6 +65,7 @@ const heroMediaBlocks: Block[] = [
           checkbox('shadow', 'Skygge'),
         ],
       },
+      hideMedia,
     ],
   },
 ]
@@ -79,7 +84,7 @@ const hero: Block = {
   fields: [
     select('variant', 'Variant', ['standard', 'large', 'front'], 'standard'),
     text('eyebrow', 'Lille overskrift over H1'),
-    text('heading', 'Overskrift (H1)'),
+    text('heading', 'Overskrift (H1 som standard)'),
     lines('body', 'Brødtekst'),
     links('ctas', 'Knapper'),
     { name: 'stats', label: 'Nøgletal', type: 'array', fields: [text('value', 'Tal'), text('label', 'Tekst')] },
@@ -336,7 +341,7 @@ const quoteForm: Block = {
   slug: 'quoteForm',
   labels: { singular: 'Tilbudsformular', plural: 'Tilbudsformularer' },
   fields: [
-    text('heading', 'Overskrift (H1)'),
+    text('heading', 'Overskrift (H1 som standard)'),
     textarea('body', 'Tekst'),
     {
       name: 'channels',
@@ -368,7 +373,7 @@ const product: Block = {
   slug: 'product',
   labels: { singular: 'Produkt-top', plural: 'Produkt-toppe' },
   fields: [
-    text('heading', 'Overskrift (H1)'),
+    text('heading', 'Overskrift (H1 som standard)'),
     textarea('body', 'Tekst'),
     { name: 'gallery', label: 'Billeder', type: 'array', fields: mediaFields([select('shape', 'Form', ['square', 'circle'], 'square')]) },
     { name: 'facts', label: 'Fakta', type: 'array', fields: [text('label', 'Tekst'), text('value', 'Værdi')] },
@@ -405,9 +410,14 @@ const next: Block = {
   ],
 }
 
-/** De 24 sektionstyper i samme rækkefølge som i zod-skemaet. */
+/** De 24 sektionstyper i samme rækkefølge som i zod-skemaet. Alle får boksen "Visning" nederst. */
 export const pageBlocks: Block[] = [
   hero, cards, tiles, band, categories, logos, cases, quote, caseBlock, caseList, features, productGroups, products,
   split, values, team, staff, info, quoteForm, locations, product, faq, next, carousel,
-]
+].map((b) => ({ ...b, fields: [...b.fields, visning(b.slug)] }))
+
+/** Sektionernes navne i admin (til fejlbeskeder), fx { hero: 'Top' }. */
+export const blockNames: Record<string, string> = Object.fromEntries(
+  pageBlocks.map((b) => [b.slug, typeof b.labels?.singular === 'string' ? b.labels.singular : b.slug]),
+)
 

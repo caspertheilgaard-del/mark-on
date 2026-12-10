@@ -1,5 +1,7 @@
-import type { CollectionConfig } from 'payload'
-import { pageBlocks } from '../blocks'
+import type { CollectionConfig, Validate } from 'payload'
+import { blocks as blocksValidator } from 'payload/shared'
+import { blockNames, pageBlocks } from '../blocks'
+import { h1Problem, type BlockLike } from '../fields/overskrifter'
 import { isAdmin, isLoggedIn, publishedOrLoggedIn } from '../access'
 import { buildOnDelete, buildOnPublish } from '../hooks/netlifyBuild'
 import { applyRequired } from '../fields/paakraevet'
@@ -28,6 +30,18 @@ const slugFromUrl = (url: string) => url.replace(/^\/|\/$/g, '').replace(/\//g, 
 
 const requiredText = (label: string) => (value: unknown) =>
   (typeof value === 'string' && value.trim() !== '') || `${label} skal udfyldes, før siden kan offentliggøres.`
+
+/** Kun én H1 pr. side. Tjekkes kun ved udgivelse (Payload validerer ikke kladder). */
+const oneH1: Validate = (value, options) => {
+  const problem = h1Problem((value ?? []) as BlockLike[], blockNames)
+  if (problem) return problem
+  return blocksValidator(value as never, options as never)
+}
+
+/** Canonical: en sti på websitet (/side/) eller en fuld adresse (https://…). */
+const canonicalValid = (value: unknown) =>
+  !value || (typeof value === 'string' && /^(\/|https?:\/\/)\S*$/.test(value.trim())) ||
+  'Skriv en sti, fx /firmagaver/, eller en fuld adresse, der starter med https://.'
 
 /* Felterne svarer til siderne i src/content.config.ts (Astro). */
 export const Sider: CollectionConfig = {
@@ -88,9 +102,73 @@ export const Sider: CollectionConfig = {
       name: 'seo',
       label: 'SEO',
       type: 'group',
+      admin: { description: 'Sådan vises siden i Google, når den deles, og i AI-søgning.' },
       fields: [
-        { name: 'title', label: 'Titel (title-tag)', type: 'text', validate: requiredText('SEO-titlen') },
-        { name: 'description', label: 'Beskrivelse (meta description)', type: 'textarea', validate: requiredText('SEO-beskrivelsen') },
+        // Forhåndsvisning af Google-resultatet og SEO-tjek (advarsler, ikke fejl).
+        { name: 'googlePreview', type: 'ui', admin: { components: { Field: '/components/SeoPreview#SeoPreview' } } },
+        {
+          name: 'title',
+          label: 'Titel (title-tag)',
+          type: 'text',
+          validate: requiredText('SEO-titlen'),
+          admin: { description: 'Overskriften i Googles resultat. Højst ca. 60 tegn, fx "Firmagaver med logo | MarkOn".' },
+        },
+        {
+          name: 'description',
+          label: 'Beskrivelse (meta description)',
+          type: 'textarea',
+          validate: requiredText('SEO-beskrivelsen'),
+          admin: { description: 'Teksten under titlen i Google. 70-160 tegn.' },
+        },
+        {
+          name: 'summary',
+          label: 'Kort fortalt',
+          type: 'textarea',
+          admin: {
+            description:
+              'Valgfrit. 2-3 sætninger om, hvad siden handler om, som AI-søgning (fx ChatGPT og Google AI) kan citere. Vises ikke på siden, men i llms.txt og sidens strukturerede data.',
+          },
+        },
+        {
+          type: 'collapsible',
+          label: 'Deling på LinkedIn og Facebook',
+          admin: { initCollapsed: true },
+          fields: [
+            {
+              name: 'ogImage',
+              label: 'Delingsbillede',
+              type: 'upload',
+              relationTo: 'medier',
+              admin: {
+                description:
+                  'Vises, når siden deles på LinkedIn og Facebook. 1200 × 630 px. Tom = toppens billede, ellers standardbilledet under Site → SEO.',
+              },
+            },
+            { name: 'ogTitle', label: 'Titel ved deling', type: 'text', admin: { description: 'Tom = SEO-titlen.' } },
+            { name: 'ogDescription', label: 'Tekst ved deling', type: 'textarea', admin: { description: 'Tom = SEO-beskrivelsen.' } },
+          ],
+        },
+        {
+          type: 'collapsible',
+          label: 'Avanceret',
+          admin: { initCollapsed: true },
+          fields: [
+            {
+              name: 'canonical',
+              label: 'Canonical-adresse',
+              type: 'text',
+              validate: canonicalValid,
+              admin: { description: 'Kun hvis siden er en kopi af en anden side, og Google skal bruge den anden, fx /firmagaver/. Tom = sidens egen adresse.' },
+            },
+            {
+              name: 'noindex',
+              label: 'Skjul for søgemaskiner (noindex)',
+              type: 'checkbox',
+              defaultValue: false,
+              admin: { description: 'Siden kommer ikke i Google, sitemap og llms.txt. Den kan stadig åbnes med et link.' },
+            },
+          ],
+        },
       ],
     },
     {
@@ -119,7 +197,24 @@ export const Sider: CollectionConfig = {
         { name: 'href', label: 'Link', type: 'text' },
       ],
     },
-    { name: 'blocks', label: 'Sektioner', type: 'blocks', labels: { singular: 'Sektion', plural: 'Sektioner' }, blocks: pageBlocks },
+    {
+      name: 'blocks',
+      label: 'Sektioner',
+      type: 'blocks',
+      labels: { singular: 'Sektion', plural: 'Sektioner' },
+      blocks: pageBlocks,
+      validate: oneH1,
+    },
+    {
+      name: 'kampagne',
+      label: 'Kampagneside: vises ikke i sitemap, llms.txt og søgemaskiner',
+      type: 'checkbox',
+      defaultValue: false,
+      admin: {
+        position: 'sidebar',
+        description: 'Til landingssider for annoncer og mails. Siden får noindex. Læg den ikke i menuen, hvis den kun skal nås via kampagnen.',
+      },
+    },
   ],
 }
 

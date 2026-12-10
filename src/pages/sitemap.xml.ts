@@ -1,11 +1,11 @@
 import type { APIRoute } from 'astro';
 import { getCollection, getEntry } from 'astro:content';
-import { abs, isPreview } from '../lib/seo';
+import { abs, isHidden, isPreview } from '../lib/seo';
 
-// Alle sider, der ikke er skjult for søgemaskiner.
+// Alle sider, der ikke er skjult for søgemaskiner (noindex eller kampagneside).
 export const GET: APIRoute = async () => {
   const site = (await getEntry('site', 'site'))!.data;
-  const pages = isPreview ? [] : (await getCollection('sider')).filter((p) => !p.data.seo.noindex && !p.data.seo.canonical);
+  const pages = isPreview ? [] : (await getCollection('sider')).filter((p) => !isHidden(p.data) && !p.data.seo.canonical);
   const urls = pages
     .map((p) => p.data.url)
     .sort()

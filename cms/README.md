@@ -68,6 +68,16 @@ Sættes i Netlify under *Site configuration → Environment variables → Add a 
 
 Websitet læser kun udgivet indhold, og det er offentligt, så der skal ingen nøgle til.
 
+## Opsætning af nye funktioner
+
+| Funktion | Variabel / manuelt trin | Hvor |
+|---|---|---|
+| SEO pr. side (delingsbillede, kort fortalt, canonical, noindex) og Google-forhåndsvisning | Ingen. Felterne står under *SEO* på hver side. | Payload → Sider |
+| Kampagnesider | Ingen. Sæt flueben i *Kampagneside* i højre side: siden får noindex og kommer ikke i sitemap og llms.txt. Menuen styres som før. | Payload → Sider |
+| Site-SEO | Sæt *Websitets adresse* til det rigtige domæne (fx `https://markon.dk`), når det er flyttet. Tom = `https://markon-dk.netlify.app`. | Payload → Site → fanen *SEO* |
+| Overskriftsniveau og skjul på mobil/tablet | Ingen. Boksen *Visning* nederst i hver sektion (og *Skjul på* under toppens billede). Siden skal have præcis én H1 for at kunne udgives. | Payload → Sider → sektion |
+| Viderestillinger (301/302) | Ingen variabel. Websitet skriver de aktive i `dist/_redirects` ved build. Uden `PAYLOAD_URL` læses `src/content/viderestillinger.json`. Gamle adresser fra Sigurds migreringsplan kan lægges ind her. | Payload → Indstillinger → Viderestillinger |
+
 ## Kan ikke logge ind
 
 - **Siden hopper tilbage til login uden fejl:** `PAYLOAD_PUBLIC_SERVER_URL` skal være præcis CMS'ets adresse, `https://markon-cms.netlify.app`, ikke markon-dk og uden `/` til sidst. (Koden fjerner nu selv en `/` til sidst og godkender altid markon-cms.netlify.app.)

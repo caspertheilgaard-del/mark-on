@@ -116,6 +116,12 @@ async function loadFromPayload(ctx: LoaderContext, kind: Kind, base: string, url
   const parsed: { id: string; data: Record<string, unknown>; filePath: string; digest: string }[] = [];
   for (const { id, doc } of entries) {
     const raw = convert(doc) as Record<string, unknown>;
+    if (kind === 'site' && raw.seo && typeof raw.seo === 'object') {
+      // Tomme felter i Site → SEO: lad zod-standarderne (fx siteName "MarkOn") gælde.
+      const seo = Object.fromEntries(Object.entries(raw.seo as Record<string, unknown>).filter(([, v]) => !(typeof v === 'string' && !v.trim())));
+      if (Object.keys(seo).length) raw.seo = seo;
+      else delete raw.seo;
+    }
     if (kind === 'sider') {
       // Sider udgivet uden SEO-felter (før de blev påkrævet i CMS'et) bygges stadig.
       const seo = (raw.seo ?? {}) as Record<string, unknown>;
