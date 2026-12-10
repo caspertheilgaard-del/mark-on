@@ -260,9 +260,9 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "skabeloner_blocks_hero_video" CASCADE;
   DROP TABLE "_skabeloner_v_blocks_hero_video_hide_on" CASCADE;
   DROP TABLE "_skabeloner_v_blocks_hero_video" CASCADE;
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_filer_fk";
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT IF EXISTS "payload_locked_documents_rels_filer_fk";
   
-  DROP INDEX "payload_locked_documents_rels_filer_id_idx";
+  DROP INDEX IF EXISTS "payload_locked_documents_rels_filer_id_idx";
   ALTER TABLE "payload_locked_documents_rels" DROP COLUMN "filer_id";
   DROP TYPE "public"."enum_sider_blocks_hero_video_hide_on";
   DROP TYPE "public"."enum_sider_blocks_hero_video_poster_background";

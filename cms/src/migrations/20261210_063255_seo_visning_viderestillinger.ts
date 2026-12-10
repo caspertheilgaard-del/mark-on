@@ -940,21 +940,21 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "viderestillinger" CASCADE;
   DROP TABLE "site_seo_same_as" CASCADE;
   DROP TABLE "_site_v_version_seo_same_as" CASCADE;
-  ALTER TABLE "sider" DROP CONSTRAINT "sider_seo_og_image_id_medier_id_fk";
+  ALTER TABLE "sider" DROP CONSTRAINT IF EXISTS "sider_seo_og_image_id_medier_id_fk";
   
-  ALTER TABLE "_sider_v" DROP CONSTRAINT "_sider_v_version_seo_og_image_id_medier_id_fk";
+  ALTER TABLE "_sider_v" DROP CONSTRAINT IF EXISTS "_sider_v_version_seo_og_image_id_medier_id_fk";
   
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_viderestillinger_fk";
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT IF EXISTS "payload_locked_documents_rels_viderestillinger_fk";
   
-  ALTER TABLE "site" DROP CONSTRAINT "site_seo_default_og_image_id_medier_id_fk";
+  ALTER TABLE "site" DROP CONSTRAINT IF EXISTS "site_seo_default_og_image_id_medier_id_fk";
   
-  ALTER TABLE "_site_v" DROP CONSTRAINT "_site_v_version_seo_default_og_image_id_medier_id_fk";
+  ALTER TABLE "_site_v" DROP CONSTRAINT IF EXISTS "_site_v_version_seo_default_og_image_id_medier_id_fk";
   
-  DROP INDEX "sider_seo_seo_og_image_idx";
-  DROP INDEX "_sider_v_version_seo_version_seo_og_image_idx";
-  DROP INDEX "payload_locked_documents_rels_viderestillinger_id_idx";
-  DROP INDEX "site_seo_seo_default_og_image_idx";
-  DROP INDEX "_site_v_version_seo_version_seo_default_og_image_idx";
+  DROP INDEX IF EXISTS "sider_seo_seo_og_image_idx";
+  DROP INDEX IF EXISTS "_sider_v_version_seo_version_seo_og_image_idx";
+  DROP INDEX IF EXISTS "payload_locked_documents_rels_viderestillinger_id_idx";
+  DROP INDEX IF EXISTS "site_seo_seo_default_og_image_idx";
+  DROP INDEX IF EXISTS "_site_v_version_seo_version_seo_default_og_image_idx";
   ALTER TABLE "sider_blocks_hero" DROP COLUMN "heading_level";
   ALTER TABLE "sider_blocks_cards" DROP COLUMN "heading_level";
   ALTER TABLE "sider_blocks_cards" DROP COLUMN "subheading_level";

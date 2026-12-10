@@ -376,12 +376,12 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "_skabeloner_v_blocks_text_items" CASCADE;
   DROP TABLE "_skabeloner_v_blocks_text_hide_on" CASCADE;
   DROP TABLE "_skabeloner_v_blocks_text" CASCADE;
-  ALTER TABLE "sider" DROP CONSTRAINT "sider_overside_id_sider_id_fk";
+  ALTER TABLE "sider" DROP CONSTRAINT IF EXISTS "sider_overside_id_sider_id_fk";
   
-  ALTER TABLE "_sider_v" DROP CONSTRAINT "_sider_v_version_overside_id_sider_id_fk";
+  ALTER TABLE "_sider_v" DROP CONSTRAINT IF EXISTS "_sider_v_version_overside_id_sider_id_fk";
   
-  DROP INDEX "sider_overside_idx";
-  DROP INDEX "_sider_v_version_version_overside_idx";
+  DROP INDEX IF EXISTS "sider_overside_idx";
+  DROP INDEX IF EXISTS "_sider_v_version_version_overside_idx";
   ALTER TABLE "sider" DROP COLUMN "overside_id";
   ALTER TABLE "sider" DROP COLUMN "auto_brodkrummer";
   ALTER TABLE "sider" DROP COLUMN "flytte_log";

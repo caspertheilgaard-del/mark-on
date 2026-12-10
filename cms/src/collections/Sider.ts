@@ -11,6 +11,7 @@ import { hrefField } from '../fields/links'
 import { kvalitetstjek } from '../lib/kvalitetstjek'
 import { beregnUrlOgBroedkrummer, koeFlytning, kopiSlug, kopiTitel, kopiUrl, planlaegFlytning, sidetraeFields } from '../fields/sidetrae'
 import { offentligLaesning } from '../lib/toFaktor'
+import { previewSiteUrl } from '../lib/preview'
 
 /* Websitet bygges kun, hvis alle udgivne sider er gyldige. Derfor tjekkes det her, før en side kan udgives. */
 const URL_RE = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*$/
@@ -94,6 +95,8 @@ export const Sider: CollectionConfig = {
     useAsTitle: 'titel',
     defaultColumns: ['titel', 'url', '_status', 'updatedAt'],
     description: 'Hver side består af sektioner (blokke). "Gem kladde" ændrer ikke websitet; "Offentliggør ændringer" bygger det igen.',
+    // Knappen "Forhåndsvisning" øverst: siden på preview-sitet med kladder (PREVIEW_SITE_URL, src/lib/preview.ts).
+    ...(previewSiteUrl() ? { preview: (doc: Record<string, unknown>) => (typeof doc?.url === 'string' ? `${previewSiteUrl()}${doc.url}` : null) } : {}),
   },
   versions: { drafts: { schedulePublish: true }, maxPerDoc: 50 },
   // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
@@ -299,6 +302,8 @@ export const Sider: CollectionConfig = {
       blocks: pageBlocks,
       validate: oneH1,
     },
+    // Link til preview-sitet, "Kopiér link" og om preview er bygget efter sidens seneste ændring.
+    { name: 'forhaandsvisning', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/Forhaandsvisning#Forhaandsvisning' } } },
     ...sidetraeFields,
     { name: 'fasteTekster', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/FasteTeksterHjaelp#FasteTeksterHjaelp' } } },
     {

@@ -14,9 +14,9 @@ Redaktør → Payload (cms/, Next.js) → "Offentliggør ændringer" → Netlify
 - **Filer**: kataloger (PDF) og videoer. Websitet kopierer dem til `/filer/` ved build.
 - **Site**: logo, menu og mega menu, kontakt, footer og medarbejdergrupper (svarer til `src/content/site/site.json`).
 - **Indhold**: samlinger, der skrives ét sted og vælges i sektionerne: Genbrugelige sektioner, Sideskabeloner, Cases, Medarbejdere, FAQ, Tags og Faste tekster. Astro-loaderen folder valgene ud, så websitet får samme form som før (se *Opsætning af nye funktioner*).
-- **Brugere**: rollerne *Admin* (alt, også brugere, sletning af sider og aktivitetsloggen) og *Redaktør* (redigere og udgive indhold). To-trins-login kan slås til pr. bruger.
+- **Brugere**: rollerne *Admin* (alt, også brugere, sletning af sider og aktivitetsloggen), *Redaktør* (redigere og udgive indhold) og *Preview* (kun læsning med API-nøgle, bruges af preview-sitet). To-trins-login kan slås til pr. bruger.
 - **Henvendelser**: fra formularerne på websitet (via Netlify Forms), med status og intern note.
-- **Kladder og versioner**: "Gem kladde" ændrer ikke websitet. "Offentliggør ændringer" udgiver og kalder Netlifys build hook. Tidligere udgaver ligger under fanen Versioner.
+- **Kladder og versioner**: "Gem kladde" ændrer ikke websitet, men bygger preview-sitet med alle kladder (se *Pakke 6*). "Offentliggør ændringer" udgiver og kalder Netlifys build hook. Tidligere udgaver ligger under fanen Versioner.
 
 ## Opsætning, trin for trin
 
@@ -26,6 +26,7 @@ Der er to sites på Netlify:
 |---|---|---|
 | **markon-dk** (findes) | *(roden)* | Astro-websitet |
 | **markon-cms** (nyt) | `cms` | Payload admin og API |
+| **markon-preview** (valgfrit) | *(roden)* | Samme Astro-website med alle kladder (se *Pakke 6: preview af kladder*) |
 
 1. **Supabase**: opret et projekt (region EU, fx Frankfurt). Under *Storage* opretter du en bucket, der hedder `medier`. Slå *Public bucket* fra, så Payload står for adgangen.
 2. **Netlify, nyt site til CMS'et**: *Add new site → Import an existing project →* vælg repoet `caspertheilgaard-del/mark-on`. Sæt *Base directory* til `cms`. Build-kommando og publish-mappe kommer fra `cms/netlify.toml`.
@@ -121,6 +122,40 @@ Websitet læser kun udgivet indhold, og det er offentligt, så der skal ingen n�
 | To-trins-login (TOTP) | Ingen for at bruge det: hver bruger kan slå det til under sin profil (*Autentificeringsapp → Opsæt*: scan QR-koden med fx Google Authenticator eller Microsoft Authenticator, og tast koden). Så skal den 6-cifrede kode tastes efter adgangskoden, før admin og API'et kan bruges. `KRAEV_2FA=1` på **markon-cms**: brugere med rollen *Admin* skal slå det til; de sendes til opsætningen og kan ikke andet, før det er gjort. Mistet telefon: nødadgangen (*Kan ikke logge ind* herunder) slår to-trins-login fra for brugeren. For mange forkerte koder låser kontoen som forkerte adgangskoder. Bygget med pluginet `payload-totp` (3.0.7). | Payload → din bruger; Netlify → **markon-cms** → *Environment variables* |
 | Automatisk backup | `CRON_SECRET` (som ovenfor) og S3-variablerne. Den planlagte funktion `cms/netlify/functions/backup.mts` kører hver nat kl. 02:17 UTC (03:17/04:17 dansk tid) og gemmer alt indhold (alle samlinger og globaler, udgivet + nyeste kladde, uden adgangskoder) i bucketen som `backup/AAAA-MM-DD.json`. Backups ældre end 30 dage slettes. Billeder og filer ligger allerede i bucketen. Tag en backup nu: `npm run backup` (lokalt uden `S3_BUCKET`: `cms/backup/`). **Gendan**: `npm run gendan -- backup/2026-12-10.json` med `cms/.env` pegende på databasen (filen kan ligge lokalt eller i bucketen). Den spørger først (skriv `GENDAN`) og **erstatter alt indhold** med backuppens; brugere slettes ikke, og nye brugere fra backuppen skal have ny adgangskode (*Glemt adgangskode* eller nødadgangen). Byg websitet bagefter. | Netlify → **markon-cms**; lokalt `cms/` |
 | Aktivitetslog | Ingen. *Indstillinger → Aktivitet* (kun admin): hvem der har oprettet, ændret, gemt kladde, udgivet, flyttet eller slettet hvad (med link og ændrede felter, aldrig værdier eller adgangskoder), og logins. Kan ikke rettes. Poster ældre end 12 måneder slettes i den natlige backup. | Payload → Indstillinger → Aktivitet |
+
+### Pakke 6: preview af kladder
+
+Redaktøren trykker *Gem kladde*, og efter 1-2 minutter kan hele websitet ses med alle kladder på et separat preview-site. Linket kan sendes til andre, fx kunden. Det offentlige website (markon-dk) viser stadig kun udgivet indhold.
+
+**Sådan bruges det i admin:** på hver side står boksen *Forhåndsvisning* øverst i højre side: linket til siden på preview-sitet, *Åbn*, *Kopiér link* og status (*Preview er opdateret (bygget …)* eller *Preview bygges … (ca. 1-2 min)*). Ikonet ved siden af *Gem kladde* åbner også siden på preview-sitet (også på Site). Preview-sitet viser alle sider med deres seneste kladde, også sider, der aldrig er udgivet, og en mørk bjælke nederst: *Forhåndsvisning med kladder fra CMS'et*.
+
+**Opsætning (én gang):**
+
+1. **Bruger til preview.** Payload → *Indstillinger → Brugere → Opret ny*: navn *Preview*, en mail (fx `preview@markon.as`, den bruges ikke til mails), en lang tilfældig adgangskode, rollen **Preview**. Gem. Sæt flueben i *Aktiver API-nøgle* (*Enable API Key*), tryk *Generer* og kopiér nøglen, og gem igen. Rollen Preview kan kun læse (også kladder), ikke ændre noget, ikke læse henvendelser og ikke logge ind i admin. API-nøgler kan kun slås til for rollen Preview. To-trins-login og `KRAEV_2FA` gælder ikke for nøglen (den er ikke et login).
+2. **Netlify, nyt site:** *Add new site → Import an existing project →* repoet `caspertheilgaard-del/mark-on`. *Site name*: `markon-preview` (eller et hemmeligt navn, se herunder). *Branch*: `main`. *Base directory*: tomt (roden). Build-kommando `npm run build` og publish-mappe `dist` kommer fra `netlify.toml` (som for markon-dk).
+3. **Miljøvariabler på markon-preview** (*Site configuration → Environment variables*):
+
+| Variabel | Værdi | Hvor |
+|---|---|---|
+| `PAYLOAD_URL` | `https://<markon-cms>.netlify.app` (uden `/` til sidst) | Samme som på markon-dk. |
+| `PAYLOAD_DRAFTS` | `true` | Slår preview til: kladder, bjælken *Forhåndsvisning*, noindex på alle sider, `robots.txt` med `Disallow: /`, tom sitemap og llms.txt, ingen tracking (GTM og cookiebanner). |
+| `PAYLOAD_API_KEY` | Nøglen fra trin 1 **(hemmelig)** | Payload → *Brugere → Preview → API-nøgle*. Uden den, eller med en forkert nøgle, stopper preview-buildet med en dansk fejl (så det aldrig stille viser et preview uden kladder). |
+
+4. **Build hook på markon-preview:** Netlify → **markon-preview** → *Site configuration → Build & deploy → Continuous deployment → Build hooks → Add build hook*. Navn fx *Payload preview*, branch `main`. Kopiér URL'en.
+5. **Miljøvariabler på markon-cms** (*Site configuration → Environment variables*), og deploy CMS'et igen:
+
+| Variabel | Værdi | Hvor |
+|---|---|---|
+| `NETLIFY_PREVIEW_HOOK_URL` | `https://api.netlify.com/build_hooks/<id>` **(hemmelig)** | Build hooket fra trin 4 (på markon-preview, ikke markon-dk). Uden den bygges preview ikke af sig selv (boksen siger det). |
+| `PREVIEW_SITE_URL` | `https://markon-preview.netlify.app` (uden `/` til sidst) | Preview-sitets adresse (*Site overview* på markon-preview). Uden den viser boksen *Forhåndsvisning* kun en kort forklaring, og knappen ved *Gem kladde* er væk. |
+
+**Hvornår bygges preview?** Når en kladde gemmes eller noget udgives, slettes eller ændres på sider, genbrugelige sektioner og Site, og når cases, medarbejdere, FAQ, tags, filer, viderestillinger eller faste tekster ændres (alt, der også bygger websitet). Autosave er ikke slået til; kommer det, starter det ikke builds. Højst ét build pr. minut: gemmer man flere gange inden for et minut, bygges der én gang til, når minuttet er gået. Det gør boksen *Forhåndsvisning*, mens siden er åben (den spørger hvert 15. sekund), og ellers jobkøen hvert 5. minut (kræver `CRON_SECRET`, se *Jobkø*). Tidspunktet for sidste build står i en skjult global (`preview-status`). Netlify bygger ét build ad gangen pr. site og sætter resten i kø, så et build, der allerede kører, afbrydes ikke.
+
+**Beskyttelse:** preview-sitet har noindex på alle sider (også `X-Robots-Tag` fra `netlify.toml`) og `robots.txt` med `Disallow: /`, så det kommer ikke i Google. Men alle med linket kan se kladderne. Vælg derfor én af to:
+- **Adgangskode (anbefalet):** Netlify → **markon-preview** → *Site configuration → Access & security → Visitor access → Password protection* (kræver Netlifys Pro-plan). Send adgangskoden sammen med linket. Boksen i CMS'et kan så ikke læse byggetidspunktet og skriver i stedet *Preview blev startet … og er sikkert opdateret*.
+- **Hemmeligt navn:** giv sitet et navn, der ikke kan gættes, fx `markon-preview-7k2q9x` (*Site configuration → Site details → Change site name*), og sæt `PREVIEW_SITE_URL` til det.
+
+`preview-status.json` på preview-sitet indeholder kun byggetidspunktet (`{"bygget":"…"}`), intet andet.
 
 ## Kan ikke logge ind
 

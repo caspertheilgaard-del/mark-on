@@ -5,6 +5,7 @@ import * as migration_20261210_065133_indholdssamlinger from './20261210_065133_
 import * as migration_20261210_073856_sidetrae_links_tekst from './20261210_073856_sidetrae_links_tekst';
 import * as migration_20261210_075304_billeder_filer from './20261210_075304_billeder_filer';
 import * as migration_20261210_084745_kontakt_drift from './20261210_084745_kontakt_drift';
+import * as migration_20261210_085750_preview from './20261210_085750_preview';
 
 export const migrations = [
   {
@@ -40,6 +41,11 @@ export const migrations = [
   {
     up: migration_20261210_084745_kontakt_drift.up,
     down: migration_20261210_084745_kontakt_drift.down,
-    name: '20261210_084745_kontakt_drift'
+    name: '20261210_084745_kontakt_drift',
+  },
+  {
+    up: migration_20261210_085750_preview.up,
+    down: migration_20261210_085750_preview.down,
+    name: '20261210_085750_preview'
   },
 ];

@@ -4,7 +4,7 @@ import path from 'path'
 import type { Endpoint, PayloadRequest } from 'payload'
 import sharp from 'sharp'
 import { altForslagAktiv } from './altForslagAktiv'
-import { harFuldAdgang } from './toFaktor'
+import { kanRedigere } from './toFaktor'
 
 /*
  * Forslag til alt-tekst med Claude: POST /api/medier/:id/alt-forslag (kun for indloggede).
@@ -73,7 +73,7 @@ export const altForslagEndpoint = (staticDir: string): Endpoint => ({
   path: '/:id/alt-forslag',
   method: 'post',
   handler: async (req) => {
-    if (!harFuldAdgang(req)) return svar(401, { fejl: 'Log ind for at få et forslag.' })
+    if (!kanRedigere(req)) return svar(401, { fejl: 'Log ind for at få et forslag.' })
     if (!altForslagAktiv()) return svar(503, { fejl: 'Forslag til alt-tekst er ikke slået til. Det kræver ANTHROPIC_API_KEY i Netlify.' })
     const id = req.routeParams?.id as string | undefined
     if (!id) return svar(400, { fejl: 'Billedet mangler.' })

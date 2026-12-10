@@ -24,9 +24,10 @@ import { Site } from './globals/Site'
 import { Aktivitet } from './collections/Aktivitet'
 import { Henvendelser } from './collections/Henvendelser'
 import { driftEndpoints } from './endpoints/drift'
+import { PreviewStatus, previewStatusEndpoint } from './lib/preview'
 import { jobs } from './jobs'
 import { aktivitetPaaGlobal, aktivitetPaaSamling } from './lib/aktivitet'
-import { harFuldAdgang, planlagtUdgivelseUdenKode, toFaktorPlugins } from './lib/toFaktor'
+import { kanRedigere, planlagtUdgivelseUdenKode, toFaktorPlugins } from './lib/toFaktor'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -60,7 +61,8 @@ const alleGlobaler = [Site, FasteTekster]
 tilfoejBilledformater(alleSamlinger, alleGlobaler)
 // Aktivitetslog: hooks på alle samlinger og globaler (src/lib/aktivitet.ts).
 const collections = alleSamlinger.map(aktivitetPaaSamling)
-const globals = alleGlobaler.map(aktivitetPaaGlobal)
+// Preview-status (skjult, tidspunkt for sidste preview-build) logges ikke i aktiviteten.
+const globals = [...alleGlobaler.map(aktivitetPaaGlobal), PreviewStatus]
 
 // Store uploads direkte fra browseren til Supabase (uden om Netlifys grænse på ca. 6 MB pr. kald), kun for Filer.
 const klientUpload = useS3 && process.env.S3_KLIENT_UPLOAD === '1'
@@ -83,7 +85,7 @@ const config = buildConfig({
   globals,
   // Jobkøen: planlagte udgivelser og flytninger (src/jobs/), og drift (backup) til Netlifys planlagte funktioner.
   jobs,
-  endpoints: driftEndpoints,
+  endpoints: [...driftEndpoints, previewStatusEndpoint],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
@@ -97,7 +99,7 @@ const config = buildConfig({
     s3Storage({
       enabled: useS3,
       collections: { medier: true, filer: true },
-      clientUploads: klientUpload ? { access: ({ collectionSlug, req }) => collectionSlug === 'filer' && harFuldAdgang(req) } : false,
+      clientUploads: klientUpload ? { access: ({ collectionSlug, req }) => collectionSlug === 'filer' && kanRedigere(req) } : false,
       bucket: process.env.S3_BUCKET || '',
       config: {
         endpoint: process.env.S3_ENDPOINT,

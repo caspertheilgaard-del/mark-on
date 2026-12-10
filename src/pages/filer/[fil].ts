@@ -1,4 +1,5 @@
 import type { APIRoute, GetStaticPaths } from 'astro';
+import { payloadFetch } from '../../lib/payload-api.mjs';
 
 /*
  * Filer fra CMS'et (samlingen Filer: kataloger som PDF og videoer) bliver kopieret til websitet ved build,
@@ -13,7 +14,7 @@ export const getStaticPaths = (async () => {
   if (!base) return [];
   let docs: FilDoc[] = [];
   try {
-    const res = await fetch(`${base}/api/filer?limit=0&depth=0&pagination=false`);
+    const res = await payloadFetch(`${base}/api/filer?limit=0&depth=0&pagination=false`);
     if (!res.ok) throw new Error(`Payload svarede ${res.status}`);
     docs = (await res.json()).docs ?? [];
   } catch (err) {

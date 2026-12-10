@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection, getEntry } from 'astro:content';
-import { abs, isHidden } from '../lib/seo';
+import { abs, isHidden, isPreview } from '../lib/seo';
 import { plainText } from '../lib/rich';
 
 /*
@@ -11,7 +11,8 @@ const plain = plainText;
 
 export const GET: APIRoute = async () => {
   const site = (await getEntry('site', 'site'))!.data;
-  const pages = (await getCollection('sider')).map((p) => p.data).filter((p) => !isHidden(p));
+  // Preview (kladder): ingen sider, som i sitemap.xml.
+  const pages = isPreview ? [] : (await getCollection('sider')).map((p) => p.data).filter((p) => !isHidden(p));
   // Ét punkt pr. side; "Kort fortalt" står under linket, når det er udfyldt.
   const item = (p: (typeof pages)[number]) =>
     `- [${plain(p.seo.title.split(' | ')[0])}](${abs(site, p.url)}): ${plain(p.seo.description)}` +

@@ -17,11 +17,14 @@ const harMedarbejdere: ValgfriHvis = async ({ siblingData, req }) => {
 }
 import paakraevet from '../blocks/paakraevet.json'
 import { offentligLaesning } from '../lib/toFaktor'
+import { previewSiteUrl } from '../lib/preview'
 
 /* Svarer til src/content/site/site.json: menu, kontakt, footer og medarbejdere. */
 export const Site: GlobalConfig = {
   slug: 'site',
   label: 'Site (menu, kontakt og footer)',
+  // "Forhåndsvisning": forsiden på preview-sitet med kladden af Site.
+  ...(previewSiteUrl() ? { admin: { preview: () => `${previewSiteUrl()}/` } } : {}),
   versions: { drafts: { schedulePublish: true }, max: 50 },
   // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
   custom: offentligLaesning,

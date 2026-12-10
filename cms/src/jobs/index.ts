@@ -1,7 +1,7 @@
 import type { JobsConfig, PayloadRequest, TaskConfig } from 'payload'
 import { udfoerFlytning, type Plan } from '../fields/sidetrae'
 import { harCronHemmelighed } from '../lib/cron'
-import { harFuldAdgang } from '../lib/toFaktor'
+import { kanRedigere } from '../lib/toFaktor'
 
 /*
  * Jobkøen (Payload jobs). Køres af Netlifys planlagte funktion `koer-jobs` hvert 5. minut
@@ -30,6 +30,6 @@ const flytning: TaskConfig = {
 export const jobs: JobsConfig = {
   tasks: [flytning],
   // /api/payload-jobs/run: Netlifys planlagte funktion (CRON_SECRET) eller en indlogget bruger med fuld adgang.
-  access: { run: ({ req }) => harCronHemmelighed(req) || harFuldAdgang(req) },
+  access: { run: ({ req }) => harCronHemmelighed(req) || kanRedigere(req) },
   deleteJobOnComplete: true,
 }

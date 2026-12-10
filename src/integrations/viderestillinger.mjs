@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { payloadFetch } from '../lib/payload-api.mjs';
 
 /*
  * Viderestillinger (301/302) til Netlify: skrives i dist/_redirects, når websitet er bygget.
@@ -21,7 +22,7 @@ async function load(root, logger) {
     const file = path.join(root, JSON_FILE);
     return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : [];
   }
-  const res = await fetch(`${url}/api/viderestillinger?limit=0&pagination=false&depth=0`);
+  const res = await payloadFetch(`${url}/api/viderestillinger?limit=0&pagination=false&depth=0`);
   if (res.status === 404) {
     logger.warn('Payload har ingen viderestillinger (samlingen findes ikke endnu).');
     return [];

@@ -31,6 +31,12 @@ export function harFuldAdgang(req: Pick<PayloadRequest, 'user'>): boolean {
   return !manglerOpsaetning(user)
 }
 
+/** Brugeren "Preview" (rollen preview): kun læsning med API-nøgle, til preview-buildet. Kan aldrig ændre noget. */
+export const erPreviewBruger = (user: unknown) => (user as Bruger | null)?.rolle === 'preview'
+
+/** Fuld adgang og ikke preview-brugeren: til handlinger, der ændrer noget eller koster (job, alt-tekst, upload). */
+export const kanRedigere = (req: Pick<PayloadRequest, 'user'>) => harFuldAdgang(req) && !erPreviewBruger(req.user)
+
 /** Alle kan læse udgivet indhold (Astro henter det ved build). Kladder kræver fuld adgang. */
 export const laesUdgivetEllerFuld: Access = ({ req }) => (harFuldAdgang(req) ? true : { _status: { equals: 'published' } })
 

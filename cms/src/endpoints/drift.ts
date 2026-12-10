@@ -2,11 +2,12 @@ import type { Endpoint, PayloadRequest } from 'payload'
 import { gemBackup, lavBackup } from '../lib/backup'
 import { rydOpAktivitet } from '../lib/aktivitet'
 import { harCronHemmelighed } from '../lib/cron'
-import { harFuldAdgang } from '../lib/toFaktor'
+import { byggVentendePreview } from '../lib/preview'
+import { harFuldAdgang, kanRedigere } from '../lib/toFaktor'
 
 /*
  * Drift, kaldt af Netlifys planlagte funktioner (cms/netlify/functions/) med CRON_SECRET:
- *   GET /api/drift/koer-jobs   hvert 5. minut: planlagte udgivelser og flytninger (jobkøen)
+ *   GET /api/drift/koer-jobs   hvert 5. minut: planlagte udgivelser og flytninger (jobkøen) og ventende preview-builds
  *   GET /api/drift/backup      hver nat: backup til S3 (backup/AAAA-MM-DD.json), sletter backups > 30 dage
  *                              og aktivitet > 12 måneder
  * En indlogget bruger kan også køre køen (admin bruger ?koe=flytning til "Seneste flytning"), og en admin kan tage en backup.
@@ -33,11 +34,13 @@ const koerJobs: Endpoint = {
   method: 'get',
   handler: async (req) => {
     const cron = harCronHemmelighed(req)
-    if (!cron && !harFuldAdgang(req)) return json(401, { fejl: 'Ingen adgang' })
+    if (!cron && !kanRedigere(req)) return json(401, { fejl: 'Ingen adgang' })
     const koe = typeof req.query?.koe === 'string' ? req.query.koe : undefined
     const genstartet = cron ? await genstartHaengende(req) : 0
     const res = await req.payload.jobs.run({ ...(koe ? { queue: koe } : { allQueues: true }), limit: 20, overrideAccess: true })
-    return json(200, { ok: true, genstartet, ...res })
+    // Preview: ændringer, der ventede på minuttet (src/lib/preview.ts), bygges senest her.
+    const preview = cron ? await byggVentendePreview(req.payload).catch(() => false) : false
+    return json(200, { ok: true, genstartet, preview, ...res })
   },
 }
 

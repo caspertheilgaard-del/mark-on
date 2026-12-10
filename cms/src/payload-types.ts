@@ -116,10 +116,12 @@ export interface Config {
   globals: {
     site: Site;
     'faste-tekster': FasteTekster;
+    'preview-status': PreviewStatus;
   };
   globalsSelect: {
     site: SiteSelect<false> | SiteSelect<true>;
     'faste-tekster': FasteTeksterSelect<false> | FasteTeksterSelect<true>;
+    'preview-status': PreviewStatusSelect<false> | PreviewStatusSelect<true>;
   };
   locale: null;
   widgets: {
@@ -1502,7 +1504,6 @@ export interface Medier {
    * Beskriv billedet for dem, der ikke kan se det. Kan tilpasses, hvor billedet bruges.
    */
   alt: string;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -2778,7 +2779,6 @@ export interface Filer {
    * Fx "Katalog firmatøj 2027". Vises kun i CMS'et (og i listen under "Vælg fil").
    */
   titel: string;
-  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -4232,13 +4232,17 @@ export interface User {
   id: number;
   name?: string | null;
   /**
-   * Admin kan også oprette brugere og slette sider. Redaktører redigerer og udgiver indhold.
+   * Admin kan også oprette brugere og slette sider. Redaktører redigerer og udgiver indhold. Preview bruges kun af preview-sitet: den kan læse kladder med en API-nøgle, men ikke logge ind i admin eller ændre noget.
    */
-  rolle: 'admin' | 'redaktoer';
+  rolle: 'admin' | 'redaktoer' | 'preview';
   totpSecret?: string | null;
   hasTotp?: boolean | null;
   updatedAt: string;
   createdAt: string;
+  enableAPIKey?: boolean | null;
+  apiKey?: string | null;
+  apiKeyIndex?: string | null;
+  hasAPIKey?: boolean | null;
   email: string;
   resetPasswordToken?: string | null;
   resetPasswordExpiration?: string | null;
@@ -5409,7 +5413,6 @@ export interface SiderSelect<T extends boolean = true> {
  */
 export interface MedierSelect<T extends boolean = true> {
   alt?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -5428,7 +5431,6 @@ export interface MedierSelect<T extends boolean = true> {
  */
 export interface FilerSelect<T extends boolean = true> {
   titel?: T;
-  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -7305,6 +7307,10 @@ export interface UsersSelect<T extends boolean = true> {
   hasTotp?: T;
   updatedAt?: T;
   createdAt?: T;
+  enableAPIKey?: T;
+  apiKey?: T;
+  apiKeyIndex?: T;
+  hasAPIKey?: T;
   email?: T;
   resetPasswordToken?: T;
   resetPasswordExpiration?: T;
@@ -7635,6 +7641,18 @@ export interface FasteTekster {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "preview-status".
+ */
+export interface PreviewStatus {
+  id: number;
+  sidstKaldt?: string | null;
+  venter?: boolean | null;
+  grund?: string | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site_select".
  */
 export interface SiteSelect<T extends boolean = true> {
@@ -7792,6 +7810,18 @@ export interface FasteTeksterSelect<T extends boolean = true> {
         note?: T;
         id?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "preview-status_select".
+ */
+export interface PreviewStatusSelect<T extends boolean = true> {
+  sidstKaldt?: T;
+  venter?: T;
+  grund?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

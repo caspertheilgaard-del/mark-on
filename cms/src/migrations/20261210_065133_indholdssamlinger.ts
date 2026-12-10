@@ -7151,48 +7151,48 @@ export async function down({ db, payload, req }: MigrateDownArgs): Promise<void>
   DROP TABLE "tags" CASCADE;
   DROP TABLE "faste_tekster_tekster" CASCADE;
   DROP TABLE "faste_tekster" CASCADE;
-  ALTER TABLE "sider_blocks_case" DROP CONSTRAINT "sider_blocks_case_fra_samling_id_cases_id_fk";
+  ALTER TABLE "sider_blocks_case" DROP CONSTRAINT IF EXISTS "sider_blocks_case_fra_samling_id_cases_id_fk";
   
-  ALTER TABLE "sider_blocks_products" DROP CONSTRAINT "sider_blocks_products_tag_id_tags_id_fk";
+  ALTER TABLE "sider_blocks_products" DROP CONSTRAINT IF EXISTS "sider_blocks_products_tag_id_tags_id_fk";
   
-  ALTER TABLE "sider_blocks_carousel" DROP CONSTRAINT "sider_blocks_carousel_tag_id_tags_id_fk";
+  ALTER TABLE "sider_blocks_carousel" DROP CONSTRAINT IF EXISTS "sider_blocks_carousel_tag_id_tags_id_fk";
   
-  ALTER TABLE "sider" DROP CONSTRAINT "sider_skabelon_id_skabeloner_id_fk";
+  ALTER TABLE "sider" DROP CONSTRAINT IF EXISTS "sider_skabelon_id_skabeloner_id_fk";
   
-  ALTER TABLE "_sider_v_blocks_case" DROP CONSTRAINT "_sider_v_blocks_case_fra_samling_id_cases_id_fk";
+  ALTER TABLE "_sider_v_blocks_case" DROP CONSTRAINT IF EXISTS "_sider_v_blocks_case_fra_samling_id_cases_id_fk";
   
-  ALTER TABLE "_sider_v_blocks_products" DROP CONSTRAINT "_sider_v_blocks_products_tag_id_tags_id_fk";
+  ALTER TABLE "_sider_v_blocks_products" DROP CONSTRAINT IF EXISTS "_sider_v_blocks_products_tag_id_tags_id_fk";
   
-  ALTER TABLE "_sider_v_blocks_carousel" DROP CONSTRAINT "_sider_v_blocks_carousel_tag_id_tags_id_fk";
+  ALTER TABLE "_sider_v_blocks_carousel" DROP CONSTRAINT IF EXISTS "_sider_v_blocks_carousel_tag_id_tags_id_fk";
   
-  ALTER TABLE "_sider_v" DROP CONSTRAINT "_sider_v_version_skabelon_id_skabeloner_id_fk";
+  ALTER TABLE "_sider_v" DROP CONSTRAINT IF EXISTS "_sider_v_version_skabelon_id_skabeloner_id_fk";
   
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_genbrugelige_sektioner_fk";
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT IF EXISTS "payload_locked_documents_rels_genbrugelige_sektioner_fk";
   
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_sideskabeloner_fk";
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT IF EXISTS "payload_locked_documents_rels_sideskabeloner_fk";
   
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_cases_fk";
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT IF EXISTS "payload_locked_documents_rels_cases_fk";
   
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_medarbejdere_fk";
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT IF EXISTS "payload_locked_documents_rels_medarbejdere_fk";
   
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_faq_spoergsmaal_fk";
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT IF EXISTS "payload_locked_documents_rels_faq_spoergsmaal_fk";
   
-  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT "payload_locked_documents_rels_tags_fk";
+  ALTER TABLE "payload_locked_documents_rels" DROP CONSTRAINT IF EXISTS "payload_locked_documents_rels_tags_fk";
   
-  DROP INDEX "sider_blocks_case_fra_samling_idx";
-  DROP INDEX "sider_blocks_products_tag_idx";
-  DROP INDEX "sider_blocks_carousel_tag_idx";
-  DROP INDEX "sider_skabelon_idx";
-  DROP INDEX "_sider_v_blocks_case_fra_samling_idx";
-  DROP INDEX "_sider_v_blocks_products_tag_idx";
-  DROP INDEX "_sider_v_blocks_carousel_tag_idx";
-  DROP INDEX "_sider_v_version_version_skabelon_idx";
-  DROP INDEX "payload_locked_documents_rels_gensek_id_idx";
-  DROP INDEX "payload_locked_documents_rels_skabeloner_id_idx";
-  DROP INDEX "payload_locked_documents_rels_cases_id_idx";
-  DROP INDEX "payload_locked_documents_rels_medarbejdere_id_idx";
-  DROP INDEX "payload_locked_documents_rels_faq_spoergsmaal_id_idx";
-  DROP INDEX "payload_locked_documents_rels_tags_id_idx";
+  DROP INDEX IF EXISTS "sider_blocks_case_fra_samling_idx";
+  DROP INDEX IF EXISTS "sider_blocks_products_tag_idx";
+  DROP INDEX IF EXISTS "sider_blocks_carousel_tag_idx";
+  DROP INDEX IF EXISTS "sider_skabelon_idx";
+  DROP INDEX IF EXISTS "_sider_v_blocks_case_fra_samling_idx";
+  DROP INDEX IF EXISTS "_sider_v_blocks_products_tag_idx";
+  DROP INDEX IF EXISTS "_sider_v_blocks_carousel_tag_idx";
+  DROP INDEX IF EXISTS "_sider_v_version_version_skabelon_idx";
+  DROP INDEX IF EXISTS "payload_locked_documents_rels_gensek_id_idx";
+  DROP INDEX IF EXISTS "payload_locked_documents_rels_skabeloner_id_idx";
+  DROP INDEX IF EXISTS "payload_locked_documents_rels_cases_id_idx";
+  DROP INDEX IF EXISTS "payload_locked_documents_rels_medarbejdere_id_idx";
+  DROP INDEX IF EXISTS "payload_locked_documents_rels_faq_spoergsmaal_id_idx";
+  DROP INDEX IF EXISTS "payload_locked_documents_rels_tags_id_idx";
   ALTER TABLE "sider_blocks_case" DROP COLUMN "fra_samling_id";
   ALTER TABLE "sider_blocks_products_items" DROP COLUMN "href";
   ALTER TABLE "sider_blocks_products_items" DROP COLUMN "link_label";
