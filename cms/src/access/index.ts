@@ -7,8 +7,8 @@ export const isAdmin: Access = ({ req }) => (req.user as WithRole | null)?.rolle
 export const isAdminField: FieldAccess = ({ req }) => (req.user as WithRole | null)?.rolle === 'admin'
 export const isLoggedIn: Access = ({ req }) => Boolean(req.user)
 
-/** Alle kan læse udgivet indhold (Astro henter det ved build). Kladder kræver login. */
-export const publishedOrLoggedIn: Access = ({ req }) => (req.user ? true : { _status: { equals: 'published' } })
+/** Alle kan læse udgivet indhold (Astro henter det ved build). Kladder kræver login (med kode, hvis to-trins-login er slået til). */
+export { laesUdgivetEllerFuld as publishedOrLoggedIn } from '../lib/toFaktor'
 
 /** Admin ser alle brugere; en redaktør kun sig selv. */
 export const adminOrSelf: Access = ({ req }) => {

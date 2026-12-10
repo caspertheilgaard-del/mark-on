@@ -4,8 +4,9 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterC
  * Når en side eller Site udgives ("Offentliggør ændringer", ikke "Gem kladde"), kaldes Netlifys build hook,
  * så Astro-sitet bygges igen med det nye indhold. URL'en står i NETLIFY_BUILD_HOOK_URL.
  * Importscriptet slår kaldet fra med req.context.skipBuildHook.
+ * Planlagte udgivelser (Payloads job schedulePublish) går gennem de samme hooks, så de bygger også.
  */
-async function triggerBuild(req: PayloadRequest, reason: string) {
+export async function triggerBuild(req: PayloadRequest, reason: string) {
   const url = process.env.NETLIFY_BUILD_HOOK_URL
   if (!url || req.context?.skipBuildHook) return
   try {
@@ -21,6 +22,8 @@ async function triggerBuild(req: PayloadRequest, reason: string) {
 const isPublished = (doc: { _status?: string | null } | undefined) => doc?._status === 'published'
 
 export const buildOnPublish: CollectionAfterChangeHook = async ({ doc, req, collection }) => {
+  // En flytning i køen (src/fields/sidetrae.ts) starter selv buildet, når links og undersider er rettet.
+  if (req.context?.[`flytningIKoe:${doc.id}`]) return doc
   if (isPublished(doc)) await triggerBuild(req, `${collection.slug} udgivet (${doc.url ?? doc.id})`)
   return doc
 }

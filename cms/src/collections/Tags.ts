@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isLoggedIn } from '../access'
 import { buildOnChange, buildOnDeleteAlways } from '../hooks/netlifyBuild'
+import { offentligLaesning } from '../lib/toFaktor'
 
 /** "Messer og events" -> "messer-og-events" (æøå -> ae/oe/aa). */
 export const slugify = (s: string) =>
@@ -26,6 +27,8 @@ export const Tags: CollectionConfig = {
     defaultColumns: ['navn', 'slug', 'updatedAt'],
     description: 'Sæt tags på sider (i højre side af siden). Produktlister kan vise de sider, der har et bestemt tag.',
   },
+  // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
+  custom: offentligLaesning,
   access: { read: () => true, create: isLoggedIn, update: isLoggedIn, delete: isAdmin },
   hooks: {
     beforeValidate: [

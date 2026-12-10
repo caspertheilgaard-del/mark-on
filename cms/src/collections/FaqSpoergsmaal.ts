@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { isAdmin, isLoggedIn } from '../access'
 import { richLines } from '../fields/helpers'
 import { buildOnChange, buildOnDeleteAlways } from '../hooks/netlifyBuild'
+import { offentligLaesning } from '../lib/toFaktor'
 
 /*
  * FAQ-bibliotek: spørgsmål, der bruges på flere sider, skrives én gang her. FAQ-sektionen vælger
@@ -17,6 +18,8 @@ export const FaqSpoergsmaal: CollectionConfig = {
     defaultColumns: ['question', 'emne', 'updatedAt'],
     description: 'Spørgsmål og svar, der kan vælges i FAQ-sektionerne. Ret et spørgsmål her, så følger alle sider med. Ændringer bygger websitet igen.',
   },
+  // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
+  custom: offentligLaesning,
   access: { read: () => true, create: isLoggedIn, update: isLoggedIn, delete: isAdmin },
   hooks: { afterChange: [buildOnChange], afterDelete: [buildOnDeleteAlways] },
   fields: [

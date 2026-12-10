@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isLoggedIn } from '../access'
 import { buildOnChange, buildOnDeleteAlways } from '../hooks/netlifyBuild'
+import { offentligLaesning } from '../lib/toFaktor'
 
 /*
  * Filer, der ikke er billeder: kataloger (PDF) og videoer (mp4, webm). De ligger for sig selv, så de
@@ -19,6 +20,8 @@ export const Filer: CollectionConfig = {
     description:
       'Kataloger (PDF) og videoer (mp4 eller webm). Link til en fil med "Vælg fil" under et linkfelt; på websitet hedder den /filer/<filnavn>. Filen kommer på websitet ved næste build.',
   },
+  // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
+  custom: offentligLaesning,
   access: { read: () => true, create: isLoggedIn, update: isLoggedIn, delete: isAdmin },
   hooks: { afterChange: [buildOnChange], afterDelete: [buildOnDeleteAlways] },
   upload: {

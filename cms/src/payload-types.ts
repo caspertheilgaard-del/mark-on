@@ -76,9 +76,13 @@ export interface Config {
     medarbejdere: Medarbejdere;
     'faq-spoergsmaal': FaqSpoergsmaal;
     tags: Tag;
+    henvendelser: Henvendelser;
     viderestillinger: Viderestillinger;
     users: User;
+    aktivitet: Aktivitet;
+    'totp-attempts': TotpAttempt;
     'payload-kv': PayloadKv;
+    'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
@@ -94,9 +98,13 @@ export interface Config {
     medarbejdere: MedarbejdereSelect<false> | MedarbejdereSelect<true>;
     'faq-spoergsmaal': FaqSpoergsmaalSelect<false> | FaqSpoergsmaalSelect<true>;
     tags: TagsSelect<false> | TagsSelect<true>;
+    henvendelser: HenvendelserSelect<false> | HenvendelserSelect<true>;
     viderestillinger: ViderestillingerSelect<false> | ViderestillingerSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    aktivitet: AktivitetSelect<false> | AktivitetSelect<true>;
+    'totp-attempts': TotpAttemptsSelect<false> | TotpAttemptsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
+    'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -119,7 +127,14 @@ export interface Config {
   };
   user: User;
   jobs: {
-    tasks: unknown;
+    tasks: {
+      flytning: TaskFlytning;
+      schedulePublish: TaskSchedulePublish;
+      inline: {
+        input: unknown;
+        output: unknown;
+      };
+    };
     workflows: unknown;
   };
 }
@@ -1487,6 +1502,7 @@ export interface Medier {
    * Beskriv billedet for dem, der ikke kan se det. Kan tilpasses, hvor billedet bruges.
    */
   alt: string;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -2762,6 +2778,7 @@ export interface Filer {
    * Fx "Katalog firmatøj 2027". Vises kun i CMS'et (og i listen under "Vælg fil").
    */
   titel: string;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -4143,6 +4160,44 @@ export interface GenbrugeligeSektioner {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Fra formularerne på Kontakt og produktsiderne. Ret status og skriv en intern note. Kunden får ingen automatisk mail.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "henvendelser".
+ */
+export interface Henvendelser {
+  id: number;
+  titel?: string | null;
+  status: 'ny' | 'besvaret' | 'afsluttet';
+  modtaget?: string | null;
+  /**
+   * Kun til jer. Fx hvem der har svaret, og hvad der er aftalt.
+   */
+  note?: string | null;
+  formular?: string | null;
+  navn?: string | null;
+  firma?: string | null;
+  mail?: string | null;
+  telefon?: string | null;
+  besked?: string | null;
+  /**
+   * Fx behov, produkt, antal og deadline.
+   */
+  oevrige?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  side?: string | null;
+  netlifyId?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Sender besøgende og Google videre fra en gammel adresse til en ny, fx når en side er flyttet. Gælder fra næste build af websitet.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4180,6 +4235,8 @@ export interface User {
    * Admin kan også oprette brugere og slette sider. Redaktører redigerer og udgiver indhold.
    */
   rolle: 'admin' | 'redaktoer';
+  totpSecret?: string | null;
+  hasTotp?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -4201,6 +4258,36 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Hvem har oprettet, ændret, udgivet, flyttet eller slettet hvad, og hvornår. Gemmes i 12 måneder.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "aktivitet".
+ */
+export interface Aktivitet {
+  id: number;
+  beskrivelse?: string | null;
+  hvem?: string | null;
+  bruger?: (number | null) | User;
+  handling?:
+    ('oprettet' | 'aendret' | 'kladde' | 'udgivet' | 'afpubliceret' | 'flyttet' | 'links' | 'slettet' | 'login') | null;
+  samling?: string | null;
+  dokument?: string | null;
+  dokumentId?: string | null;
+  link?: string | null;
+  felter?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "totp-attempts".
+ */
+export interface TotpAttempt {
+  id: string;
+  attempts: number;
+  lockUntil?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -4216,6 +4303,98 @@ export interface PayloadKv {
     | number
     | boolean
     | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs".
+ */
+export interface PayloadJob {
+  id: number;
+  /**
+   * Input data provided to the job
+   */
+  input?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  taskStatus?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  completedAt?: string | null;
+  totalTried?: number | null;
+  /**
+   * If hasError is true this job will not be retried
+   */
+  hasError?: boolean | null;
+  /**
+   * If hasError is true, this is the error that caused it
+   */
+  error?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Task execution log
+   */
+  log?:
+    | {
+        executedAt: string;
+        completedAt: string;
+        taskSlug: 'inline' | 'flytning' | 'schedulePublish';
+        taskID: string;
+        input?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        output?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        state: 'failed' | 'succeeded';
+        error?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  taskSlug?: ('inline' | 'flytning' | 'schedulePublish') | null;
+  queue?: string | null;
+  waitUntil?: string | null;
+  processing?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4261,12 +4440,20 @@ export interface PayloadLockedDocument {
         value: number | Tag;
       } | null)
     | ({
+        relationTo: 'henvendelser';
+        value: number | Henvendelser;
+      } | null)
+    | ({
         relationTo: 'viderestillinger';
         value: number | Viderestillinger;
       } | null)
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'aktivitet';
+        value: number | Aktivitet;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -5222,6 +5409,7 @@ export interface SiderSelect<T extends boolean = true> {
  */
 export interface MedierSelect<T extends boolean = true> {
   alt?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -5240,6 +5428,7 @@ export interface MedierSelect<T extends boolean = true> {
  */
 export interface FilerSelect<T extends boolean = true> {
   titel?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -7074,6 +7263,27 @@ export interface TagsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "henvendelser_select".
+ */
+export interface HenvendelserSelect<T extends boolean = true> {
+  titel?: T;
+  status?: T;
+  modtaget?: T;
+  note?: T;
+  formular?: T;
+  navn?: T;
+  firma?: T;
+  mail?: T;
+  telefon?: T;
+  besked?: T;
+  oevrige?: T;
+  side?: T;
+  netlifyId?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "viderestillinger_select".
  */
 export interface ViderestillingerSelect<T extends boolean = true> {
@@ -7091,6 +7301,8 @@ export interface ViderestillingerSelect<T extends boolean = true> {
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
   rolle?: T;
+  totpSecret?: T;
+  hasTotp?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -7111,11 +7323,68 @@ export interface UsersSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "aktivitet_select".
+ */
+export interface AktivitetSelect<T extends boolean = true> {
+  beskrivelse?: T;
+  hvem?: T;
+  bruger?: T;
+  handling?: T;
+  samling?: T;
+  dokument?: T;
+  dokumentId?: T;
+  link?: T;
+  felter?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "totp-attempts_select".
+ */
+export interface TotpAttemptsSelect<T extends boolean = true> {
+  id?: T;
+  attempts?: T;
+  lockUntil?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv_select".
  */
 export interface PayloadKvSelect<T extends boolean = true> {
   key?: T;
   data?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-jobs_select".
+ */
+export interface PayloadJobsSelect<T extends boolean = true> {
+  input?: T;
+  taskStatus?: T;
+  completedAt?: T;
+  totalTried?: T;
+  hasError?: T;
+  error?: T;
+  log?:
+    | T
+    | {
+        executedAt?: T;
+        completedAt?: T;
+        taskSlug?: T;
+        taskID?: T;
+        input?: T;
+        output?: T;
+        state?: T;
+        error?: T;
+        id?: T;
+      };
+  taskSlug?: T;
+  queue?: T;
+  waitUntil?: T;
+  processing?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -7266,6 +7535,45 @@ export interface Site {
           id?: string | null;
         }[]
       | null;
+  };
+  banner?: {
+    aktiv?: boolean | null;
+    /**
+     * Kort, én linje. Fx "Bestil julegaverne inden **1. december**".
+     */
+    tekst?: string | null;
+    /**
+     * Fx "Se julegaverne" og /firmajulegaver/. Tom = ingen link.
+     */
+    link?: {
+      label?: string | null;
+      /**
+       * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+       */
+      href?: string | null;
+    };
+    /**
+     * Dansk tid. Tom = med det samme.
+     */
+    start?: string | null;
+    /**
+     * Dansk tid. Tom = til du slår det fra.
+     */
+    slut?: string | null;
+  };
+  tracking?: {
+    /**
+     * Står øverst i Tag Manager ved containeren (tagmanager.google.com).
+     */
+    gtmId?: string | null;
+    /**
+     * Udbyderen, der viser cookiebanneret og giver samtykket videre til Google. Cookie Information kender websitet på domænet, så den skal ikke have et ID.
+     */
+    cmp?: ('ingen' | 'cookiebot' | 'cookieinformation') | null;
+    /**
+     * Cookiebot → Settings → Your scripts (Domain Group ID).
+     */
+    cmpId?: string | null;
   };
   /**
    * Mød holdet på Om os og Kontakt, i denne rækkefølge ("Ledelse og salg" først). Personerne redigeres i Indhold → Medarbejdere: en gruppe viser de medarbejdere, hvis "Gruppe" hedder det samme. Medarbejdere i en gruppe, der ikke står her, kommer til sidst.
@@ -7419,6 +7727,27 @@ export interface SiteSelect<T extends boolean = true> {
               id?: T;
             };
       };
+  banner?:
+    | T
+    | {
+        aktiv?: T;
+        tekst?: T;
+        link?:
+          | T
+          | {
+              label?: T;
+              href?: T;
+            };
+        start?: T;
+        slut?: T;
+      };
+  tracking?:
+    | T
+    | {
+        gtmId?: T;
+        cmp?: T;
+        cmpId?: T;
+      };
   staff?:
     | T
     | {
@@ -7476,6 +7805,50 @@ export interface CollectionsWidget {
     [k: string]: unknown;
   };
   width: 'full';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskFlytning".
+ */
+export interface TaskFlytning {
+  input: {
+    sideId: string;
+    plan:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+  };
+  output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TaskSchedulePublish".
+ */
+export interface TaskSchedulePublish {
+  input: {
+    type?: ('publish' | 'unpublish') | null;
+    locale?: string | null;
+    doc?:
+      | ({
+          relationTo: 'sider';
+          value: number | Sider;
+        } | null)
+      | ({
+          relationTo: 'genbrugelige-sektioner';
+          value: number | GenbrugeligeSektioner;
+        } | null);
+    global?: 'site' | null;
+    user?: {
+      relationTo: 'users';
+      value: number | User;
+    } | null;
+  };
+  output?: unknown;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

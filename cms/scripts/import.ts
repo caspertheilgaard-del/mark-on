@@ -25,7 +25,7 @@ const SIDER_DIR = path.join(ROOT, 'src/content/sider')
 const SITE_FILE = path.join(ROOT, 'src/content/site/site.json')
 const TEKSTER_FILE = path.join(ROOT, 'src/content/faste-tekster.json')
 const IMAGE_RE = /\.(jpe?g|png|webp|gif|avif|svg)$/i
-const context = { skipBuildHook: true }
+const context = { skipBuildHook: true, ingenAktivitet: true }
 
 const kindToBlock = Object.fromEntries(Object.entries(heroMediaKinds).map(([block, kind]) => [kind, block]))
 

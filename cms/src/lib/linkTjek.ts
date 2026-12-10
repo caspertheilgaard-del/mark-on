@@ -20,10 +20,11 @@ function collect(v: unknown, path: string, out: Hit[]) {
     }
 }
 
-export const tjekInterneLinks: GlobalBeforeChangeHook = async ({ data, req }) => {
+export const tjekInterneLinks: GlobalBeforeChangeHook = async ({ data, originalDoc, req }) => {
   if (data?._status !== 'published' || (req.context as Ctx | undefined)?.linksFoelger) return data
   const hits: Hit[] = []
-  collect(data, '', hits)
+  // En planlagt udgivelse sender kun _status: resten står i den nyeste kladde (originalDoc).
+  collect({ ...(originalDoc ?? {}), ...data }, '', hits)
   const interne = hits.filter((h) => h.href.startsWith('/') && !h.href.startsWith('//') && !/\.[a-z0-9]{2,5}$/i.test(bare(h.href)))
   if (!interne.length) return data
   const { docs } = await req.payload.find({

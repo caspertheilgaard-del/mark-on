@@ -1,7 +1,8 @@
 /*
  * Nødadgang til CMS'et uden mail. Kører i Netlify-buildet (npm run nulstil-adgang).
  * Gør kun noget, når både ADMIN_NULSTIL_EMAIL og ADMIN_NULSTIL_ADGANGSKODE er sat:
- *   - findes brugeren, får den den nye adgangskode, rollen Admin og låses op
+ *   - findes brugeren, får den den nye adgangskode, rollen Admin, låses op, og to-trins-login slås fra
+ *     (fx hvis telefonen med koden er væk). Den kan slås til igen under brugerens profil.
  *   - findes den ikke, oprettes den som Admin
  * Slet de to variabler i Netlify bagefter, og skift adgangskoden i CMS'et.
  */
@@ -24,10 +25,13 @@ if (docs[0]) {
   await payload.update({
     collection: 'users',
     id: docs[0].id,
-    data: { password, rolle: 'admin', loginAttempts: 0, lockUntil: null } as never,
+    data: { password, rolle: 'admin', loginAttempts: 0, lockUntil: null, totpSecret: null } as never,
     overrideAccess: true,
+    context: { ingenAktivitet: true },
   })
-  console.log(`Nødadgang: ny adgangskode sat for ${email} (Admin). Slet ADMIN_NULSTIL_* i Netlify nu.`)
+  // Forkerte koder tælles i payload-totp's egen samling: nulstil dem også.
+  await payload.delete({ collection: 'totp-attempts' as never, where: { id: { equals: docs[0].id } }, overrideAccess: true }).catch(() => null)
+  console.log(`Nødadgang: ny adgangskode sat for ${email} (Admin), og to-trins-login er slået fra. Slet ADMIN_NULSTIL_* i Netlify nu.`)
 } else {
   await payload.create({ collection: 'users', data: { email, password, rolle: 'admin' } as never, overrideAccess: true })
   console.log(`Nødadgang: ${email} er oprettet som Admin. Slet ADMIN_NULSTIL_* i Netlify nu.`)

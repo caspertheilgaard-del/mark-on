@@ -2,6 +2,7 @@ import type { GlobalConfig } from 'payload'
 import { isLoggedIn } from '../access'
 import { NAME_RE } from '../fields/fasteTekster'
 import { buildOnGlobalChange } from '../hooks/netlifyBuild'
+import { offentligLaesning } from '../lib/toFaktor'
 
 /*
  * Faste tekster, fx telefonnummer og julegavefrist. Skriv {navn} i en tekst på en side eller i Site,
@@ -15,6 +16,8 @@ export const FasteTekster: GlobalConfig = {
     description:
       'Skriv {navn} i en tekst på en side eller i Site, fx "Ring på {telefon}". Ved build sættes værdien ind. Navne: små bogstaver, tal og bindestreger. Pladsholdere i firkantede parenteser, fx [ANTAL], påvirkes ikke.',
   },
+  // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
+  custom: offentligLaesning,
   access: { read: () => true, update: isLoggedIn },
   hooks: { afterChange: [buildOnGlobalChange] },
   fields: [

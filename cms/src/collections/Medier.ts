@@ -3,6 +3,7 @@ import { isAdmin, isLoggedIn } from '../access'
 import { altForslagEndpoint } from '../lib/altForslag'
 import { altForslagAktiv } from '../lib/altForslagAktiv'
 import { billedTjek } from '../lib/billeder'
+import { offentligLaesning } from '../lib/toFaktor'
 
 export const ALT_FORSLAG = '/components/AltForslag#AltForslag'
 const STATIC_DIR = 'media'
@@ -24,6 +25,8 @@ export const Medier: CollectionConfig = {
     description:
       'Billeder til websitet. Klik på billedet og vælg fokuspunkt (det vigtige i billedet), så beskæres det rigtigt overalt. Meget store billeder bliver gjort mindre automatisk.',
   },
+  // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
+  custom: offentligLaesning,
   access: {
     read: () => true,
     create: isLoggedIn,

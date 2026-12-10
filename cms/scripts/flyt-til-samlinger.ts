@@ -14,7 +14,7 @@ import { getPayload } from 'payload'
 import config from '../src/payload.config'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
-const context = { skipBuildHook: true }
+const context = { skipBuildHook: true, ingenAktivitet: true }
 const payload = await getPayload({ config })
 
 const { totalDocs } = await payload.count({ collection: 'medarbejdere', overrideAccess: true })

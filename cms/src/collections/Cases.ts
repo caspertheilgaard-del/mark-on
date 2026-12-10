@@ -3,6 +3,7 @@ import { isAdmin, isLoggedIn } from '../access'
 import { mediaFields } from '../fields/helpers'
 import { hrefField } from '../fields/links'
 import { buildOnChange, buildOnDeleteAlways } from '../hooks/netlifyBuild'
+import { offentligLaesning } from '../lib/toFaktor'
 
 /*
  * Cases ét sted. Sektionerne Case-mosaik, Case-bånd og Case-gitter kan vælge dem i stedet for at
@@ -21,6 +22,8 @@ export const Cases: CollectionConfig = {
     defaultColumns: ['customer', 'title', 'href', 'updatedAt'],
     description: 'Skriv en case én gang, og vælg den i sektionerne Case-mosaik, Case-bånd og Case-gitter. Ændringer bygger websitet igen.',
   },
+  // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
+  custom: offentligLaesning,
   access: { read: () => true, create: isLoggedIn, update: isLoggedIn, delete: isAdmin },
   hooks: { afterChange: [buildOnChange], afterDelete: [buildOnDeleteAlways] },
   fields: [

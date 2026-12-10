@@ -8,7 +8,9 @@ import { applyRequired } from '../fields/paakraevet'
 import { tjekFasteTekster } from '../fields/fasteTekster'
 import paakraevet from '../blocks/paakraevet.json'
 import { hrefField } from '../fields/links'
-import { beregnUrlOgBroedkrummer, kopiSlug, kopiTitel, kopiUrl, planlaegFlytning, sidetraeFields, udfoerFlytning } from '../fields/sidetrae'
+import { kvalitetstjek } from '../lib/kvalitetstjek'
+import { beregnUrlOgBroedkrummer, koeFlytning, kopiSlug, kopiTitel, kopiUrl, planlaegFlytning, sidetraeFields } from '../fields/sidetrae'
+import { offentligLaesning } from '../lib/toFaktor'
 
 /* Websitet bygges kun, hvis alle udgivne sider er gyldige. Derfor tjekkes det her, før en side kan udgives. */
 const URL_RE = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*$/
@@ -93,7 +95,9 @@ export const Sider: CollectionConfig = {
     defaultColumns: ['titel', 'url', '_status', 'updatedAt'],
     description: 'Hver side består af sektioner (blokke). "Gem kladde" ændrer ikke websitet; "Offentliggør ændringer" bygger det igen.',
   },
-  versions: { drafts: { schedulePublish: false }, maxPerDoc: 50 },
+  versions: { drafts: { schedulePublish: true }, maxPerDoc: 50 },
+  // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
+  custom: offentligLaesning,
   access: {
     read: publishedOrLoggedIn,
     create: isLoggedIn,
@@ -130,9 +134,10 @@ export const Sider: CollectionConfig = {
         return data
       },
     ],
-    beforeChange: [tjekFasteTekster as never, planlaegFlytning],
-    // Først links, viderestillinger og undersider, så buildet til sidst får det hele med.
-    afterChange: [udfoerFlytning, buildOnPublish],
+    // Kvalitetstjekket efter flytteplanen, så undersider, der flytter med, tæller som udgivne.
+    beforeChange: [tjekFasteTekster as never, planlaegFlytning, kvalitetstjek],
+    // En flytning lægges i køen (jobbet "flytning" retter links, viderestillinger og undersider og bygger bagefter).
+    afterChange: [koeFlytning, buildOnPublish],
     afterDelete: [buildOnDelete],
   },
   fields: [

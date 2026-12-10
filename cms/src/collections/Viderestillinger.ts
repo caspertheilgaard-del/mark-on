@@ -1,6 +1,7 @@
 import type { CollectionConfig, PayloadRequest } from 'payload'
 import { isLoggedIn } from '../access'
 import { buildOnChange, buildOnDeleteAlways } from '../hooks/netlifyBuild'
+import { offentligLaesning } from '../lib/toFaktor'
 
 /*
  * Viderestillinger (301/302), fx fra det gamle websites adresser til de nye.
@@ -49,6 +50,8 @@ export const Viderestillinger: CollectionConfig = {
     description:
       'Sender besøgende og Google videre fra en gammel adresse til en ny, fx når en side er flyttet. Gælder fra næste build af websitet.',
   },
+  // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
+  custom: offentligLaesning,
   access: { read: () => true, create: isLoggedIn, update: isLoggedIn, delete: isLoggedIn },
   hooks: {
     beforeValidate: [

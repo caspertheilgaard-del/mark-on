@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isLoggedIn, publishedOrLoggedIn } from '../access'
 import { pageBlocks } from '../blocks'
+import { offentligLaesning } from '../lib/toFaktor'
 
 /*
  * Skabeloner til nye sider: en opbygning af sektioner med tydelige pladsholdere ([OVERSKRIFT]).
@@ -19,6 +20,8 @@ export const Sideskabeloner: CollectionConfig = {
   },
   // Kladder, så en skabelon gerne må have tomme felter.
   versions: { drafts: { schedulePublish: false }, maxPerDoc: 20 },
+  // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
+  custom: offentligLaesning,
   access: { read: publishedOrLoggedIn, create: isLoggedIn, update: isLoggedIn, delete: isAdmin, readVersions: isLoggedIn },
   fields: [
     { name: 'navn', label: 'Navn', type: 'text', required: true },

@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { isAdmin, isLoggedIn } from '../access'
 import { upload } from '../fields/helpers'
 import { buildOnChange, buildOnDeleteAlways } from '../hooks/netlifyBuild'
+import { offentligLaesning } from '../lib/toFaktor'
 
 /*
  * Medarbejderne ét sted. "Mød holdet" (Om os og Kontakt) viser grupperne fra Site → Medarbejdere;
@@ -18,6 +19,8 @@ export const Medarbejdere: CollectionConfig = {
     description: 'Ret en person her, så følger Om os, Kontakt og andre sider med. Ændringer bygger websitet igen.',
   },
   defaultSort: ['gruppe', 'raekkefoelge'],
+  // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
+  custom: offentligLaesning,
   access: { read: () => true, create: isLoggedIn, update: isLoggedIn, delete: isAdmin },
   hooks: { afterChange: [buildOnChange], afterDelete: [buildOnDeleteAlways] },
   fields: [

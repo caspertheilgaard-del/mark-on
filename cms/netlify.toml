@@ -11,6 +11,11 @@
   NODE_VERSION = "22"
   NODE_ENV = "production"
 
+# Planlagte funktioner (jobkø hvert 5. minut og natlig backup), se cms/README.md. De ligger ved siden af
+# Next.js-pluginets egne funktioner, som det selv lægger i .netlify/functions-internal.
+[functions]
+  directory = "netlify/functions"
+
 # Kør Payload/Next.js med Netlifys Next.js-runtime (serverfunktioner til /admin og /api).
 # Uden den viser Netlify kun .next-mappen som statiske filer, og alle sider giver 404.
 [[plugins]]

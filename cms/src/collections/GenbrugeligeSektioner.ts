@@ -3,6 +3,7 @@ import { isAdmin, isLoggedIn, publishedOrLoggedIn } from '../access'
 import { sectionBlocks } from '../blocks'
 import { tjekFasteTekster } from '../fields/fasteTekster'
 import { buildOnDelete, buildOnPublish } from '../hooks/netlifyBuild'
+import { offentligLaesning } from '../lib/toFaktor'
 
 /*
  * En sektion, der bruges på flere sider (fx samme FAQ eller "Hvor vil du hen nu?"). På siderne vælges
@@ -20,7 +21,9 @@ export const GenbrugeligeSektioner: CollectionConfig = {
     description:
       'Skriv en sektion én gang, og brug den på flere sider (sektionstypen "Genbrugelig sektion"). Når du offentliggør ændringer her, følger alle sider med.',
   },
-  versions: { drafts: { schedulePublish: false }, maxPerDoc: 50 },
+  versions: { drafts: { schedulePublish: true }, maxPerDoc: 50 },
+  // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
+  custom: offentligLaesning,
   access: { read: publishedOrLoggedIn, create: isLoggedIn, update: isLoggedIn, delete: isAdmin, readVersions: isLoggedIn },
   hooks: {
     beforeChange: [tjekFasteTekster as never],

@@ -21,6 +21,12 @@ import { Sideskabeloner } from './collections/Sideskabeloner'
 import { Tags } from './collections/Tags'
 import { FasteTekster } from './globals/FasteTekster'
 import { Site } from './globals/Site'
+import { Aktivitet } from './collections/Aktivitet'
+import { Henvendelser } from './collections/Henvendelser'
+import { driftEndpoints } from './endpoints/drift'
+import { jobs } from './jobs'
+import { aktivitetPaaGlobal, aktivitetPaaSamling } from './lib/aktivitet'
+import { harFuldAdgang, planlagtUdgivelseUdenKode, toFaktorPlugins } from './lib/toFaktor'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -48,15 +54,18 @@ const email = process.env.SMTP_HOST
     })
   : undefined
 
-const collections = [Sider, Medier, Filer, GenbrugeligeSektioner, Sideskabeloner, Cases, Medarbejdere, FaqSpoergsmaal, Tags, Viderestillinger, Users]
-const globals = [Site, FasteTekster]
+const alleSamlinger = [Sider, Medier, Filer, GenbrugeligeSektioner, Sideskabeloner, Cases, Medarbejdere, FaqSpoergsmaal, Tags, Henvendelser, Viderestillinger, Users, Aktivitet]
+const alleGlobaler = [Site, FasteTekster]
 // Advarsel ved billedfelter, når formatet ikke passer til stedet (src/fields/billedformater.ts).
-tilfoejBilledformater(collections, globals)
+tilfoejBilledformater(alleSamlinger, alleGlobaler)
+// Aktivitetslog: hooks på alle samlinger og globaler (src/lib/aktivitet.ts).
+const collections = alleSamlinger.map(aktivitetPaaSamling)
+const globals = alleGlobaler.map(aktivitetPaaGlobal)
 
 // Store uploads direkte fra browseren til Supabase (uden om Netlifys grænse på ca. 6 MB pr. kald), kun for Filer.
 const klientUpload = useS3 && process.env.S3_KLIENT_UPLOAD === '1'
 
-export default buildConfig({
+const config = buildConfig({
   serverURL,
   csrf: origins,
   cors: origins,
@@ -72,6 +81,9 @@ export default buildConfig({
   },
   collections,
   globals,
+  // Jobkøen: planlagte udgivelser og flytninger (src/jobs/), og drift (backup) til Netlifys planlagte funktioner.
+  jobs,
+  endpoints: driftEndpoints,
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
@@ -85,7 +97,7 @@ export default buildConfig({
     s3Storage({
       enabled: useS3,
       collections: { medier: true, filer: true },
-      clientUploads: klientUpload ? { access: ({ collectionSlug, req }) => collectionSlug === 'filer' && Boolean(req.user) } : false,
+      clientUploads: klientUpload ? { access: ({ collectionSlug, req }) => collectionSlug === 'filer' && harFuldAdgang(req) } : false,
       bucket: process.env.S3_BUCKET || '',
       config: {
         endpoint: process.env.S3_ENDPOINT,
@@ -97,5 +109,10 @@ export default buildConfig({
         },
       },
     }),
+    // To-trins-login skal være sidst (det pakker alle samlingers adgang ind), src/lib/toFaktor.ts.
+    ...toFaktorPlugins(),
   ],
 })
+
+// Planlagte udgivelser virker også for brugere med to-trins-login (se src/lib/toFaktor.ts).
+export default config.then(planlagtUdgivelseUdenKode)

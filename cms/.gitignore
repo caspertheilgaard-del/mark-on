@@ -55,3 +55,6 @@ node_modules/
 
 # genereres automatisk af next dev
 AGENTS.md
+
+# lokale backups, når S3 ikke er sat op (npm run backup / gendan)
+/backup

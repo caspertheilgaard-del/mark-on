@@ -1,5 +1,7 @@
 import type { CollectionAfterChangeHook, CollectionBeforeChangeHook, CollectionBeforeValidateHook, Field, FieldHook, PayloadRequest, Validate } from 'payload'
-import { fixLinks, findLinks, redirectMoved, replaceLinks, rewrite, TARGETS, type Ctx, type Fund, type Moves } from '../lib/linksFoelger'
+import { sql } from '@payloadcms/db-postgres'
+import { fixLinks, findLinks, redirectMoved, replaceLinks, rewrite, TARGETS, type Ctx, type Moves } from '../lib/linksFoelger'
+import { triggerBuild } from '../hooks/netlifyBuild'
 
 /*
  * Sidetræ: en side kan have en overside. Så udregnes URL'en som oversidens URL + sidens eget sidste led
@@ -7,7 +9,9 @@ import { fixLinks, findLinks, redirectMoved, replaceLinks, rewrite, TARGETS, typ
  * (Forside › Firmagaver › Kundegaver), når "Lav brødkrummer automatisk" er slået til.
  *
  * Når en udgivet side skifter URL (eller titel), følger undersiderne med, links rettes, og der
- * laves viderestillinger (src/lib/linksFoelger.ts). Resultatet står i feltet "Seneste flytning".
+ * laves viderestillinger (src/lib/linksFoelger.ts). Udgivelsen gemmer kun siden og lægger et job i køen
+ * ("flytning", src/jobs/), som gør resten og bagefter starter Netlify-buildet. Så kan en stor flytning ikke
+ * ramme Netlifys tidsgrænse for selve udgivelsen. Status og resultat står i feltet "Seneste flytning".
  */
 
 type Side = { id?: number | string; url?: string | null; titel?: string | null; overside?: unknown; _status?: string | null }
@@ -102,6 +106,7 @@ export const sidetraeFields: Field[] = [
       readOnly: true,
       condition: (data) => Boolean(data?.flytteLog),
       description: 'Hvad CMS\'et rettede, sidst siden blev udgivet med en ny URL.',
+      components: { Field: '/components/FlytteStatus#FlytteStatus' },
     },
     hooks: { beforeDuplicate: [() => null] },
   },
@@ -138,7 +143,8 @@ export const beregnUrlOgBroedkrummer: CollectionBeforeValidateHook = async ({ da
 }
 
 type Flyt = { id: number | string; titel?: string | null; fra?: string; til: string; udgivet: boolean }
-type Plan = { flyt: Flyt[]; moves: [string, string][]; fund: Fund[] }
+export type Plan = { flyt: Flyt[]; moves: [string, string][]; linjer: string[] }
+export const I_GANG = 'I gang …'
 const planKey = (id: number | string) => `sidetrae:${id}`
 
 /**
@@ -171,52 +177,71 @@ async function descendants(req: PayloadRequest, top: number | string, topUrl: st
 
 /**
  * Ved udgivelse: er URL'en (eller titlen) ændret i forhold til den udgivne udgave? Så laves en plan for siden og
- * dens undersider: nye URL'er, viderestillinger og hvilke dokumenter, der linker til de gamle. Planen skrives i
- * "Seneste flytning", links i siden selv rettes med det samme, og afterChange udfører resten.
+ * dens undersider: nye URL'er og viderestillinger. Links i siden selv rettes med det samme, "Seneste flytning"
+ * får status "I gang …", og afterChange (koeFlytning) lægger resten i køen som jobbet "flytning".
  * Undersider, der gemmes som en del af planen (context.flytning), laver ikke deres egen plan.
  */
 export const planlaegFlytning: CollectionBeforeChangeHook = async ({ data, originalDoc, operation, req }) => {
   if (operation !== 'update' || data?._status !== 'published' || !originalDoc?.id || (req.context as Ctx).flytning) return data
   const id = originalDoc.id as number | string
   const pub = (await req.payload.findByID({ collection: 'sider', id, depth: 0, draft: false, overrideAccess: true, req, disableErrors: true }).catch(() => null)) as Side | null
-  if (!pub || pub._status !== 'published' || !pub.url || typeof data.url !== 'string') return data
-  const urlSkift = pub.url !== data.url
-  const titelSkift = Boolean(data.titel && pub.titel !== data.titel)
+  // En planlagt udgivelse sender kun _status: resten står i den nyeste kladde (originalDoc).
+  const url = (typeof data.url === 'string' ? data.url : originalDoc.url) as unknown
+  const titel = (data.titel ?? originalDoc.titel) as string | undefined
+  if (!pub || pub._status !== 'published' || !pub.url || typeof url !== 'string') return data
+  const urlSkift = pub.url !== url
+  const titelSkift = Boolean(titel && pub.titel !== titel)
   if (!urlSkift && !titelSkift) return data
 
-  const boern = await descendants(req, id, data.url)
+  const boern = await descendants(req, id, url)
   if (!urlSkift && !boern.length) return data
-  const flyt: Flyt[] = [{ id, titel: data.titel, fra: pub.url, til: data.url, udgivet: true }, ...boern]
+  const flyt: Flyt[] = [{ id, titel, fra: pub.url, til: url, udgivet: true }, ...boern]
   const moves = new Map(flyt.filter((f) => f.udgivet && f.fra && f.fra !== f.til).map((f) => [f.fra!, f.til]))
-  const fund = moves.size ? await findLinks(req, moves, flyt.map((f) => f.id)) : []
 
   // Links i siden selv (fx til dens egne undersider).
   if (moves.size) {
-    const [fixed] = replaceLinks({ blocks: data.blocks, breadcrumbs: data.breadcrumbs, seo: data.seo }, moves) as [Record<string, unknown>, number]
+    const egne = { blocks: data.blocks ?? originalDoc.blocks, breadcrumbs: data.breadcrumbs ?? originalDoc.breadcrumbs, seo: data.seo ?? originalDoc.seo }
+    const [fixed] = replaceLinks(egne, moves) as [Record<string, unknown>, number]
     Object.assign(data, fixed)
   }
 
-  ;(req.context as Record<string, unknown>)[planKey(id)] = { flyt, moves: [...moves], fund } satisfies Plan
   const dato = new Date().toLocaleString('da-DK', { timeZone: 'Europe/Copenhagen', dateStyle: 'short', timeStyle: 'short' })
-  const linjer = urlSkift ? [`${dato}: flyttet fra ${pub.url} til ${data.url}.`] : [`${dato}: titlen er ændret.`]
+  const linjer = urlSkift ? [`${dato}: flyttet fra ${pub.url} til ${url}.`] : [`${dato}: titlen er ændret.`]
   if (moves.size) linjer.push(`Viderestillinger (301): ${[...moves].map(([a, b]) => `${a} → ${b}`).join(', ')}.`)
   if (boern.length) linjer.push(`Undersider, der følger med: ${boern.map((b) => (b.fra !== b.til ? `${b.fra} → ${b.til}` : b.titel)).join(', ')}.`)
-  if (moves.size)
-    linjer.push(fund.length ? `Links rettet i: ${fund.map((f) => `${f.target.label} "${f.navn}"`).join(', ')}.` : 'Ingen andre steder linkede til de gamle adresser.')
-  data.flytteLog = linjer.join('\n')
+  ;(req.context as Record<string, unknown>)[planKey(id)] = { flyt, moves: [...moves], linjer } satisfies Plan
+  data.flytteLog = [...linjer, `${I_GANG} Viderestillinger, undersider og links bliver rettet nu. Websitet bygges, når det er færdigt.`].join('\n')
   return data
 }
 
-/** Udfører planen fra planlaegFlytning: viderestillinger, undersider (oppefra og ned) og links i andre dokumenter. */
-export const udfoerFlytning: CollectionAfterChangeHook = async ({ doc, req }) => {
+/** Lægger planen fra planlaegFlytning i køen. Buildet startes af jobbet bagefter (ikke af selve udgivelsen). */
+export const koeFlytning: CollectionAfterChangeHook = async ({ doc, req }) => {
   const plan = (req.context as Record<string, unknown>)[planKey(doc.id)] as Plan | undefined
   if (!plan) return doc
   delete (req.context as Record<string, unknown>)[planKey(doc.id)]
+  await req.payload.jobs.queue({ task: 'flytning' as never, queue: 'flytning', input: { sideId: String(doc.id), plan } as never, req })
+  ;(req.context as Record<string, unknown>)[`flytningIKoe:${doc.id}`] = true
+  return doc
+}
+
+/** Skriver "Seneste flytning" direkte (uden en ny version, og uden at udgive en kladde): på siden og i dens nyeste version. */
+export async function skrivFlytteLog(req: PayloadRequest, id: number | string, tekst: string) {
+  const db = (req.payload.db as unknown as { drizzle: { execute: (q: unknown) => Promise<unknown> } }).drizzle
+  await db.execute(sql`update "sider" set "flytte_log" = ${tekst} where "id" = ${Number(id)}`)
+  await db.execute(sql`update "_sider_v" set "version_flytte_log" = ${tekst} where "parent_id" = ${Number(id)} and "latest" = true`)
+}
+
+/**
+ * Jobbet "flytning": viderestillinger, undersider (oppefra og ned) og links i andre dokumenter, og til sidst
+ * Netlify-buildet. Kan køres igen, hvis det bliver afbrudt: viderestillinger opdateres, og links, der allerede er
+ * rettet, findes ikke igen.
+ */
+export async function udfoerFlytning(req: PayloadRequest, sideId: string, plan: Plan): Promise<string[]> {
   const { payload } = req
   const moves: Moves = new Map(plan.moves)
-  // Undersiderne udregner URL og brødkrummer ud fra oversidernes nye URL'er og titler, også før de er gemt.
-  const oversider: NonNullable<Ctx['oversider']> = { ...((req.context as Ctx).oversider ?? {}) }
-  for (const f of plan.flyt) oversider[String(f.id)] = { url: f.til, titel: f.id === doc.id ? doc.titel : f.titel }
+  // Undersiderne udregner URL og brødkrummer ud fra oversidernes nye URL'er og titler.
+  const oversider: NonNullable<Ctx['oversider']> = {}
+  for (const f of plan.flyt) oversider[String(f.id)] = { url: f.til, titel: f.titel }
   const context: Ctx = { skipBuildHook: true, flytning: true, linksFoelger: true, oversider }
   const log: string[] = []
   for (const [fra, til] of moves) log.push(...(await redirectMoved(req, fra, til, context)))
@@ -230,10 +255,20 @@ export const udfoerFlytning: CollectionAfterChangeHook = async ({ doc, req }) =>
       log.push(`FEJL: undersiden ${f.fra} kunne ikke flyttes til ${f.til} (${(err as Error).message}). Åbn den, og gem den igen.`)
     }
   }
-  log.push(...(await fixLinks(req, plan.fund, moves, context)))
-  payload.logger.info(`Side ${doc.url} udgivet:\n  ${log.join('\n  ')}`)
+  const fund = moves.size ? await findLinks(req, moves, plan.flyt.map((f) => f.id)) : []
+  log.push(...(await fixLinks(req, fund, moves, { ...context, linkRettelse: true })))
+  const side = plan.flyt[0]
+  payload.logger.info(`Side ${side?.til} udgivet:\n  ${log.join('\n  ')}`)
+
+  const linjer = [...plan.linjer]
+  if (moves.size)
+    linjer.push(fund.length ? `Links rettet i: ${fund.map((f) => `${f.target.label} "${f.navn}"`).join(', ')}.` : 'Ingen andre steder linkede til de gamle adresser.')
   const fejl = log.filter((l) => l.startsWith('FEJL'))
-  return fejl.length ? { ...doc, flytteLog: `${doc.flytteLog ?? ''}\n${fejl.join('\n')}` } : doc
+  const slut = new Date().toLocaleString('da-DK', { timeZone: 'Europe/Copenhagen', timeStyle: 'short' })
+  linjer.push(fejl.length ? fejl.join('\n') : `Færdig kl. ${slut}. Websitet bygges nu.`)
+  await skrivFlytteLog(req, sideId, linjer.join('\n'))
+  await triggerBuild(req, `sider flyttet (${side?.fra} → ${side?.til})`)
+  return log
 }
 
 /* Kopiér side: URL og id får "-kopi" (unikt), titlen "(kopi)". Kopien gemmes som kladde (admin sender _status: draft). */
