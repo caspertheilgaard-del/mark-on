@@ -4,10 +4,13 @@
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'next'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h2';
+const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefined;
 const cols = block.items.length;
 ---
 <section class:list={['container', 'sec', 'next', block.variant]} aria-labelledby="next-heading" style={block.variant === 'large' ? '--pt:72px;--pb:128px' : '--pt:64px;--pb:128px'}>
-  <h2 class="kicker" id="next-heading">{block.kicker}</h2>
+  <Main data-h={mainH} class="kicker" id="next-heading">{block.kicker}</Main>
   <div class:list={['grid', cols === 3 ? 'three' : 'four']}>
     {block.items.map((item) => (
       <a class:list={['go', 'card', { primary: item.primary }]} href={item.href}>

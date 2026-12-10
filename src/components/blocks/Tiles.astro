@@ -1,18 +1,23 @@
 ---
 // Intro og et gitter af billedkort med pille (områdesider).
 import ImageCard from '../ImageCard.astro';
-import { rich } from '../../lib/rich';
+import { rich, richText } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'tiles'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h2';
+const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefined;
+const Sub = block.subheadingLevel ?? 'h3';
+const subH = block.subheadingLevel && block.subheadingLevel !== 'h3' ? 'h3' : undefined;
 ---
 <section class="container sec" style="--pt:0px;--pb:128px">
   <div class="text-col intro">
-    <h2 class="h2" set:html={rich(block.heading)} />
-    {block.body.map((p) => <p class="body-text">{p}</p>)}
+    <Main data-h={mainH} class="h2" set:html={rich(block.heading)} />
+    {block.body.map((p) => <p class="body-text" set:html={richText(p)} />)}
   </div>
   <div class="cats">
-    {block.tiles.map((t) => <ImageCard {...t} />)}
+    {block.tiles.map((t) => <ImageCard {...t} level={Sub} dataH={subH} />)}
   </div>
 </section>
 

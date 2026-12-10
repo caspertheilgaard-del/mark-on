@@ -12,12 +12,19 @@ import * as validators from 'payload/shared'
  */
 
 export type Node = { mode?: 'always' | 'ifFilled'; fields?: Spec; blocks?: Record<string, Spec> }
+
+/**
+ * Undtagelse fra kravene: sæt `custom: { valgfriHvis }` på et felt i CMS'et. Returnerer funktionen true,
+ * kræves feltet (og alt under det) ikke, fx når en sektion henter sine cases fra samlingen Cases
+ * i stedet for at have dem skrevet. Funktionen får Payloads valideringsoptioner (blockData, siblingData, req).
+ */
+export type ValgfriHvis = (options: { blockData?: Record<string, unknown>; siblingData?: Record<string, unknown>; req?: unknown }) => boolean | Promise<boolean>
 export type Spec = { [field: string]: Node }
 
 const MSG = 'Skal udfyldes, før siden kan offentliggøres.'
 const MSG_GROUP = 'Skal udfyldes, når resten af gruppen er udfyldt.'
 
-type AnyField = Field & { name?: string; fields?: Field[]; tabs?: { name?: string; fields: Field[] }[]; blocks?: { slug: string; fields: Field[] }[]; validate?: Validate; required?: boolean; defaultValue?: unknown }
+type AnyField = Field & { custom?: { valgfriHvis?: ValgfriHvis }; name?: string; fields?: Field[]; tabs?: { name?: string; fields: Field[] }[]; blocks?: { slug: string; fields: Field[] }[]; validate?: Validate; required?: boolean; defaultValue?: unknown }
 
 const isEmpty = (v: unknown): boolean => {
   if (v === null || v === undefined) return true
@@ -44,7 +51,7 @@ const defaultValidator = (type: string): Validate | undefined => (validators as 
 const done = new WeakSet<object>()
 
 /** Sætter kravene på felterne. Returnerer stier fra listen, som ikke findes i CMS'et. */
-export function applyRequired(fields: Field[], spec: Spec, at = ''): string[] {
+export function applyRequired(fields: Field[], spec: Spec, at = '', inherited?: ValgfriHvis): string[] {
   const missing: string[] = []
   const level = named(fields)
   for (const [key, node] of Object.entries(spec)) {
@@ -52,8 +59,17 @@ export function applyRequired(fields: Field[], spec: Spec, at = ''): string[] {
     const field = level.find((f) => f.name === key)
     if (!field) { missing.push(path); continue }
     if (done.has(field)) continue
+    const skip = field.custom?.valgfriHvis ?? inherited
 
-    if (node.mode === 'always') {
+    if (node.mode === 'always' && skip) {
+      // Påkrævet, undtagen når undtagelsen gælder. Payloads eget tjek af `required` sker i feltets validator.
+      const orig = field.validate ?? defaultValidator(field.type)
+      field.validate = (async (value: unknown, options: Parameters<ValgfriHvis>[0]) => {
+        if (await skip(options)) return true
+        if (isEmpty(value)) return MSG
+        return orig ? orig(value as never, { ...(options as object), required: true } as never) : true
+      }) as Validate
+    } else if (node.mode === 'always') {
       if (field.validate) {
         const orig = field.validate
         field.validate = ((value: unknown, options: unknown) => (isEmpty(value) ? MSG : orig(value as never, options as never))) as Validate
@@ -63,7 +79,8 @@ export function applyRequired(fields: Field[], spec: Spec, at = ''): string[] {
       const orig = field.validate ?? defaultValidator(field.type)
       const self = field.name
       const siblings = level.filter((f) => f.name !== self)
-      field.validate = ((value: unknown, options: { siblingData?: Record<string, unknown> }) => {
+      field.validate = (async (value: unknown, options: { siblingData?: Record<string, unknown> }) => {
+        if (skip && (await skip(options))) return true
         const filled = siblings.some((s) => {
           const v = options?.siblingData?.[s.name as string]
           return !isEmpty(v) && v !== s.defaultValue
@@ -75,14 +92,14 @@ export function applyRequired(fields: Field[], spec: Spec, at = ''): string[] {
 
     if (node.fields) {
       const inner = (field as AnyField).fields
-      if (inner) missing.push(...applyRequired(inner, node.fields, path))
+      if (inner) missing.push(...applyRequired(inner, node.fields, path, skip))
       else missing.push(`${path}.*`)
     }
     if (node.blocks) {
       for (const [slug, blockSpec] of Object.entries(node.blocks)) {
         const block = (field as AnyField).blocks?.find((b) => b.slug === slug)
         if (!block) { missing.push(`${path}[${slug}]`); continue }
-        missing.push(...applyRequired(block.fields, blockSpec, `${path}[${slug}]`))
+        missing.push(...applyRequired(block.fields, blockSpec, `${path}[${slug}]`, skip))
       }
     }
     done.add(field)

@@ -404,6 +404,18 @@
                 "images": {
                   "mode": "always"
                 }
+              },
+              "heroVideo": {
+                "video": {
+                  "mode": "always"
+                },
+                "poster": {
+                  "fields": {
+                    "alt": {
+                      "mode": "always"
+                    }
+                  }
+                }
               }
             }
           }
@@ -572,9 +584,6 @@
               },
               "text": {
                 "mode": "always"
-              },
-              "meta": {
-                "mode": "always"
               }
             }
           }
@@ -678,6 +687,7 @@
             }
           }
         },
+        "text": {},
         "tiles": {
           "heading": {
             "mode": "always"

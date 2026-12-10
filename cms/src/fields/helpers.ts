@@ -1,4 +1,6 @@
 import type { ArrayField, Field, GroupField, UploadField } from 'payload'
+import { altForslagAktiv } from '../lib/altForslagAktiv'
+import { formateret, hrefField } from './links'
 
 /*
  * Feltnavnene følger zod-skemaet i src/content.config.ts (Astro), så indholdet kan gå
@@ -15,7 +17,7 @@ export const link = (name: string, label: string, extra: Partial<GroupField> = {
   type: 'group',
   fields: [
     { name: 'label', label: 'Tekst', type: 'text' },
-    { name: 'href', label: 'Link', type: 'text', admin: { description: 'Fx /kontakt/, tel:+4586198686 eller #' } },
+    hrefField(),
   ],
   ...extra,
 })
@@ -26,18 +28,29 @@ export const links = (name: string, label: string): ArrayField => ({
   type: 'array',
   fields: [
     { name: 'label', label: 'Tekst', type: 'text' },
-    { name: 'href', label: 'Link', type: 'text' },
+    hrefField(),
   ],
 })
 
-export const lines = (name: string, label: string, description?: string): ArrayField => ({
-  name,
-  label,
-  type: 'array',
-  labels: { singular: 'Afsnit', plural: 'Afsnit' },
-  admin: description ? { description } : undefined,
-  fields: [{ name: 'linje', label: 'Tekst', type: 'textarea' }],
-})
+/** En liste af tekster. `rich`: websitet formaterer teksten (**fed**, *kursiv*, [links](/side/)), så feltet får knapperne. */
+export const lines = (name: string, label: string, description?: string, opts: { rich?: boolean } = {}): ArrayField => {
+  const linje: Field = { name: 'linje', label: 'Tekst', type: 'textarea' }
+  return {
+    name,
+    label,
+    type: 'array',
+    labels: { singular: 'Afsnit', plural: 'Afsnit' },
+    admin: description ? { description } : undefined,
+    fields: [opts.rich ? formateret(linje) : linje],
+  }
+}
+
+/** Brødtekst, som websitet formaterer (se lines). */
+export const richLines = (name: string, label: string, description?: string): ArrayField => lines(name, label, description, { rich: true })
+
+/** En overskrift, som websitet formaterer: **fed** bliver Bold 700. */
+export const richHeading = (name: string, label: string, description?: string): Field =>
+  formateret({ name, label, type: 'text', ...(description ? { admin: { description } } : {}) })
 
 export const upload = (name: string, label = 'Billede', required = false): UploadField => ({
   name,
@@ -58,7 +71,15 @@ export const imageList = (name: string, label: string): ArrayField => ({
 /** Et billede, eller en synlig pladsholder til MarkOn har leveret billedet (som `media` i zod). */
 export const mediaFields = (extra: Field[] = []): Field[] => [
   upload('src'),
-  { name: 'alt', label: 'Alt-tekst', type: 'text', admin: { description: 'Beskriv billedet her på siden' } },
+  {
+    name: 'alt',
+    label: 'Alt-tekst',
+    type: 'text',
+    admin: {
+      description: 'Beskriv billedet her på siden',
+      components: { afterInput: [{ path: '/components/AltForslag#AltForslag', clientProps: { aktiv: altForslagAktiv(), kilde: 'soeskende' } }] },
+    },
+  },
   { name: 'placeholder', label: 'Pladsholder', type: 'text', admin: { description: 'Vises, til billedet findes, fx [BILLEDE: GAVESHOP]' } },
   {
     name: 'background',
@@ -70,7 +91,12 @@ export const mediaFields = (extra: Field[] = []): Field[] => [
       { label: 'Hvid', value: 'white' },
     ],
   },
-  { name: 'position', label: 'Billedudsnit (object-position)', type: 'text' },
+  {
+    name: 'position',
+    label: 'Billedudsnit (object-position)',
+    type: 'text',
+    admin: { description: 'Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).' },
+  },
   ...extra,
 ]
 

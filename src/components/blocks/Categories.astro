@@ -5,10 +5,15 @@ import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'categories'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h2';
+const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefined;
+const Sub = block.subheadingLevel ?? 'h3';
+const subH = block.subheadingLevel && block.subheadingLevel !== 'h3' ? 'h3' : undefined;
 ---
 <section class="container sec" style="--pt:136px;--pb:120px">
   <div class="head">
-    <h2 class="h2" set:html={rich(block.heading)} />
+    <Main data-h={mainH} class="h2" set:html={rich(block.heading)} />
     <p>{block.text}</p>
   </div>
   <div class="three">
@@ -16,7 +21,7 @@ const { block } = Astro.props;
       <div class="flt" style={`margin-top:${item.offset}px`}>
         <Media {...item.image} ratio={item.ratio === 'tall' ? '4 / 5' : '3 / 4'} sizes="(max-width: 760px) 100vw, 400px" />
         <a class="cover" href={item.href} aria-label={item.title} tabindex="-1"></a>
-        <h3 class:list={['ttl', item.pill]}>{item.title}</h3>
+        <Sub data-h={subH} class:list={['ttl', item.pill]}>{item.title}</Sub>
         <div class="ov">
           <p>{item.text}</p>
           <div class="pills">{item.links.map((l) => <a class="pill" href={l.href}>{l.label}</a>)}</div>

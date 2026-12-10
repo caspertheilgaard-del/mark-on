@@ -5,10 +5,13 @@ import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'quoteForm'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h1';
+const mainH = block.headingLevel && block.headingLevel !== 'h1' ? 'h1' : undefined;
 ---
 <section class="container sec wrap" style="--pt:48px;--pb:120px">
   <div class="left">
-    <h1 class="h1" set:html={rich(block.heading)} />
+    <Main data-h={mainH} class="h1" set:html={rich(block.heading)} />
     <p class="lead">{block.body}</p>
     {block.channels.length > 0 && (
     <div class="channels">

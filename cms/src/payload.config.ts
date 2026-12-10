@@ -7,10 +7,27 @@ import { buildConfig } from 'payload'
 import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
+import { Filer } from './collections/Filer'
 import { Medier } from './collections/Medier'
+import { tilfoejBilledformater } from './fields/billedformater'
 import { Sider } from './collections/Sider'
 import { Users } from './collections/Users'
+import { Viderestillinger } from './collections/Viderestillinger'
+import { Cases } from './collections/Cases'
+import { FaqSpoergsmaal } from './collections/FaqSpoergsmaal'
+import { GenbrugeligeSektioner } from './collections/GenbrugeligeSektioner'
+import { Medarbejdere } from './collections/Medarbejdere'
+import { Sideskabeloner } from './collections/Sideskabeloner'
+import { Tags } from './collections/Tags'
+import { FasteTekster } from './globals/FasteTekster'
 import { Site } from './globals/Site'
+import { Aktivitet } from './collections/Aktivitet'
+import { Henvendelser } from './collections/Henvendelser'
+import { driftEndpoints } from './endpoints/drift'
+import { PreviewStatus, previewStatusEndpoint } from './lib/preview'
+import { jobs } from './jobs'
+import { aktivitetPaaGlobal, aktivitetPaaSamling } from './lib/aktivitet'
+import { kanRedigere, planlagtUdgivelseUdenKode, toFaktorPlugins } from './lib/toFaktor'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -38,7 +55,19 @@ const email = process.env.SMTP_HOST
     })
   : undefined
 
-export default buildConfig({
+const alleSamlinger = [Sider, Medier, Filer, GenbrugeligeSektioner, Sideskabeloner, Cases, Medarbejdere, FaqSpoergsmaal, Tags, Henvendelser, Viderestillinger, Users, Aktivitet]
+const alleGlobaler = [Site, FasteTekster]
+// Advarsel ved billedfelter, når formatet ikke passer til stedet (src/fields/billedformater.ts).
+tilfoejBilledformater(alleSamlinger, alleGlobaler)
+// Aktivitetslog: hooks på alle samlinger og globaler (src/lib/aktivitet.ts).
+const collections = alleSamlinger.map(aktivitetPaaSamling)
+// Preview-status (skjult, tidspunkt for sidste preview-build) logges ikke i aktiviteten.
+const globals = [...alleGlobaler.map(aktivitetPaaGlobal), PreviewStatus]
+
+// Store uploads direkte fra browseren til Supabase (uden om Netlifys grænse på ca. 6 MB pr. kald), kun for Filer.
+const klientUpload = useS3 && process.env.S3_KLIENT_UPLOAD === '1'
+
+const config = buildConfig({
   serverURL,
   csrf: origins,
   cors: origins,
@@ -52,8 +81,11 @@ export default buildConfig({
     supportedLanguages: { da },
     fallbackLanguage: 'da',
   },
-  collections: [Sider, Medier, Users],
-  globals: [Site],
+  collections,
+  globals,
+  // Jobkøen: planlagte udgivelser og flytninger (src/jobs/), og drift (backup) til Netlifys planlagte funktioner.
+  jobs,
+  endpoints: [...driftEndpoints, previewStatusEndpoint],
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
@@ -66,7 +98,8 @@ export default buildConfig({
   plugins: [
     s3Storage({
       enabled: useS3,
-      collections: { medier: true },
+      collections: { medier: true, filer: true },
+      clientUploads: klientUpload ? { access: ({ collectionSlug, req }) => collectionSlug === 'filer' && kanRedigere(req) } : false,
       bucket: process.env.S3_BUCKET || '',
       config: {
         endpoint: process.env.S3_ENDPOINT,
@@ -78,5 +111,10 @@ export default buildConfig({
         },
       },
     }),
+    // To-trins-login skal være sidst (det pakker alle samlingers adgang ind), src/lib/toFaktor.ts.
+    ...toFaktorPlugins(),
   ],
 })
+
+// Planlagte udgivelser virker også for brugere med to-trins-login (se src/lib/toFaktor.ts).
+export default config.then(planlagtUdgivelseUdenKode)

@@ -6,6 +6,9 @@ import Media from '../Media.astro';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'info'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Sub = block.subheadingLevel ?? 'h2';
+const subH = block.subheadingLevel && block.subheadingLevel !== 'h2' ? 'h2' : undefined;
 const shots = await Promise.all(
   block.gallery.map(async (m) => {
     if (!m.src) return { m, full: null };
@@ -33,7 +36,7 @@ const shots = await Promise.all(
   <div class="two">
     {block.cards.map((c) => (
       <div class="box card">
-        <h2>{c.heading}</h2>
+        <Sub data-h={subH}>{c.heading}</Sub>
         <p class="txt">{c.text}</p>
         {c.extra && <p class="extra">{c.extra}</p>}
         {c.cta && <a class="btn" href={c.cta.href}>{c.cta.label}</a>}
@@ -87,7 +90,7 @@ const shots = await Promise.all(
   .close { position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: var(--c-text); font-size: 26px; line-height: 1; cursor: pointer; }
   .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
   .card { padding: 40px; }
-  h2 { margin: 0 0 10px; font-size: 22px; font-weight: 600; color: var(--c-text); }
+  h2, [data-h="h2"] { margin: 0 0 10px; font-size: 22px; font-weight: 600; color: var(--c-text); }
   .txt { margin: 0 0 20px; font-size: 16px; line-height: var(--lh-body); }
   .extra { margin: 0 0 20px; font-size: 15px; line-height: var(--lh-body); }
   .btn { padding: 15px 26px; }

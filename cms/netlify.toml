@@ -2,13 +2,19 @@
 [build]
   # Første deploy flytter også indholdet ind (kun når der ingen sider er i Payload).
   # felter:tjek stopper buildet, hvis de påkrævede felter ikke passer til websitets skema.
+  # flyt-til-samlinger kopierer én gang medarbejderne fra Site til samlingen Medarbejdere (og faste tekster).
   # nulstil-adgang gør kun noget, når ADMIN_NULSTIL_EMAIL og ADMIN_NULSTIL_ADGANGSKODE er sat.
-  command = "npm run felter:tjek && npm run migrate && npm run nulstil-adgang && npm run import:foerste-gang && npm run build"
+  command = "npm run felter:tjek && npm run migrate && npm run nulstil-adgang && npm run import:foerste-gang && npm run flyt-til-samlinger && npm run build"
   publish = ".next"
 
 [build.environment]
   NODE_VERSION = "22"
   NODE_ENV = "production"
+
+# Planlagte funktioner (jobkø hvert 5. minut og natlig backup), se cms/README.md. De ligger ved siden af
+# Next.js-pluginets egne funktioner, som det selv lægger i .netlify/functions-internal.
+[functions]
+  directory = "netlify/functions"
 
 # Kør Payload/Next.js med Netlifys Next.js-runtime (serverfunktioner til /admin og /api).
 # Uden den viser Netlify kun .next-mappen som statiske filer, og alle sider giver 404.

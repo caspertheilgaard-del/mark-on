@@ -5,6 +5,8 @@ import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import Media from './Media.astro';
 interface Props {
+  level?: string;
+  dataH?: string;
   title: string;
   text?: string;
   href?: string;
@@ -12,7 +14,8 @@ interface Props {
   image?: { src?: ImageMetadata; alt: string; placeholder?: string; background?: 'sand' | 'white' };
   swap?: { alt: string; images: ImageMetadata[] };
 }
-const { title, text, href, linkLabel, image, swap } = Astro.props;
+const { title, text, href, linkLabel, image, swap, level = 'h3', dataH } = Astro.props;
+const H = level;
 const sizes = '(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 400px';
 ---
 <div class="lt">
@@ -22,7 +25,7 @@ const sizes = '(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 400px';
           {swap.images.map((src, i) => <Image src={src} alt="" widths={[400, 800]} sizes={sizes} style={`animation-delay:${i * 2 - 0.5}s`} />)}
         </div>
       : image && <Media {...image} sizes={sizes} />}
-    <h3 class="ttl">{title}</h3>
+    <H class="ttl" data-h={dataH}>{title}</H>
   </div>
   {href && <a class="cover" href={href} aria-label={title} tabindex="-1"></a>}
   {text && (

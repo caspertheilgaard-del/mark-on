@@ -1,18 +1,24 @@
 ---
 import { Image } from 'astro:assets';
 import Media from '../Media.astro';
-import { rich } from '../../lib/rich';
+import { rich, richText } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'hero'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h1';
+const mainH = block.headingLevel && block.headingLevel !== 'h1' ? 'h1' : undefined;
 const { variant, media } = block;
+// "Skjul på mobil/tablet" for toppens billede (hele billedområdet, så teksten får pladsen).
+const hide = media?.hideOn ?? [];
+const hideCls = { 'skjul-mobil': hide.includes('mobile'), 'skjul-tablet': hide.includes('tablet') };
 const ratio = { portrait: '3 / 4', tall: '4 / 5', circle: '1 / 1' } as const;
 ---
 <section class:list={['container', 'sec', 'hero', variant]} style="--pt:56px;--pb:128px">
   <div class="text">
     {block.eyebrow && <p class="kicker eyebrow">{block.eyebrow}</p>}
-    <h1 class="h1" set:html={rich(block.heading)} />
-    {block.body.map((p) => <p class="lead">{p}</p>)}
+    <Main data-h={mainH} class="h1" set:html={rich(block.heading)} />
+    {block.body.map((p) => <p class="lead" set:html={richText(p)} />)}
     {block.stats && (
       <dl class="stats">
         {block.stats.map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}
@@ -24,11 +30,20 @@ const ratio = { portrait: '3 / 4', tall: '4 / 5', circle: '1 / 1' } as const;
   </div>
 
   {media?.kind === 'image' && (
-    <div class="media"><div class="single"><Media {...media.image} eager shadow /></div></div>
+    <div class:list={['media', hideCls]}><div class="single"><Media {...media.image} eager shadow /></div></div>
+  )}
+
+  {media?.kind === 'video' && (
+    <div class:list={['media', hideCls]}>
+      <div class="single">
+        <Media {...media.poster} eager shadow />
+        <video class="hero-video" src={media.video} autoplay muted loop playsinline aria-hidden="true" style={media.poster.position ? `object-position:${media.poster.position}` : undefined}></video>
+      </div>
+    </div>
   )}
 
   {media?.kind === 'swap' && (
-    <div class="media swap-wrap">
+    <div class:list={['media', 'swap-wrap', hideCls]}>
       <div class="swap" role="img" aria-label={media.alt} style={`background:${media.background};--n:${media.images.length};--t:${media.interval}s`}>
         {media.images.map((src, i) => (
           <Image src={src} alt="" widths={[440, 880]} sizes="(max-width: 640px) 100vw, 440px" loading={i === 0 ? 'eager' : 'lazy'} style={`animation-delay:${i * media.interval}s`} />
@@ -38,7 +53,7 @@ const ratio = { portrait: '3 / 4', tall: '4 / 5', circle: '1 / 1' } as const;
   )}
 
   {media?.kind === 'collage' && (
-    <div class="media collage">
+    <div class:list={['media', 'collage', hideCls]}>
       <div class="circle-bg" aria-hidden="true"></div>
       <Media {...media.images[0]} ratio="3 / 4" class="c1" eager sizes="(max-width: 760px) 46vw, 300px" />
       <div class="c2">
@@ -50,7 +65,7 @@ const ratio = { portrait: '3 / 4', tall: '4 / 5', circle: '1 / 1' } as const;
   )}
 
   {media?.kind === 'pair' && (
-    <div class:list={['media', 'pair', `align-${media.align}`]} style={media.maxWidth ? `max-width:${media.maxWidth}px;margin-left:auto` : ''}>
+    <div class:list={['media', 'pair', `align-${media.align}`, hideCls]} style={media.maxWidth ? `max-width:${media.maxWidth}px;margin-left:auto` : ''}>
       {media.items.map((item) => (
         <div class="pair-item" style={`flex:${item.grow};margin-top:${item.offsetTop}px;margin-bottom:${item.offsetBottom}px`}>
           <Media {...item.image} ratio={ratio[item.shape]} circle={item.shape === 'circle'} shadow={item.shadow} eager sizes="(max-width: 640px) 60vw, 300px" />
@@ -85,6 +100,9 @@ const ratio = { portrait: '3 / 4', tall: '4 / 5', circle: '1 / 1' } as const;
   .stats dd { margin: 0; font-size: 14px; font-weight: 600; }
 
   .single { max-width: 440px; margin-left: auto; position: relative; }
+  /* Video i toppen: ligger oven på stillbilledet (samme form). Ved reduceret bevægelse står stillbilledet alene. */
+  .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius); pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { .hero-video { display: none; } }
 
   .swap-wrap { position: relative; max-width: 480px; margin-left: auto; }
   .swap {

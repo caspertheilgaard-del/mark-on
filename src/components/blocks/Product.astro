@@ -6,6 +6,9 @@ import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'product'> }
 const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h1';
+const mainH = block.headingLevel && block.headingLevel !== 'h1' ? 'h1' : undefined;
 const site = (await getEntry('site', 'site'))!.data;
 const [main, ...thumbs] = block.gallery;
 ---
@@ -15,7 +18,7 @@ const [main, ...thumbs] = block.gallery;
     {thumbs.map((t) => <Media {...t} ratio="1 / 1" circle={t.shape === 'circle'} sizes="200px" widths={[200, 400]} style="padding:12px" />)}
   </div>
   <div class="info">
-    <h1 class="h1" set:html={rich(block.heading)} />
+    <Main data-h={mainH} class="h1" set:html={rich(block.heading)} />
     <p class="lead">{block.body}</p>
     {block.facts.length > 0 && (
       <dl class="facts">

@@ -39,7 +39,7 @@ const site = (await getEntry('site', 'site'))!.data;
                   {item.cards.map((c) => (
                     <li>
                       <a href={c.href}>
-                        <Image src={c.image.src} alt={c.image.alt} widths={[200, 400]} sizes="200px" loading="lazy" />
+                        <Image src={c.image.src} alt={c.image.alt} widths={[200, 400]} sizes="200px" loading="lazy" style={c.image.position ? `object-position:${c.image.position}` : undefined} />
                         <span class="mega-kicker">{c.kicker}</span>
                         <span class="mega-name">{c.title}</span>
                       </a>

@@ -9,15 +9,19 @@ interface Item {
   value?: string;
   link?: { label: string; href: string };
 }
-interface Props { items: Item[] }
-const { items } = Astro.props;
+interface Props { items: Item[]; level?: string; dataH?: string }
+const { items, level = 'h3', dataH } = Astro.props;
+// Den lille overskrift står ét niveau under titlen (h4, når titlen er h3).
+const H = level;
+const L = `h${Math.min(6, Number(level.slice(1)) + 1)}`;
+const lH = L !== 'h4' ? 'h4' : undefined;
 ---
 <ul class:list={['points', { four: items.length === 4 }]} role="list">
   {items.map((item) => (
     <li>
-      <h3>{item.title}</h3>
+      <H data-h={dataH}>{item.title}</H>
       {item.body.map((p) => <p class="txt">{p}</p>)}
-      {item.label && <h4 class="kicker lbl">{item.label}</h4>}
+      {item.label && <L class="kicker lbl" data-h={lH}>{item.label}</L>}
       {item.value && <p class="val">{item.value}</p>}
       {item.link && <p class="lnk"><a class="go" href={item.link.href}>{item.link.label} <span class="arr" aria-hidden="true">→</span></a></p>}
     </li>
@@ -28,7 +32,7 @@ const { items } = Astro.props;
   .points { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 48px; }
   .points.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; }
   li { border-top: 1px solid var(--c-line-strong); padding-top: 24px; }
-  h3 { margin: 0 0 10px; font-size: 20px; font-weight: 600; }
+  h3, [data-h="h3"] { margin: 0 0 10px; font-size: 20px; font-weight: 600; }
   .txt { margin: 0 0 12px; font-size: var(--fs-small); line-height: var(--lh-body); }
   .lbl { margin: 16px 0 6px; letter-spacing: 2px; }
   .val { margin: 0; font-size: var(--fs-small); }

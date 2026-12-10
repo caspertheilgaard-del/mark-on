@@ -1,11 +1,17 @@
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, GlobalAfterChangeHook, PayloadRequest } from 'payload'
+import { triggerPreview } from '../lib/preview'
 
 /*
  * Når en side eller Site udgives ("Offentliggør ændringer", ikke "Gem kladde"), kaldes Netlifys build hook,
  * så Astro-sitet bygges igen med det nye indhold. URL'en står i NETLIFY_BUILD_HOOK_URL.
  * Importscriptet slår kaldet fra med req.context.skipBuildHook.
+ * Planlagte udgivelser (Payloads job schedulePublish) går gennem de samme hooks, så de bygger også.
+ *
+ * Preview (src/lib/preview.ts): hver gang websitet bygges, bygges preview-sitet også, og "Gem kladde" bygger kun
+ * preview-sitet (NETLIFY_PREVIEW_HOOK_URL, højst én gang pr. minut).
  */
-async function triggerBuild(req: PayloadRequest, reason: string) {
+export async function triggerBuild(req: PayloadRequest, reason: string) {
+  await triggerPreview(req, reason)
   const url = process.env.NETLIFY_BUILD_HOOK_URL
   if (!url || req.context?.skipBuildHook) return
   try {
@@ -21,16 +27,38 @@ async function triggerBuild(req: PayloadRequest, reason: string) {
 const isPublished = (doc: { _status?: string | null } | undefined) => doc?._status === 'published'
 
 export const buildOnPublish: CollectionAfterChangeHook = async ({ doc, req, collection }) => {
+  // En flytning i køen (src/fields/sidetrae.ts) starter selv buildet, når links og undersider er rettet.
+  if (req.context?.[`flytningIKoe:${doc.id}`]) return doc
   if (isPublished(doc)) await triggerBuild(req, `${collection.slug} udgivet (${doc.url ?? doc.id})`)
+  else await triggerPreview(req, `${collection.slug} kladde gemt (${doc.url ?? doc.id})`)
   return doc
 }
 
 export const buildOnDelete: CollectionAfterDeleteHook = async ({ doc, req, collection }) => {
   if (isPublished(doc)) await triggerBuild(req, `${collection.slug} slettet (${doc.url ?? doc.id})`)
+  else await triggerPreview(req, `${collection.slug} kladde slettet (${doc.url ?? doc.id})`)
   return doc
 }
 
 export const buildOnGlobalPublish: GlobalAfterChangeHook = async ({ doc, req, global }) => {
   if (isPublished(doc)) await triggerBuild(req, `${global.slug} udgivet`)
+  else await triggerPreview(req, `${global.slug} kladde gemt`)
+  return doc
+}
+
+/** Til samlinger uden kladder (fx viderestillinger): byg ved hver ændring. */
+export const buildOnChange: CollectionAfterChangeHook = async ({ doc, req, collection }) => {
+  await triggerBuild(req, `${collection.slug} ændret`)
+  return doc
+}
+
+export const buildOnDeleteAlways: CollectionAfterDeleteHook = async ({ doc, req, collection }) => {
+  await triggerBuild(req, `${collection.slug} slettet`)
+  return doc
+}
+
+/** Til globaler uden kladder (fx Faste tekster): byg ved hver ændring. */
+export const buildOnGlobalChange: GlobalAfterChangeHook = async ({ doc, req, global }) => {
+  await triggerBuild(req, `${global.slug} ændret`)
   return doc
 }

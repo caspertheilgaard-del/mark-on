@@ -1,0 +1,6 @@
+{
+  "tekster": [
+    { "navn": "telefon", "vaerdi": "86 19 86 86", "note": "Hovednummeret, som i topbaren og footeren" },
+    { "navn": "mail", "vaerdi": "salg@markon.as", "note": "Salgsmailen, som i topbaren og footeren" }
+  ]
+}
