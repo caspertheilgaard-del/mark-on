@@ -1,5 +1,5 @@
 import type { GlobalConfig } from 'payload'
-import { isLoggedIn } from '../access'
+import { isLoggedIn, publishedOrLoggedIn } from '../access'
 import { lines, link, links, richHeading, upload } from '../fields/helpers'
 import { hrefField } from '../fields/links'
 import { tjekInterneLinks } from '../lib/linkTjek'
@@ -27,8 +27,9 @@ export const Site: GlobalConfig = {
   ...(previewSiteUrl() ? { admin: { preview: () => `${previewSiteUrl()}/` } } : {}),
   versions: { drafts: { schedulePublish: true }, max: 50 },
   // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
+  // Anonyme (websitet) får kun den udgivne udgave, også med ?draft=true; kladden kræver login eller preview-nøglen.
   custom: offentligLaesning,
-  access: { read: () => true, update: isLoggedIn, readVersions: isLoggedIn },
+  access: { read: publishedOrLoggedIn, update: isLoggedIn, readVersions: isLoggedIn },
   hooks: { beforeChange: [tjekFasteTekster as never, tjekInterneLinks], afterChange: [buildOnGlobalPublish] },
   fields: [
     {

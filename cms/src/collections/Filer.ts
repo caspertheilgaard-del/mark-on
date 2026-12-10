@@ -1,4 +1,4 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionBeforeValidateHook, type CollectionConfig } from 'payload'
 import { isAdmin, isLoggedIn } from '../access'
 import { buildOnChange, buildOnDeleteAlways } from '../hooks/netlifyBuild'
 import { offentligLaesning } from '../lib/toFaktor'
@@ -11,6 +11,25 @@ import { offentligLaesning } from '../lib/toFaktor'
  * så links peger på websitets egen adresse. Linkfelter har "Vælg fil", der indsætter den adresse.
  * Ændringer her bygger websitet igen.
  */
+/** Filtypen og endelsen skal passe sammen, så fx katalog.html med PDF-indhold aldrig ender på websitet som en webside. */
+export const FIL_ENDELSER: Record<string, string> = { 'application/pdf': 'pdf', 'video/mp4': 'mp4', 'video/webm': 'webm' }
+
+const tjekEndelse: CollectionBeforeValidateHook = ({ data, originalDoc }) => {
+  const filename = (data?.filename ?? originalDoc?.filename) as string | undefined
+  const mimeType = (data?.mimeType ?? originalDoc?.mimeType) as string | undefined
+  if (!filename) return data
+  const endelse = filename.split('.').pop()?.toLowerCase()
+  const forventet = mimeType ? FIL_ENDELSER[mimeType] : undefined
+  if (!forventet || endelse !== forventet || !filename.includes('.'))
+    throw new APIError(
+      `Filen skal være en PDF (.pdf) eller en video (.mp4 eller .webm), og endelsen skal passe til indholdet. "${filename}" er ${mimeType ?? 'en ukendt type'}${forventet ? `, så filnavnet skal ende på .${forventet}` : ''}.`,
+      400,
+      undefined,
+      true,
+    )
+  return data
+}
+
 export const Filer: CollectionConfig = {
   slug: 'filer',
   labels: { singular: 'Fil', plural: 'Filer' },
@@ -23,7 +42,7 @@ export const Filer: CollectionConfig = {
   // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
   custom: offentligLaesning,
   access: { read: () => true, create: isLoggedIn, update: isLoggedIn, delete: isAdmin },
-  hooks: { afterChange: [buildOnChange], afterDelete: [buildOnDeleteAlways] },
+  hooks: { beforeValidate: [tjekEndelse], afterChange: [buildOnChange], afterDelete: [buildOnDeleteAlways] },
   upload: {
     staticDir: 'filer',
     mimeTypes: ['application/pdf', 'video/mp4', 'video/webm'],

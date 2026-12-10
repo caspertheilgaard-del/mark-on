@@ -32,7 +32,7 @@ export const FlytteStatus: React.FC<TextareaFieldClientProps> = ({ path, field }
       return j?.flytteLog
     }
     ;(async () => {
-      await fetch(`${api}/drift/koer-jobs?koe=flytning`, { credentials: 'include' }).catch(() => null)
+      await fetch(`${api}/drift/koer-jobs?koe=flytning`, { method: 'POST', credentials: 'include' }).catch(() => null)
       for (let i = 0; i < 40; i++) {
         const nu = await hent()
         if (nu && !nu.includes(I_GANG)) {

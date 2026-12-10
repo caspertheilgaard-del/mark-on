@@ -1,4 +1,5 @@
 import type { Field, TextField, TextareaField } from 'payload'
+import { text as tekstValidering } from 'payload/shared'
 
 /*
  * Felttyper med hjælp i admin. Dataformen er den samme som før (en tekst), så websitet ikke mærker noget.
@@ -14,6 +15,13 @@ import type { Field, TextField, TextareaField } from 'payload'
 export const LINK_VAELGER = '/components/LinkVaelger#LinkVaelger'
 export const FORMAT_FELT = '/components/FormatFelt#FormatFelt'
 
+/** Tilladte links: en sti på websitet, #, http(s), mailto: og tel:. Aldrig fx javascript: (samme regel i src/content.config.ts). */
+export const SIKKER_HREF = /^(\/|#|https?:\/\/|mailto:|tel:)/i
+
+export const hrefValid = (value: unknown): true | string =>
+  value == null || value === '' || (typeof value === 'string' && SIKKER_HREF.test(value)) ||
+  'Linket skal starte med / (en side på websitet), #, https://, http://, mailto: eller tel:.'
+
 type HrefExtra = { admin?: TextField['admin']; validate?: TextField['validate']; required?: boolean; custom?: TextField['custom'] }
 
 export const hrefField = (name = 'href', label = 'Link', extra: HrefExtra = {}): TextField => ({
@@ -21,6 +29,12 @@ export const hrefField = (name = 'href', label = 'Link', extra: HrefExtra = {}):
   label,
   type: 'text',
   ...(extra as object),
+  validate: ((value: unknown, args: unknown) => {
+    const ok = hrefValid(value)
+    if (ok !== true) return ok
+    // Ellers Payloads eget tjek (påkrævet, længde) eller feltets eget.
+    return ((extra.validate ?? tekstValidering) as (v: unknown, a: unknown) => unknown)(value, args)
+  }) as never,
   admin: {
     description: 'Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.',
     ...(extra.admin ?? {}),

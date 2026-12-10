@@ -9,7 +9,7 @@ export function KraevToFaktorKlient({ aktiv, setupUrl, children }: { aktiv: bool
   const router = useRouter()
   const pathname = usePathname()
   useEffect(() => {
-    if (!aktiv || !user || user.rolle !== 'admin' || user.hasTotp || user._strategy === 'api-key') return
+    if (!aktiv || !user || user.rolle === 'preview' || user.hasTotp || user._strategy === 'api-key') return
     if (!pathname.replace(/\/+$/, '').endsWith('/setup-totp')) router.push(`${setupUrl}?back=${encodeURIComponent(pathname)}`)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user, pathname])

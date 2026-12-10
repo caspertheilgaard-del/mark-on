@@ -13,7 +13,13 @@ import { payloadLoader } from './lib/payload-loader';
  * tjekker indholdet i begge tilfælde, og felterne skal svare til blokkene i cms/src/blocks/.
  */
 
-const link = z.object({ label: z.string(), href: z.string() });
+/*
+ * Links: en sti på websitet (/), #, http(s), mailto: eller tel: (eller tom). Aldrig fx javascript:, så websitet
+ * aldrig udskriver farlige links, heller ikke hvis CMS'et skulle sende et. Samme regel i cms/src/fields/links.ts.
+ */
+const href = z.string().regex(/^$|^(\/|#|https?:\/\/|mailto:|tel:)/i, 'Linket skal starte med /, #, https://, http://, mailto: eller tel:');
+
+const link = z.object({ label: z.string(), href });
 
 const sider = defineCollection({
   loader: payloadLoader('sider', './src/content/sider'),
@@ -89,7 +95,7 @@ const sider = defineCollection({
       cards: z.array(z.object({ heading: z.string(), body: z.array(z.string()), link: link.optional(), image: media.optional() })).default([]),
       link: link.optional().describe('Link under kortene (variant images)'),
       // Et billede i galleriet kan have overskrift i pille, tekst og link (som billedkort, der leder videre).
-      gallery: z.array(media.extend({ title: z.string().optional(), text: z.string().optional(), href: z.string().optional(), linkLabel: z.string().optional() })).default([]),
+      gallery: z.array(media.extend({ title: z.string().optional(), text: z.string().optional(), href: href.optional(), linkLabel: z.string().optional() })).default([]),
     });
 
     const tiles = z.object({
@@ -100,7 +106,7 @@ const sider = defineCollection({
         z.object({
           title: z.string(),
           text: z.string().optional(),
-          href: z.string().optional(),
+          href: href.optional(),
           linkLabel: z.string().optional(),
           image: media.optional(),
           swap: z.object({ alt: z.string(), images: z.array(image()) }).optional(),
@@ -128,7 +134,7 @@ const sider = defineCollection({
       items: z.array(
         z.object({
           title: z.string(),
-          href: z.string(),
+          href: href,
           text: z.string(),
           links: z.array(link),
           more: z.string(),
@@ -138,7 +144,7 @@ const sider = defineCollection({
           pill: z.enum(['top', 'bottom']).default('bottom'),
         }),
       ),
-      audiences: z.array(z.object({ kicker: z.string(), title: z.string(), href: z.string() })).default([]),
+      audiences: z.array(z.object({ kicker: z.string(), title: z.string(), href: href })).default([]),
     });
 
     const logos = z.object({ type: z.literal('logos'), ...common, label: z.string(), names: z.array(z.string()) });
@@ -148,7 +154,7 @@ const sider = defineCollection({
       heading: z.string(),
       link: link,
       items: z.array(
-        z.object({ title: z.string(), text: z.string(), href: z.string(), image: media, size: z.enum(['large', 'small', 'wide']) }),
+        z.object({ title: z.string(), text: z.string(), href: href, image: media, size: z.enum(['large', 'small', 'wide']) }),
       ),
     });
 
@@ -159,7 +165,7 @@ const sider = defineCollection({
       variant: z.enum(['strip', 'banner']).default('strip'),
       kicker: z.string(),
       title: z.string(),
-      href: z.string(),
+      href: href,
       linkLabel: z.string(),
       image: media,
     });
@@ -173,7 +179,7 @@ const sider = defineCollection({
           customer: z.string(),
           result: z.string().optional(),
           hoverText: z.string().optional().describe('Kort tekst, der toner frem på billedet ved mouse-over (på touch under linjen)'),
-          href: z.string().optional(),
+          href: href.optional(),
           linkLabel: z.string().default('Se casen'),
           image: media,
         }),
@@ -201,7 +207,7 @@ const sider = defineCollection({
       text: z.string(),
       // Kan fyldes automatisk med produktsider med et tag (se payload-loader.ts); de har link og evt. ingen meta.
       items: z.array(
-        z.object({ image: media, title: z.string(), text: z.string(), meta: z.string().optional(), href: z.string().optional(), linkLabel: z.string().optional() }),
+        z.object({ image: media, title: z.string(), text: z.string(), meta: z.string().optional(), href: href.optional(), linkLabel: z.string().optional() }),
       ),
     });
 
@@ -257,7 +263,7 @@ const sider = defineCollection({
       heading: z.string(),
       body: z.array(z.string()).default([]),
       // href: link under teksten (fx til en produktside, når karrusellen viser produktsider med et tag).
-      items: z.array(z.object({ title: z.string(), text: z.string(), image: media, href: z.string().optional(), linkLabel: z.string().optional() })),
+      items: z.array(z.object({ title: z.string(), text: z.string(), image: media, href: href.optional(), linkLabel: z.string().optional() })),
       cta: link.optional(),
     });
 
@@ -265,7 +271,7 @@ const sider = defineCollection({
       type: z.literal('quoteForm'), ...common,
       heading: z.string(),
       body: z.string(),
-      channels: z.array(z.object({ icon: z.enum(['phone', 'mail']), label: z.string(), value: z.string(), href: z.string() })).default([]),
+      channels: z.array(z.object({ icon: z.enum(['phone', 'mail']), label: z.string(), value: z.string(), href: href })).default([]),
       needs: z.array(z.object({ label: z.string(), checked: z.boolean().default(false) })).default([]).describe('Valg øverst i formularen; tom = ingen valg'),
       note: z.string().optional(),
     });
@@ -273,7 +279,7 @@ const sider = defineCollection({
     const locations = z.object({
       type: z.literal('locations'), ...common,
       items: z.array(z.object({ name: z.string(), lines: z.array(z.string()), email: z.string().optional() })),
-      card: z.object({ kicker: z.string(), title: z.string(), href: z.string() }),
+      card: z.object({ kicker: z.string(), title: z.string(), href: href }),
     });
 
     const product = z.object({
@@ -300,7 +306,7 @@ const sider = defineCollection({
       type: z.literal('next'), ...common,
       variant: z.enum(['standard', 'large']).default('standard'),
       kicker: z.string().default('Hvor vil du hen nu?'),
-      items: z.array(z.object({ title: z.string(), text: z.string(), href: z.string(), primary: z.boolean().default(false) })),
+      items: z.array(z.object({ title: z.string(), text: z.string(), href: href, primary: z.boolean().default(false) })),
     });
 
     // Længere tekst (fx juridiske sider): overskrift og afsnit, der er brødtekst, mellemoverskrift eller punktliste.
@@ -335,7 +341,7 @@ const sider = defineCollection({
       kampagne: z.boolean().default(false).describe('Kampagneside: vises ikke i sitemap, llms.txt og søgemaskiner'),
       menu: z.string().optional().describe('Hovedmenupunkt der markeres som aktivt'),
       scale: z.enum(['standard', 'large']).default('standard').describe('Typografi: standard (44 px h2) eller large (48 px h2)'),
-      breadcrumbs: z.array(z.object({ label: z.string(), href: z.string().optional() })).optional(),
+      breadcrumbs: z.array(z.object({ label: z.string(), href: href.optional() })).optional(),
       blocks: z.array(
         z.discriminatedUnion('type', [
           hero, cards, tiles, band, categories, logos, cases, quote, caseBlock, caseList, features, productGroups, products,
@@ -353,7 +359,7 @@ const site = defineCollection({
     z.object({
       logo: image(),
       tagline: z.string(),
-      phone: z.object({ label: z.string(), href: z.string() }),
+      phone: z.object({ label: z.string(), href: href }),
       email: z.string(),
       menu: z.array(
         link.extend({
@@ -361,7 +367,7 @@ const site = defineCollection({
           intro: z.string().optional().describe('Kort tekst under overskriften i mega menuen'),
           children: z.array(link).optional().describe('Undersider i mega menuen (kun sider, der findes)'),
           cards: z
-            .array(z.object({ kicker: z.string(), title: z.string(), href: z.string(), image: z.object({ src: image(), alt: z.string(), position: z.string().optional() }) }))
+            .array(z.object({ kicker: z.string(), title: z.string(), href: href, image: z.object({ src: image(), alt: z.string(), position: z.string().optional() }) }))
             .optional()
             .describe('To billeder i højre side af mega menuen (4:5)'),
         }),
@@ -371,7 +377,7 @@ const site = defineCollection({
       locations: z.array(
         z.object({ name: z.string(), lines: z.array(z.string()), phone: z.string().optional(), email: z.string().optional() }),
       ),
-      legal: z.array(z.object({ label: z.string(), href: z.string().optional() })),
+      legal: z.array(z.object({ label: z.string(), href: href.optional() })),
       // SEO og GEO for hele sitet: navn, adresse til canonical og sitemap, standard-delingsbillede og virksomhedsoplysninger til strukturerede data.
       seo: z
         .object({
@@ -389,7 +395,7 @@ const site = defineCollection({
         .object({
           aktiv: z.boolean().default(false),
           tekst: z.string().optional().describe('Kort tekst, med **fed**, *kursiv* og [links](/side/)'),
-          link: z.object({ label: z.string().optional(), href: z.string().optional() }).optional(),
+          link: z.object({ label: z.string().optional(), href: href.optional() }).optional(),
           start: z.string().optional(),
           slut: z.string().optional(),
         })

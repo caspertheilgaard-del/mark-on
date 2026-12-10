@@ -5,6 +5,9 @@
  *     ind i samlingen med gruppe og rækkefølge. Sites gamle lister røres ikke; websitet bruger
  *     samlingen, så snart en gruppe har medarbejdere der.
  *   - Faste tekster: er globalen tom, får den telefon og mail fra src/content/faste-tekster.json.
+ * Og ved hvert build (sikkerhed):
+ *   - API-nøgler: kun brugeren med rollen Preview må have en (en nøgle omgår to-trins-login). Har en anden bruger
+ *     en nøgle (fx fra før reglen, eller sat direkte i databasen), fjernes den, og det skrives i build-loggen.
  * Netlify build hook kaldes ikke.
  */
 import fs from 'fs'
@@ -43,6 +46,19 @@ if (totalDocs === 0) {
   console.log(order ? `Medarbejdere: ${order / 10} personer kopieret fra Site.` : 'Medarbejdere: ingen personer i Site.')
 } else {
   console.log(`Medarbejdere: springes over (der er allerede ${totalDocs}).`)
+}
+
+// API-nøgler på andre end Preview: fjern dem (adgangen er også spærret i src/access og src/lib/toFaktor.ts).
+const medNoegle = await payload.db.find({
+  collection: 'users',
+  where: { and: [{ rolle: { not_equals: 'preview' } }, { or: [{ apiKeyIndex: { exists: true } }, { apiKey: { exists: true } }, { enableAPIKey: { equals: true } }] }] },
+  limit: 0,
+  pagination: false,
+})
+for (const u of medNoegle.docs as { id: number; email?: string; apiKeyIndex?: string | null; apiKey?: string | null; enableAPIKey?: boolean | null }[]) {
+  if (!u.apiKeyIndex && !u.apiKey && !u.enableAPIKey) continue
+  await payload.update({ collection: 'users', id: u.id, data: { apiKey: null, enableAPIKey: false } as never, overrideAccess: true, context: { skipBuildHook: true } })
+  console.log(`API-nøgle fjernet fra ${u.email ?? u.id} (kun rollen Preview må have en).`)
 }
 
 const tekster = await payload.findGlobal({ slug: 'faste-tekster', depth: 0, overrideAccess: true })

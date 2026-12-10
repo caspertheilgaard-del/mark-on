@@ -91,7 +91,12 @@ export function aktivitetPaaSamling(c: CollectionConfig): CollectionConfig {
   const samling = typeof c.labels?.singular === 'string' ? c.labels.singular : c.slug
   const afterChange: CollectionAfterChangeHook = async ({ doc, previousDoc, operation, req }) => {
     const h = handling(operation, doc, previousDoc, drafts, req)
-    const felter = operation === 'update' ? aendredeFelter(doc, previousDoc, map) : ''
+    let felter = operation === 'update' ? aendredeFelter(doc, previousDoc, map) : ''
+    // API-nøglen (Users.ts sætter flaget): kun at den er ændret, aldrig værdien.
+    if (c.auth && (req.context as Ctx)?.apiNoegleAendret) {
+      delete (req.context as Ctx).apiNoegleAendret
+      felter = [felter, 'API-nøgle ændret'].filter(Boolean).join(', ')
+    }
     // Login og "Husk mig" opdaterer brugeren (sessions, forsøg). Det er ikke en ændring.
     if (c.auth && operation === 'update' && !felter) return doc
     const w = hvem(req)

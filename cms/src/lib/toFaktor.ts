@@ -7,8 +7,11 @@ import { payloadTotp } from 'payload-totp'
  *  - Har brugeren slået det til, skal den 6-cifrede kode tastes efter adgangskoden. Indtil da giver sessionen
  *    ingen adgang til admin eller API'et (pluginet pakker alle samlingers og globalers access ind og har en
  *    egen login-strategi, der først gælder efter koden; et JWT eller en cookie alene er ikke nok).
- *  - KRAEV_2FA=1: brugere med rollen Admin skal slå det til. Indtil de har gjort det, sendes de til opsætningen
- *    og kan ikke bruge noget andet (se kraevForAdmin herunder og components/KraevToFaktor.tsx).
+ *  - KRAEV_2FA=1: alle brugere, der logger ind i admin (Admin og Redaktør, ikke Preview), skal slå det til. Indtil
+ *    de har gjort det, sendes de til opsætningen og kan ikke bruge noget andet (se kraevForAdmin herunder og
+ *    components/KraevToFaktor.tsx). Redaktører læser også henvendelser med persondata.
+ *  - API-nøgler giver adgang uden kode. Derfor gælder en nøgle kun for rollen Preview (kun læsning); en nøgle på
+ *    en anden bruger giver ingen adgang (apiNoegleUdenPreview), og Users.ts afviser at sætte den.
  *  - Nødadgangen (npm run nulstil-adgang) slår to-trins-login fra for brugeren.
  *
  * Websitet læser udgivet indhold uden login. Derfor er læsning af de offentlige samlinger ikke pakket ind
@@ -19,14 +22,21 @@ type Bruger = { id?: number | string; rolle?: string | null; hasTotp?: boolean; 
 
 export const kraev2fa = () => process.env.KRAEV_2FA === '1'
 
-/** Mangler en admin at slå to-trins-login til (når KRAEV_2FA=1)? Kun for rigtige logins (med en strategi), ikke CMS'ets egne job. */
+/** Logget ind med en API-nøgle, men ikke som Preview-brugeren: giver ingen adgang. */
+export const apiNoegleUdenPreview = (user: unknown) => {
+  const u = user as Bruger | null | undefined
+  return Boolean(u && u._strategy === 'api-key' && u.rolle !== 'preview')
+}
+
+/** Mangler brugeren at slå to-trins-login til (når KRAEV_2FA=1)? Alle roller undtagen Preview. Kun for rigtige logins (med en strategi), ikke CMS'ets egne job. */
 export const manglerOpsaetning = (user: Bruger | null | undefined) =>
-  Boolean(kraev2fa() && user && user.rolle === 'admin' && !user.hasTotp && user._strategy && user._strategy !== 'api-key')
+  Boolean(kraev2fa() && user && user.rolle !== 'preview' && !user.hasTotp && user._strategy && user._strategy !== 'api-key')
 
 /** Er brugeren logget helt ind: kode tastet (hvis slået til) og to-trins-login sat op (hvis det kræves)? */
 export function harFuldAdgang(req: Pick<PayloadRequest, 'user'>): boolean {
   const user = req.user as Bruger | null
   if (!user) return false
+  if (apiNoegleUdenPreview(user)) return false
   if (user.hasTotp && user._strategy && user._strategy !== 'totp' && user._strategy !== 'api-key') return false
   return !manglerOpsaetning(user)
 }
@@ -46,11 +56,12 @@ export const offentligLaesning = { totp: { disableAccessWrapper: { read: true } 
 const OPS_SAMLING = ['create', 'delete', 'read', 'readVersions', 'unlock', 'update'] as const
 const OPS_GLOBAL = ['read', 'readVersions', 'update'] as const
 
-/** KRAEV_2FA=1: en admin uden to-trins-login må kun læse sin egen bruger (til opsætningen). */
+/** KRAEV_2FA=1: en bruger uden to-trins-login må kun læse sin egen bruger (til opsætningen). En API-nøgle uden rollen Preview giver ingen adgang. */
 function kraevForAdmin(inner: Access | undefined, op: string, users: boolean): Access {
   return async (args) => {
     const user = args.req.user as Bruger | null
     if (manglerOpsaetning(user)) return users && op === 'read' ? { id: { equals: user!.id } } : false
+    if (apiNoegleUdenPreview(user)) return false
     return inner ? inner(args) : Boolean(user)
   }
 }
@@ -61,7 +72,7 @@ function pakInd<T extends CollectionConfig | GlobalConfig>(entity: T, ops: reado
   return { ...entity, access }
 }
 
-/** Pluginet (sidst i listen) + kravet for admins, når KRAEV_2FA=1. */
+/** Pluginet (sidst i listen) + kravet om to-trins-login, når KRAEV_2FA=1. */
 export function toFaktorPlugins(): ((config: Config) => Config)[] {
   const plugin = payloadTotp({ collection: 'users', forceSetup: false, totp: { issuer: 'MarkOn CMS' } })
   const kraev = (config: Config): Config => {

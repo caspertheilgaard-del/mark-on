@@ -6,7 +6,7 @@ import { kraev2fa, manglerOpsaetning } from '../lib/toFaktor'
 import { KraevToFaktorKlient } from './KraevToFaktorKlient'
 
 /*
- * KRAEV_2FA=1: en admin uden to-trins-login sendes til opsætningen (pluginets side /admin/setup-totp), før
+ * KRAEV_2FA=1: en bruger (Admin eller Redaktør) uden to-trins-login sendes til opsætningen (pluginets side /admin/setup-totp), før
  * noget andet i admin kan bruges. Adgangen til data er spærret i src/lib/toFaktor.ts (kraevForAdmin).
  * Stien kommer fra headeren x-pathname, som src/proxy.ts sætter.
  */
