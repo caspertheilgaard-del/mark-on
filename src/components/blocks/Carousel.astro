@@ -3,7 +3,7 @@
 // Pilene sidder ude i siderne, midt på billederne, så de er lette at se (ønske 26. nov. 2026).
 // Intet bevæger sig af sig selv. Pilene flytter ét kort; på touch kan man swipe.
 import Media from '../Media.astro';
-import { rich } from '../../lib/rich';
+import { rich, richText } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'carousel'> }
 const { block } = Astro.props;
@@ -16,7 +16,7 @@ const subH = block.subheadingLevel && block.subheadingLevel !== 'h3' ? 'h3' : un
 <section class="container sec" style="--pt:0px;--pb:136px" aria-roledescription="karrusel" aria-label={block.heading.replace(/\*\*/g, '')} data-carousel>
   <div class="text-col intro">
     <Main data-h={mainH} class="h2" set:html={rich(block.heading)} />
-    {block.body.map((p) => <p class="body-text">{p}</p>)}
+    {block.body.map((p) => <p class="body-text" set:html={richText(p)} />)}
   </div>
   <div class="stage">
     <ul class="track" data-track tabindex="0" aria-label="Kort i karrusellen">

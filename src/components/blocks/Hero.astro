@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import Media from '../Media.astro';
-import { rich } from '../../lib/rich';
+import { rich, richText } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'hero'> }
 const { block } = Astro.props;
@@ -18,7 +18,7 @@ const ratio = { portrait: '3 / 4', tall: '4 / 5', circle: '1 / 1' } as const;
   <div class="text">
     {block.eyebrow && <p class="kicker eyebrow">{block.eyebrow}</p>}
     <Main data-h={mainH} class="h1" set:html={rich(block.heading)} />
-    {block.body.map((p) => <p class="lead">{p}</p>)}
+    {block.body.map((p) => <p class="lead" set:html={richText(p)} />)}
     {block.stats && (
       <dl class="stats">
         {block.stats.map((s) => <div><dt>{s.value}</dt><dd>{s.label}</dd></div>)}

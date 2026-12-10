@@ -301,6 +301,21 @@ const sider = defineCollection({
       items: z.array(z.object({ title: z.string(), text: z.string(), href: z.string(), primary: z.boolean().default(false) })),
     });
 
+    // Længere tekst (fx juridiske sider): overskrift og afsnit, der er brødtekst, mellemoverskrift eller punktliste.
+    const text = z.object({
+      type: z.literal('text'), ...common,
+      heading: z.string().optional(),
+      items: z
+        .array(
+          z.object({
+            kind: z.enum(['text', 'subheading', 'list']).default('text'),
+            text: z.string().optional(),
+            points: z.array(z.string()).default([]),
+          }),
+        )
+        .default([]),
+    });
+
     return z.object({
       url: z.string().describe('Sidens adresse, fx /firmajulegaver/'),
       seo: z.object({
@@ -323,7 +338,7 @@ const sider = defineCollection({
         z.discriminatedUnion('type', [
           hero, cards, tiles, band, categories, logos, cases, quote, caseBlock, caseList, features, productGroups, products,
           split, values, team, staff, info, quoteForm, locations, product, faq, next,
-          carousel,
+          carousel, text,
         ]),
       ),
     });

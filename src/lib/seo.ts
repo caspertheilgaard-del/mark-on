@@ -1,6 +1,7 @@
 import { getImage } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import type { ImageMetadata } from 'astro';
+import { plainText } from './rich';
 
 /*
  * SEO og GEO: absolutte adresser, delingsbillede og strukturerede data (JSON-LD).
@@ -13,13 +14,16 @@ type Site = CollectionEntry<'site'>['data'];
 /** Er dette et preview-build med kladder (markon-preview)? */
 export const isPreview = process.env.PAYLOAD_DRAFTS === 'true';
 
-const plain = (s = '') => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+const plain = plainText;
 
 export const siteUrl = (site: Site) => site.seo.siteUrl.replace(/\/$/, '');
 export const abs = (site: Site, path: string) => new URL(path, `${siteUrl(site)}/`).href;
 
-/** Skal siden skjules for søgemaskiner, sitemap og llms.txt? (noindex eller kampagneside) */
-export const isHidden = (page: Page) => Boolean(page.seo.noindex || page.kampagne);
+/** Adressen på den redigerbare 404-side i CMS'et. Den bliver til dist/404.html (src/pages/404.astro). */
+export const NOT_FOUND_URL = '/404/';
+
+/** Skal siden skjules for søgemaskiner, sitemap og llms.txt? (noindex, kampagneside eller 404-siden) */
+export const isHidden = (page: Page) => Boolean(page.seo.noindex || page.kampagne || page.url === NOT_FOUND_URL);
 
 /** Toppens første billede bruges som delingsbillede, hvis siden ikke har sit eget. */
 function heroImage(page: Page): ImageMetadata | undefined {

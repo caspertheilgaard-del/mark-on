@@ -3,9 +3,11 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Blocks from '../components/Blocks.astro';
+import { NOT_FOUND_URL } from '../lib/seo';
 
 export async function getStaticPaths() {
-  const pages = await getCollection('sider');
+  // 404-siden fra CMS'et bliver til 404.html (src/pages/404.astro), ikke /404/.
+  const pages = (await getCollection('sider')).filter((p) => p.data.url !== NOT_FOUND_URL);
   return pages.map((page) => ({
     params: { slug: page.data.url.replace(/^\/|\/$/g, '') || undefined },
     props: { page: page.data },

@@ -1,0 +1,38 @@
+---
+// Længere tekst, fx juridiske sider (privatlivspolitik, handelsbetingelser): én venstrestillet kolonne (max ca. 720 px).
+// Afsnittene er brødtekst, mellemoverskrifter eller punktlister. Brødtekst og punkter kan have **fed**, *kursiv* og [links](/side/).
+import { rich, richText } from '../../lib/rich';
+import type { BlockOf } from '../../lib/types';
+interface Props { block: BlockOf<'text'> }
+const { block } = Astro.props;
+// Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
+const Main = block.headingLevel ?? 'h2';
+const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefined;
+const Sub = block.subheadingLevel ?? 'h3';
+const subH = block.subheadingLevel && block.subheadingLevel !== 'h3' ? 'h3' : undefined;
+---
+<section class="container sec" style="--pt:0px;--pb:128px">
+  <div class="text-col tekst">
+    {block.heading && <Main data-h={mainH} class="h2" set:html={rich(block.heading)} />}
+    {block.items.map((item) =>
+      item.kind === 'subheading' ? (
+        item.text && <Sub data-h={subH} class="sub" set:html={rich(item.text)} />
+      ) : item.kind === 'list' ? (
+        item.points.length > 0 && <ul class="punkter">{item.points.map((p) => <li set:html={richText(p)} />)}</ul>
+      ) : (
+        item.text && <p class="body-text" set:html={richText(item.text)} />
+      ),
+    )}
+  </div>
+</section>
+
+<style>
+  .tekst > :first-child { margin-top: 0; }
+  .sub { margin: 40px 0 0; font-size: 22px; line-height: 1.3; font-weight: 300; color: var(--c-red); }
+  .sub :global(b) { font-weight: 700; }
+  .punkter { margin: 16px 0 0; padding-left: 22px; font-size: var(--fs-body); line-height: var(--lh-body); }
+  .punkter li + li { margin-top: 8px; }
+  .punkter li::marker { color: var(--c-rose); }
+  .tekst :global(a) { text-decoration: underline; text-underline-offset: 3px; }
+  .tekst :global(i) { font-style: italic; }
+</style>

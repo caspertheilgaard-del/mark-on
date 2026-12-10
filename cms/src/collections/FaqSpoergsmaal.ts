@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isLoggedIn } from '../access'
-import { lines } from '../fields/helpers'
+import { richLines } from '../fields/helpers'
 import { buildOnChange, buildOnDeleteAlways } from '../hooks/netlifyBuild'
 
 /*
@@ -21,7 +21,7 @@ export const FaqSpoergsmaal: CollectionConfig = {
   hooks: { afterChange: [buildOnChange], afterDelete: [buildOnDeleteAlways] },
   fields: [
     { name: 'question', label: 'Spørgsmål', type: 'text', required: true },
-    { ...lines('answer', 'Svar', 'Ét eller flere korte afsnit.'), minRows: 1, required: true },
+    { ...richLines('answer', 'Svar', 'Ét eller flere korte afsnit.'), minRows: 1, required: true },
     {
       name: 'emne',
       label: 'Emne',

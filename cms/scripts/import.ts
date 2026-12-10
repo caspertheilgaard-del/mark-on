@@ -6,7 +6,7 @@
  *   - medarbejderne i site.json              -> samlingen "medarbejdere" (Site beholder kun grupperne)
  *   - cases i Case-gitteret på /inspiration/ -> samlingen "cases" (gitteret vælger dem derfra)
  *   - src/content/faste-tekster.json         -> globalen "faste-tekster"
- *   - to sideskabeloner med pladsholdere      -> samlingen "sideskabeloner"
+ *   - tre sideskabeloner med pladsholdere     -> samlingen "sideskabeloner" (Firmagaveside, Produktside, Juridisk side)
  * Kør fra cms/:  npm run import
  * Netlify-buildet kører `npm run import:foerste-gang`, som kun importerer, når der ingen sider er.
  * Scriptet kan køres igen: det sletter først sider og medier og importerer forfra.
@@ -173,6 +173,33 @@ for (const t of SKABELONER) {
     overrideAccess: true,
   })
 }
+// Juridisk side (privatlivspolitik, handelsbetingelser): kun pladsholdere, ingen tekst opfundet.
+await payload.create({
+  collection: 'sideskabeloner',
+  data: {
+    navn: 'Juridisk side',
+    beskrivelse: 'Til privatlivspolitik, handelsbetingelser, cookies og lignende: en top og en lang tekst med mellemoverskrifter og punktlister. Teksten skal komme fra MarkOn.',
+    blocks: [
+      { blockType: 'hero', variant: 'standard', heading: '[TITEL] **[NØGLEORD]**', body: [{ linje: '[KORT INDLEDNING: hvad teksten handler om, og hvornår den sidst er opdateret]' }] },
+      {
+        blockType: 'text',
+        items: [
+          { kind: 'subheading', text: '[MELLEMOVERSKRIFT]' },
+          { kind: 'text', text: '[BRØDTEKST: 2-4 korte sætninger]' },
+          { kind: 'list', points: [{ linje: '[PUNKT]' }, { linje: '[PUNKT]' }] },
+          { kind: 'subheading', text: '[MELLEMOVERSKRIFT]' },
+          { kind: 'text', text: '[BRØDTEKST]' },
+          { kind: 'subheading', text: 'Kontakt' },
+          { kind: 'text', text: '[BRØDTEKST: hvem man kan skrive til. Link til [Kontakt](/kontakt/)]' },
+        ],
+      },
+    ],
+    _status: 'published',
+  } as never,
+  draft: false,
+  context,
+  overrideAccess: true,
+})
 for (const file of files) {
   const json = JSON.parse(fs.readFileSync(path.join(SIDER_DIR, file), 'utf8')) as Record<string, Json>
   const slug = file.replace(/\.json$/, '')
@@ -184,13 +211,45 @@ for (const file of files) {
   const titel = crumbs.at(-1)?.label ?? (slug === 'forside' ? 'Forside' : seoTitle || slug)
   await payload.create({
     collection: 'sider',
-    data: { ...data, titel, slug, _status: 'published' } as never,
+    // Eksisterende sider beholder deres brødkrummer; oversiderne sættes bagefter.
+    data: { ...data, titel, slug, autoBrodkrummer: false, _status: 'published' } as never,
     draft: false,
     context,
     overrideAccess: true,
   })
   console.log(`Side: ${String(json.url).padEnd(40)} ${(json.blocks as Json[]).length} sektioner`)
 }
+
+// ---------- Sidetræ ----------
+// En side under en anden URL (/firmagaver/kundegaver/ under /firmagaver/) får den som overside. Brødkrummerne laves
+// automatisk, kun hvis det giver præcis de samme som i dag. Bagefter tjekkes URL og brødkrummer for alle sider.
+type Crumb = { label: string; href?: string }
+const crumbsKey = (c: { label?: string | null; href?: string | null }[] | null | undefined) =>
+  JSON.stringify((c ?? []).map((x) => [x.label ?? '', x.href ?? null]))
+const fileByUrl = new Map(files.map((f) => {
+  const j = JSON.parse(fs.readFileSync(path.join(SIDER_DIR, f), 'utf8')) as { url: string; breadcrumbs?: Crumb[] }
+  return [j.url, j] as const
+}))
+type PageDoc = { id: number | string; url: string; titel: string; breadcrumbs?: Crumb[] | null }
+const imported = (await payload.find({ collection: 'sider', limit: 0, depth: 0, overrideAccess: true, pagination: false })).docs as unknown as PageDoc[]
+const byUrl = new Map(imported.map((d) => [d.url, d]))
+let withParent = 0
+for (const doc of imported) {
+  const parts = doc.url.split('/').filter(Boolean)
+  if (parts.length < 2) continue
+  const parent = byUrl.get(`/${parts.slice(0, -1).join('/')}/`)
+  if (!parent) continue
+  const expected = [{ label: 'Forside', href: '/' }, { label: parent.titel, href: parent.url }, { label: doc.titel }]
+  const auto = crumbsKey(expected) === crumbsKey(fileByUrl.get(doc.url)?.breadcrumbs)
+  await payload.update({ collection: 'sider', id: doc.id, data: { overside: parent.id, autoBrodkrummer: auto } as never, draft: false, context, overrideAccess: true })
+  withParent++
+}
+const after = (await payload.find({ collection: 'sider', limit: 0, depth: 0, overrideAccess: true, pagination: false })).docs as unknown as PageDoc[]
+const unchanged = after.filter((d) => {
+  const j = [...fileByUrl.values()].find((x) => x.url === d.url)
+  return j && crumbsKey(j.breadcrumbs) === crumbsKey(d.breadcrumbs)
+}).length
+console.log(`Sidetræ: ${withParent} sider har fået en overside`)
 
 // ---------- Medarbejdere ----------
 // Personerne flyttes til samlingen; Site beholder grupperne (navn og rækkefølge).
@@ -227,7 +286,8 @@ const rows = [
   ['Medarbejdere', peopleInFiles, await count('medarbejdere')],
   ['Cases', casesInFiles, await count('cases')],
   ['Faste tekster', tekster.length, fasteTekster],
-  ['Sideskabeloner', SKABELONER.length, await count('sideskabeloner')],
+  ['Sideskabeloner', SKABELONER.length + 1, await count('sideskabeloner')],
+  ['URL og brødkrummer', files.length, unchanged],
 ]
 console.log('\nOptælling            i filerne   i Payload')
 for (const [label, a, b] of rows) console.log(`${String(label).padEnd(24)}${String(a).padStart(6)}${String(b).padStart(12)}  ${a === b ? 'OK' : 'AFVIGER'}`)

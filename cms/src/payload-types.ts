@@ -147,9 +147,12 @@ export interface UserAuthOperations {
  */
 export interface Sider {
   id: number;
+  /**
+   * Bruges også i automatiske brødkrummer og i listen, når man vælger en side til et link.
+   */
   titel: string;
   /**
-   * Fx /firmajulegaver/. Rettes selv til små bogstaver og "/" før og efter, når du gemmer.
+   * Fx /firmajulegaver/. Rettes selv til små bogstaver og "/" før og efter, når du gemmer. Med en overside skriver du kun det sidste led (fx kundegaver). Ændrer du URL'en på en udgivet side, laves en viderestilling, og links rettes, når du offentliggør.
    */
   url: string;
   /**
@@ -195,9 +198,15 @@ export interface Sider {
   };
   menu?: string | null;
   scale?: ('standard' | 'large') | null;
+  /**
+   * Laves automatisk, når "Lav brødkrummer automatisk" er slået til i højre side (så overskrives det, der står her). Den sidste (siden selv) har intet link.
+   */
   breadcrumbs?:
     | {
         label: string;
+        /**
+         * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+         */
         href?: string | null;
         id?: string | null;
       }[]
@@ -221,6 +230,9 @@ export interface Sider {
             ctas?:
               | {
                   label: string;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href: string;
                   id?: string | null;
                 }[]
@@ -363,7 +375,7 @@ export interface Sider {
                   link?: {
                     label?: string | null;
                     /**
-                     * Fx /kontakt/, tel:+4586198686 eller #
+                     * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                      */
                     href?: string | null;
                   };
@@ -386,7 +398,7 @@ export interface Sider {
             link?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
@@ -405,6 +417,9 @@ export interface Sider {
                   position?: string | null;
                   title?: string | null;
                   text?: string | null;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   linkLabel?: string | null;
                   id?: string | null;
@@ -437,6 +452,9 @@ export interface Sider {
             tiles: {
               title: string;
               text?: string | null;
+              /**
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+               */
               href?: string | null;
               linkLabel?: string | null;
               image?: {
@@ -506,6 +524,9 @@ export interface Sider {
             links?:
               | {
                   label: string;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href: string;
                   id?: string | null;
                 }[]
@@ -513,14 +534,14 @@ export interface Sider {
             cta?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
             link?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
@@ -541,10 +562,16 @@ export interface Sider {
             text: string;
             items: {
               title: string;
+              /**
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+               */
               href: string;
               text: string;
               links: {
                 label: string;
+                /**
+                 * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                 */
                 href: string;
                 id?: string | null;
               }[];
@@ -571,6 +598,9 @@ export interface Sider {
               | {
                   kicker: string;
                   title: string;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href: string;
                   id?: string | null;
                 }[]
@@ -610,7 +640,7 @@ export interface Sider {
             link: {
               label: string;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href: string;
             };
@@ -625,6 +655,9 @@ export interface Sider {
               | {
                   title?: string | null;
                   text?: string | null;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   image?: {
                     src?: (number | null) | Medier;
@@ -674,6 +707,9 @@ export interface Sider {
              */
             fraSamling?: (number | null) | Case;
             title?: string | null;
+            /**
+             * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+             */
             href?: string | null;
             linkLabel?: string | null;
             image?: {
@@ -714,6 +750,9 @@ export interface Sider {
                    * Kort tekst, der toner frem på billedet (på touch under linjen)
                    */
                   hoverText?: string | null;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   linkLabel?: string | null;
                   image?: {
@@ -841,6 +880,9 @@ export interface Sider {
                   title?: string | null;
                   text?: string | null;
                   meta?: string | null;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   linkLabel?: string | null;
                   id?: string | null;
@@ -936,7 +978,7 @@ export interface Sider {
                   link?: {
                     label?: string | null;
                     /**
-                     * Fx /kontakt/, tel:+4586198686 eller #
+                     * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                      */
                     href?: string | null;
                   };
@@ -989,13 +1031,16 @@ export interface Sider {
               cta?: {
                 label?: string | null;
                 /**
-                 * Fx /kontakt/, tel:+4586198686 eller #
+                 * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                  */
                 href?: string | null;
               };
               links?:
                 | {
                     label: string;
+                    /**
+                     * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                     */
                     href: string;
                     id?: string | null;
                   }[]
@@ -1038,6 +1083,9 @@ export interface Sider {
                   icon: 'phone' | 'mail';
                   label: string;
                   value: string;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href: string;
                   id?: string | null;
                 }[]
@@ -1078,6 +1126,9 @@ export interface Sider {
             card: {
               kicker: string;
               title: string;
+              /**
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+               */
               href: string;
             };
             /**
@@ -1137,14 +1188,14 @@ export interface Sider {
             cta?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
             link?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
@@ -1190,6 +1241,9 @@ export interface Sider {
             items: {
               title: string;
               text: string;
+              /**
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+               */
               href: string;
               primary?: boolean | null;
               id?: string | null;
@@ -1239,6 +1293,9 @@ export interface Sider {
                     background?: ('sand' | 'white') | null;
                     position?: string | null;
                   };
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   linkLabel?: string | null;
                   id?: string | null;
@@ -1247,7 +1304,7 @@ export interface Sider {
             cta?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
@@ -1269,6 +1326,43 @@ export interface Sider {
           }
         | {
             /**
+             * Valgfri.
+             */
+            heading?: string | null;
+            /**
+             * Brødtekst, mellemoverskrifter og punktlister i den rækkefølge, de skal stå.
+             */
+            items?:
+              | {
+                  kind?: ('text' | 'subheading' | 'list') | null;
+                  text?: string | null;
+                  points?:
+                    | {
+                        linje?: string | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Tom = H3. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'text';
+          }
+        | {
+            /**
              * Vælg en sektion fra Indhold → Genbrugelige sektioner. Den vises her, som den står der. Ret den der, så følger alle sider, der bruger den, med.
              */
             sektion: number | GenbrugeligeSektioner;
@@ -1278,6 +1372,18 @@ export interface Sider {
           }
       )[]
     | null;
+  /**
+   * Valgfri. Siden ligger under oversiden: URL'en bliver oversidens URL + sidens sidste led (fx /firmagaver/ + kundegaver). Skifter oversiden URL, følger denne side med.
+   */
+  overside?: (number | null) | Sider;
+  /**
+   * Forside › oversiderne › denne side, med sidernes titler. Slå fra for at skrive brødkrummerne selv.
+   */
+  autoBrodkrummer?: boolean | null;
+  /**
+   * Hvad CMS'et rettede, sidst siden blev udgivet med en ny URL.
+   */
+  flytteLog?: string | null;
   /**
    * Fx på produktsider. En produktliste (Karrusel eller Produkter), der viser et tag, viser siden, når den er udgivet. Tags: Indhold → Tags.
    */
@@ -1300,6 +1406,7 @@ export interface Medier {
    * Beskriv billedet for dem, der ikke kan se det. Kan tilpasses, hvor billedet bruges.
    */
   alt: string;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1340,6 +1447,9 @@ export interface Sideskabeloner {
             ctas?:
               | {
                   label: string;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href: string;
                   id?: string | null;
                 }[]
@@ -1482,7 +1592,7 @@ export interface Sideskabeloner {
                   link?: {
                     label?: string | null;
                     /**
-                     * Fx /kontakt/, tel:+4586198686 eller #
+                     * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                      */
                     href?: string | null;
                   };
@@ -1505,7 +1615,7 @@ export interface Sideskabeloner {
             link?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
@@ -1524,6 +1634,9 @@ export interface Sideskabeloner {
                   position?: string | null;
                   title?: string | null;
                   text?: string | null;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   linkLabel?: string | null;
                   id?: string | null;
@@ -1556,6 +1669,9 @@ export interface Sideskabeloner {
             tiles: {
               title: string;
               text?: string | null;
+              /**
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+               */
               href?: string | null;
               linkLabel?: string | null;
               image?: {
@@ -1625,6 +1741,9 @@ export interface Sideskabeloner {
             links?:
               | {
                   label: string;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href: string;
                   id?: string | null;
                 }[]
@@ -1632,14 +1751,14 @@ export interface Sideskabeloner {
             cta?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
             link?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
@@ -1660,10 +1779,16 @@ export interface Sideskabeloner {
             text: string;
             items: {
               title: string;
+              /**
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+               */
               href: string;
               text: string;
               links: {
                 label: string;
+                /**
+                 * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                 */
                 href: string;
                 id?: string | null;
               }[];
@@ -1690,6 +1815,9 @@ export interface Sideskabeloner {
               | {
                   kicker: string;
                   title: string;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href: string;
                   id?: string | null;
                 }[]
@@ -1729,7 +1857,7 @@ export interface Sideskabeloner {
             link: {
               label: string;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href: string;
             };
@@ -1744,6 +1872,9 @@ export interface Sideskabeloner {
               | {
                   title?: string | null;
                   text?: string | null;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   image?: {
                     src?: (number | null) | Medier;
@@ -1793,6 +1924,9 @@ export interface Sideskabeloner {
              */
             fraSamling?: (number | null) | Case;
             title?: string | null;
+            /**
+             * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+             */
             href?: string | null;
             linkLabel?: string | null;
             image?: {
@@ -1833,6 +1967,9 @@ export interface Sideskabeloner {
                    * Kort tekst, der toner frem på billedet (på touch under linjen)
                    */
                   hoverText?: string | null;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   linkLabel?: string | null;
                   image?: {
@@ -1960,6 +2097,9 @@ export interface Sideskabeloner {
                   title?: string | null;
                   text?: string | null;
                   meta?: string | null;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   linkLabel?: string | null;
                   id?: string | null;
@@ -2055,7 +2195,7 @@ export interface Sideskabeloner {
                   link?: {
                     label?: string | null;
                     /**
-                     * Fx /kontakt/, tel:+4586198686 eller #
+                     * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                      */
                     href?: string | null;
                   };
@@ -2108,13 +2248,16 @@ export interface Sideskabeloner {
               cta?: {
                 label?: string | null;
                 /**
-                 * Fx /kontakt/, tel:+4586198686 eller #
+                 * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                  */
                 href?: string | null;
               };
               links?:
                 | {
                     label: string;
+                    /**
+                     * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                     */
                     href: string;
                     id?: string | null;
                   }[]
@@ -2157,6 +2300,9 @@ export interface Sideskabeloner {
                   icon: 'phone' | 'mail';
                   label: string;
                   value: string;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href: string;
                   id?: string | null;
                 }[]
@@ -2197,6 +2343,9 @@ export interface Sideskabeloner {
             card: {
               kicker: string;
               title: string;
+              /**
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+               */
               href: string;
             };
             /**
@@ -2256,14 +2405,14 @@ export interface Sideskabeloner {
             cta?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
             link?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
@@ -2309,6 +2458,9 @@ export interface Sideskabeloner {
             items: {
               title: string;
               text: string;
+              /**
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+               */
               href: string;
               primary?: boolean | null;
               id?: string | null;
@@ -2358,6 +2510,9 @@ export interface Sideskabeloner {
                     background?: ('sand' | 'white') | null;
                     position?: string | null;
                   };
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   linkLabel?: string | null;
                   id?: string | null;
@@ -2366,7 +2521,7 @@ export interface Sideskabeloner {
             cta?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
@@ -2385,6 +2540,43 @@ export interface Sideskabeloner {
             id?: string | null;
             blockName?: string | null;
             blockType: 'carousel';
+          }
+        | {
+            /**
+             * Valgfri.
+             */
+            heading?: string | null;
+            /**
+             * Brødtekst, mellemoverskrifter og punktlister i den rækkefølge, de skal stå.
+             */
+            items?:
+              | {
+                  kind?: ('text' | 'subheading' | 'list') | null;
+                  text?: string | null;
+                  points?:
+                    | {
+                        linje?: string | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Tom = H3. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'text';
           }
         | {
             /**
@@ -2423,7 +2615,7 @@ export interface Case {
    */
   text?: string | null;
   /**
-   * Fx /inspiration/bech-bruun/. Tom = intet link (# i mosaikken).
+   * Vælg casens side, fx /inspiration/bech-bruun/. Tom = intet link (# i mosaikken).
    */
   href?: string | null;
   linkLabel?: string | null;
@@ -2554,6 +2746,9 @@ export interface GenbrugeligeSektioner {
             ctas?:
               | {
                   label: string;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href: string;
                   id?: string | null;
                 }[]
@@ -2696,7 +2891,7 @@ export interface GenbrugeligeSektioner {
                   link?: {
                     label?: string | null;
                     /**
-                     * Fx /kontakt/, tel:+4586198686 eller #
+                     * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                      */
                     href?: string | null;
                   };
@@ -2719,7 +2914,7 @@ export interface GenbrugeligeSektioner {
             link?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
@@ -2738,6 +2933,9 @@ export interface GenbrugeligeSektioner {
                   position?: string | null;
                   title?: string | null;
                   text?: string | null;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   linkLabel?: string | null;
                   id?: string | null;
@@ -2770,6 +2968,9 @@ export interface GenbrugeligeSektioner {
             tiles: {
               title: string;
               text?: string | null;
+              /**
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+               */
               href?: string | null;
               linkLabel?: string | null;
               image?: {
@@ -2839,6 +3040,9 @@ export interface GenbrugeligeSektioner {
             links?:
               | {
                   label: string;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href: string;
                   id?: string | null;
                 }[]
@@ -2846,14 +3050,14 @@ export interface GenbrugeligeSektioner {
             cta?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
             link?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
@@ -2874,10 +3078,16 @@ export interface GenbrugeligeSektioner {
             text: string;
             items: {
               title: string;
+              /**
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+               */
               href: string;
               text: string;
               links: {
                 label: string;
+                /**
+                 * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                 */
                 href: string;
                 id?: string | null;
               }[];
@@ -2904,6 +3114,9 @@ export interface GenbrugeligeSektioner {
               | {
                   kicker: string;
                   title: string;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href: string;
                   id?: string | null;
                 }[]
@@ -2943,7 +3156,7 @@ export interface GenbrugeligeSektioner {
             link: {
               label: string;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href: string;
             };
@@ -2958,6 +3171,9 @@ export interface GenbrugeligeSektioner {
               | {
                   title?: string | null;
                   text?: string | null;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   image?: {
                     src?: (number | null) | Medier;
@@ -3007,6 +3223,9 @@ export interface GenbrugeligeSektioner {
              */
             fraSamling?: (number | null) | Case;
             title?: string | null;
+            /**
+             * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+             */
             href?: string | null;
             linkLabel?: string | null;
             image?: {
@@ -3047,6 +3266,9 @@ export interface GenbrugeligeSektioner {
                    * Kort tekst, der toner frem på billedet (på touch under linjen)
                    */
                   hoverText?: string | null;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   linkLabel?: string | null;
                   image?: {
@@ -3174,6 +3396,9 @@ export interface GenbrugeligeSektioner {
                   title?: string | null;
                   text?: string | null;
                   meta?: string | null;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   linkLabel?: string | null;
                   id?: string | null;
@@ -3269,7 +3494,7 @@ export interface GenbrugeligeSektioner {
                   link?: {
                     label?: string | null;
                     /**
-                     * Fx /kontakt/, tel:+4586198686 eller #
+                     * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                      */
                     href?: string | null;
                   };
@@ -3322,13 +3547,16 @@ export interface GenbrugeligeSektioner {
               cta?: {
                 label?: string | null;
                 /**
-                 * Fx /kontakt/, tel:+4586198686 eller #
+                 * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                  */
                 href?: string | null;
               };
               links?:
                 | {
                     label: string;
+                    /**
+                     * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                     */
                     href: string;
                     id?: string | null;
                   }[]
@@ -3371,6 +3599,9 @@ export interface GenbrugeligeSektioner {
                   icon: 'phone' | 'mail';
                   label: string;
                   value: string;
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href: string;
                   id?: string | null;
                 }[]
@@ -3411,6 +3642,9 @@ export interface GenbrugeligeSektioner {
             card: {
               kicker: string;
               title: string;
+              /**
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+               */
               href: string;
             };
             /**
@@ -3470,14 +3704,14 @@ export interface GenbrugeligeSektioner {
             cta?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
             link?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
@@ -3523,6 +3757,9 @@ export interface GenbrugeligeSektioner {
             items: {
               title: string;
               text: string;
+              /**
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+               */
               href: string;
               primary?: boolean | null;
               id?: string | null;
@@ -3572,6 +3809,9 @@ export interface GenbrugeligeSektioner {
                     background?: ('sand' | 'white') | null;
                     position?: string | null;
                   };
+                  /**
+                   * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+                   */
                   href?: string | null;
                   linkLabel?: string | null;
                   id?: string | null;
@@ -3580,7 +3820,7 @@ export interface GenbrugeligeSektioner {
             cta?: {
               label?: string | null;
               /**
-               * Fx /kontakt/, tel:+4586198686 eller #
+               * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
                */
               href?: string | null;
             };
@@ -3599,6 +3839,43 @@ export interface GenbrugeligeSektioner {
             id?: string | null;
             blockName?: string | null;
             blockType: 'carousel';
+          }
+        | {
+            /**
+             * Valgfri.
+             */
+            heading?: string | null;
+            /**
+             * Brødtekst, mellemoverskrifter og punktlister i den rækkefølge, de skal stå.
+             */
+            items?:
+              | {
+                  kind?: ('text' | 'subheading' | 'list') | null;
+                  text?: string | null;
+                  points?:
+                    | {
+                        linje?: string | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Tom = H2. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Tom = H3. Ændrer kun niveauet for overskrifterne i kort, punkter og spørgsmål i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
+             */
+            subheadingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
+            /**
+             * Sektionen vises ikke på de valgte skærme. Mobil er under 641 px, tablet 641-1100 px.
+             */
+            hideOn?: ('mobile' | 'tablet')[] | null;
+            id?: string | null;
+            blockName?: string | null;
+            blockType: 'text';
           }
       )[]
     | null;
@@ -4619,6 +4896,29 @@ export interface SiderSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        text?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    kind?: T;
+                    text?: T;
+                    points?:
+                      | T
+                      | {
+                          linje?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              headingLevel?: T;
+              subheadingLevel?: T;
+              hideOn?: T;
+              id?: T;
+              blockName?: T;
+            };
         genbrugelig?:
           | T
           | {
@@ -4627,6 +4927,9 @@ export interface SiderSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
+  overside?: T;
+  autoBrodkrummer?: T;
+  flytteLog?: T;
   tags?: T;
   kampagne?: T;
   updatedAt?: T;
@@ -4639,6 +4942,7 @@ export interface SiderSelect<T extends boolean = true> {
  */
 export interface MedierSelect<T extends boolean = true> {
   alt?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -5469,6 +5773,29 @@ export interface GenbrugeligeSektionerSelect<T extends boolean = true> {
                 | {
                     label?: T;
                     href?: T;
+                  };
+              headingLevel?: T;
+              subheadingLevel?: T;
+              hideOn?: T;
+              id?: T;
+              blockName?: T;
+            };
+        text?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    kind?: T;
+                    text?: T;
+                    points?:
+                      | T
+                      | {
+                          linje?: T;
+                          id?: T;
+                        };
+                    id?: T;
                   };
               headingLevel?: T;
               subheadingLevel?: T;
@@ -6307,6 +6634,29 @@ export interface SideskabelonerSelect<T extends boolean = true> {
               id?: T;
               blockName?: T;
             };
+        text?:
+          | T
+          | {
+              heading?: T;
+              items?:
+                | T
+                | {
+                    kind?: T;
+                    text?: T;
+                    points?:
+                      | T
+                      | {
+                          linje?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              headingLevel?: T;
+              subheadingLevel?: T;
+              hideOn?: T;
+              id?: T;
+              blockName?: T;
+            };
         genbrugelig?:
           | T
           | {
@@ -6481,7 +6831,7 @@ export interface Site {
   phone: {
     label: string;
     /**
-     * Fx /kontakt/, tel:+4586198686 eller #
+     * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
      */
     href: string;
   };
@@ -6489,12 +6839,15 @@ export interface Site {
   cta: {
     label: string;
     /**
-     * Fx /kontakt/, tel:+4586198686 eller #
+     * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
      */
     href: string;
   };
   menu: {
     label: string;
+    /**
+     * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+     */
     href: string;
     allLabel?: string | null;
     intro?: string | null;
@@ -6504,6 +6857,9 @@ export interface Site {
     children?:
       | {
           label: string;
+          /**
+           * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+           */
           href: string;
           id?: string | null;
         }[]
@@ -6512,6 +6868,9 @@ export interface Site {
       | {
           kicker: string;
           title: string;
+          /**
+           * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+           */
           href: string;
           image: {
             src: number | Medier;
@@ -6525,6 +6884,9 @@ export interface Site {
   megaLinks?:
     | {
         label: string;
+        /**
+         * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+         */
         href: string;
         id?: string | null;
       }[]
@@ -6541,6 +6903,9 @@ export interface Site {
   }[];
   legal: {
     label: string;
+    /**
+     * Vælg en side, eller skriv fx https://…, tel:+4586198686, mailto:… eller #.
+     */
     href?: string | null;
     id?: string | null;
   }[];

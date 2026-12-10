@@ -34,6 +34,7 @@ export const DEFAULT_LEVELS: Record<string, { heading?: Level; sub?: Level }> = 
   faq: { heading: 'h2', sub: 'h3' },
   next: { heading: 'h2' },
   carousel: { heading: 'h2', sub: 'h3' },
+  text: { heading: 'h2', sub: 'h3' },
 }
 
 export type BlockLike = {

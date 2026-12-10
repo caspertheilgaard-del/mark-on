@@ -1,4 +1,5 @@
 import type { ArrayField, Field, GroupField, UploadField } from 'payload'
+import { formateret, hrefField } from './links'
 
 /*
  * Feltnavnene følger zod-skemaet i src/content.config.ts (Astro), så indholdet kan gå
@@ -15,7 +16,7 @@ export const link = (name: string, label: string, extra: Partial<GroupField> = {
   type: 'group',
   fields: [
     { name: 'label', label: 'Tekst', type: 'text' },
-    { name: 'href', label: 'Link', type: 'text', admin: { description: 'Fx /kontakt/, tel:+4586198686 eller #' } },
+    hrefField(),
   ],
   ...extra,
 })
@@ -26,18 +27,29 @@ export const links = (name: string, label: string): ArrayField => ({
   type: 'array',
   fields: [
     { name: 'label', label: 'Tekst', type: 'text' },
-    { name: 'href', label: 'Link', type: 'text' },
+    hrefField(),
   ],
 })
 
-export const lines = (name: string, label: string, description?: string): ArrayField => ({
-  name,
-  label,
-  type: 'array',
-  labels: { singular: 'Afsnit', plural: 'Afsnit' },
-  admin: description ? { description } : undefined,
-  fields: [{ name: 'linje', label: 'Tekst', type: 'textarea' }],
-})
+/** En liste af tekster. `rich`: websitet formaterer teksten (**fed**, *kursiv*, [links](/side/)), så feltet får knapperne. */
+export const lines = (name: string, label: string, description?: string, opts: { rich?: boolean } = {}): ArrayField => {
+  const linje: Field = { name: 'linje', label: 'Tekst', type: 'textarea' }
+  return {
+    name,
+    label,
+    type: 'array',
+    labels: { singular: 'Afsnit', plural: 'Afsnit' },
+    admin: description ? { description } : undefined,
+    fields: [opts.rich ? formateret(linje) : linje],
+  }
+}
+
+/** Brødtekst, som websitet formaterer (se lines). */
+export const richLines = (name: string, label: string, description?: string): ArrayField => lines(name, label, description, { rich: true })
+
+/** En overskrift, som websitet formaterer: **fed** bliver Bold 700. */
+export const richHeading = (name: string, label: string, description?: string): Field =>
+  formateret({ name, label, type: 'text', ...(description ? { admin: { description } } : {}) })
 
 export const upload = (name: string, label = 'Billede', required = false): UploadField => ({
   name,

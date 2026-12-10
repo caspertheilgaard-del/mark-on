@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Blocks from '../components/Blocks.astro';
+import { NOT_FOUND_URL } from '../lib/seo';
+
+/*
+ * dist/404.html: Netlify viser den, når en adresse ikke findes.
+ * Findes der en side med URL'en /404/ i CMS'et (eller i src/content/sider/), vises den, med noindex og uden
+ * sitemap og llms.txt (se isHidden i src/lib/seo.ts). Ellers vises en enkel standardside.
+ */
+const page = (await getCollection('sider')).find((p) => p.data.url === NOT_FOUND_URL)?.data;
+---
+{page ? (
+  <Base title={page.seo.title} description={page.seo.description} current={page.menu} scale={page.scale} page={page}>
+    {page.breadcrumbs && <Breadcrumbs items={page.breadcrumbs} />}
+    <Blocks blocks={page.blocks} />
+  </Base>
+) : (
+  <Base title="Siden findes ikke | MarkOn" description="Siden findes ikke. Gå til forsiden, eller skriv til os." noindex>
+    <section class="container sec" style="--pt:96px;--pb:128px">
+      <div class="text-col">
+        <h1 class="h1">Siden findes <b>ikke</b></h1>
+        <p class="body-text">Adressen kan være skrevet forkert, eller siden er flyttet. Prøv forsiden, eller skriv til os, så hjælper vi dig videre.</p>
+        <p class="knapper">
+          <a class="btn" href="/">Til forsiden</a>
+          <a class="btn-outline" href="/kontakt/">Skriv til os</a>
+        </p>
+      </div>
+    </section>
+  </Base>
+)}
+
+<style>
+  .knapper { display: flex; flex-wrap: wrap; gap: 16px; margin: 40px 0 0; }
+</style>

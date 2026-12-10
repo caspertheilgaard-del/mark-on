@@ -675,6 +675,7 @@
             }
           }
         },
+        "text": {},
         "tiles": {
           "heading": {
             "mode": "always"

@@ -4,7 +4,7 @@
 // så 3 aldrig deler sig i 2+1, og evt. ét link under kortene (regel godkendt af Casper 26. nov. 2026).
 import Media from '../Media.astro';
 import ImageCard from '../ImageCard.astro';
-import { rich } from '../../lib/rich';
+import { rich, richText } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'cards'> }
 const { block } = Astro.props;
@@ -18,7 +18,7 @@ const images = block.variant === 'images';
 <section class="container sec" style="--pt:0px;--pb:128px">
   <div class="text-col intro" style={`margin-bottom:${block.cards.length ? 56 : 40}px`}>
     <Main data-h={mainH} class="h2" set:html={rich(block.heading)} />
-    {block.body.map((p) => <p class="body-text">{p}</p>)}
+    {block.body.map((p) => <p class="body-text" set:html={richText(p)} />)}
   </div>
   {images && block.cards.length > 0 && (
     <ul class:list={['pics', { two: block.cards.length === 2 }]} role="list">
@@ -28,7 +28,7 @@ const images = block.variant === 'images';
             {card.image && <Media {...card.image} ratio="4 / 5" sizes="(max-width: 760px) 100vw, 400px" />}
             <Sub data-h={subH} class="ttl">{card.heading}</Sub>
           </div>
-          {card.body.map((p) => <p class="txt">{p}</p>)}
+          {card.body.map((p) => <p class="txt" set:html={richText(p)} />)}
         </li>
       ))}
     </ul>
@@ -39,7 +39,7 @@ const images = block.variant === 'images';
       {block.cards.map((card) => (
         <div class="card">
           <Sub data-h={subH}>{card.heading}</Sub>
-          {card.body.map((p) => <p>{p}</p>)}
+          {card.body.map((p) => <p set:html={richText(p)} />)}
           {card.link && (() => {
             const ext = /^https?:\/\//.test(card.link.href);
             return <p class="card-link"><a class="go" href={card.link.href} target={ext ? '_blank' : undefined} rel={ext ? 'noopener' : undefined}>{card.link.label}{ext && <span class="visually-hidden"> (åbner i en ny fane)</span>} <span class="arr" aria-hidden="true">→</span></a></p>;

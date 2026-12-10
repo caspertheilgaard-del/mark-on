@@ -7,6 +7,8 @@ import { buildOnDelete, buildOnPublish } from '../hooks/netlifyBuild'
 import { applyRequired } from '../fields/paakraevet'
 import { tjekFasteTekster } from '../fields/fasteTekster'
 import paakraevet from '../blocks/paakraevet.json'
+import { hrefField } from '../fields/links'
+import { beregnUrlOgBroedkrummer, kopiSlug, kopiTitel, kopiUrl, planlaegFlytning, sidetraeFields, udfoerFlytning } from '../fields/sidetrae'
 
 /* Websitet bygges kun, hvis alle udgivne sider er gyldige. Derfor tjekkes det her, før en side kan udgives. */
 const URL_RE = /^\/(?:[a-z0-9]+(?:-[a-z0-9]+)*\/)*$/
@@ -104,7 +106,12 @@ export const Sider: CollectionConfig = {
       ({ data }) => {
         if (!data) return data
         data.url = normalizeUrl(data.url)
-        if (typeof data.url === 'string' && !data.slug) data.slug = slugFromUrl(data.url)
+        return data
+      },
+      // Overside: URL = oversidens URL + sidste led. Brødkrummer ud fra kæden, når de laves automatisk.
+      beregnUrlOgBroedkrummer,
+      ({ data }) => {
+        if (data && typeof data.url === 'string' && !data.slug) data.slug = slugFromUrl(data.url)
         return data
       },
       // "Start fra skabelon": en side uden sektioner får en kopi af skabelonens sektioner.
@@ -123,12 +130,20 @@ export const Sider: CollectionConfig = {
         return data
       },
     ],
-    beforeChange: [tjekFasteTekster as never],
-    afterChange: [buildOnPublish],
+    beforeChange: [tjekFasteTekster as never, planlaegFlytning],
+    // Først links, viderestillinger og undersider, så buildet til sidst får det hele med.
+    afterChange: [udfoerFlytning, buildOnPublish],
     afterDelete: [buildOnDelete],
   },
   fields: [
-    { name: 'titel', label: 'Titel i admin', type: 'text', required: true },
+    {
+      name: 'titel',
+      label: 'Titel i admin',
+      type: 'text',
+      required: true,
+      hooks: { beforeDuplicate: [kopiTitel] },
+      admin: { description: 'Bruges også i automatiske brødkrummer og i listen, når man vælger en side til et link.' },
+    },
     {
       type: 'row',
       fields: [
@@ -142,13 +157,18 @@ export const Sider: CollectionConfig = {
           validate: (value: unknown) =>
             (typeof value === 'string' && URL_RE.test(value)) ||
             'URL skal se sådan ud: /firmagaver/kundegaver/ (små bogstaver, tal og bindestreger, "/" før og efter).',
-          admin: { description: 'Fx /firmajulegaver/. Rettes selv til små bogstaver og "/" før og efter, når du gemmer.' },
+          hooks: { beforeDuplicate: [kopiUrl] },
+          admin: {
+            description:
+              'Fx /firmajulegaver/. Rettes selv til små bogstaver og "/" før og efter, når du gemmer. Med en overside skriver du kun det sidste led (fx kundegaver). Ændrer du URL\'en på en udgivet side, laves en viderestilling, og links rettes, når du offentliggør.',
+          },
         },
         {
           name: 'slug',
           label: 'Id',
           type: 'text',
           unique: true,
+          hooks: { beforeDuplicate: [kopiSlug] },
           admin: { description: 'Teknisk navn. Lad det stå tomt, så laves det ud fra URL\'en.' },
         },
       ],
@@ -247,9 +267,12 @@ export const Sider: CollectionConfig = {
       label: 'Brødkrummer',
       type: 'array',
       labels: { singular: 'Brødkrumme', plural: 'Brødkrummer' },
+      admin: {
+        description: 'Laves automatisk, når "Lav brødkrummer automatisk" er slået til i højre side (så overskrives det, der står her). Den sidste (siden selv) har intet link.',
+      },
       fields: [
         { name: 'label', label: 'Tekst', type: 'text' },
-        { name: 'href', label: 'Link', type: 'text' },
+        hrefField(),
       ],
     },
     {
@@ -271,6 +294,7 @@ export const Sider: CollectionConfig = {
       blocks: pageBlocks,
       validate: oneH1,
     },
+    ...sidetraeFields,
     { name: 'fasteTekster', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/FasteTeksterHjaelp#FasteTeksterHjaelp' } } },
     {
       name: 'tags',

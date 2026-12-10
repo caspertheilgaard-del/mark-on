@@ -18,7 +18,8 @@
     "flyt-til-samlinger": "cross-env NODE_OPTIONS=--no-deprecation payload run scripts/flyt-til-samlinger.ts",
     "nulstil-adgang": "payload run scripts/nulstil-adgang.ts",
     "felter": "tsx --tsconfig scripts/felter/tsconfig.json scripts/felter/generer.ts",
-    "felter:tjek": "tsx --tsconfig scripts/felter/tsconfig.json scripts/felter/generer.ts --tjek"
+    "felter:tjek": "tsx --tsconfig scripts/felter/tsconfig.json scripts/felter/generer.ts --tjek",
+    "blokbilleder": "node scripts/blok-billeder.mjs"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",

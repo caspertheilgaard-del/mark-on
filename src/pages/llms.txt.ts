@@ -1,12 +1,13 @@
 import type { APIRoute } from 'astro';
 import { getCollection, getEntry } from 'astro:content';
 import { abs, isHidden } from '../lib/seo';
+import { plainText } from '../lib/rich';
 
 /*
  * llms.txt (GEO): en kort, læsbar oversigt over MarkOn og sidernes indhold til AI-søgemaskiner
  * og assistenter. Se llmstxt.org. Bygges automatisk ud fra Site og siderne i CMS'et.
  */
-const plain = (s = '') => s.replace(/\*\*/g, '').replace(/\s+/g, ' ').trim();
+const plain = plainText;
 
 export const GET: APIRoute = async () => {
   const site = (await getEntry('site', 'site'))!.data;

@@ -12,12 +12,14 @@ interface Props {
   current?: string;
   scale?: 'standard' | 'large';
   page?: CollectionEntry<'sider'>['data'];
+  /** Fx 404-siden uden side i CMS'et. */
+  noindex?: boolean;
 }
-const { title, description, current, scale = 'standard', page } = Astro.props;
+const { title, description, current, scale = 'standard', page, noindex: noindexProp = false } = Astro.props;
 const site = (await getEntry('site', 'site'))!.data;
 const seo = page?.seo;
 const canonical = abs(site, seo?.canonical || Astro.url.pathname);
-const noindex = (page ? isHidden(page) : false) || isPreview;
+const noindex = noindexProp || (page ? isHidden(page) : false) || isPreview;
 const og = page ? await ogImage(page, site) : undefined;
 const ld = page ? await jsonLd(page, site, canonical, og?.url) : undefined;
 const plain = (s: string) => s.replace(/\*\*/g, '');

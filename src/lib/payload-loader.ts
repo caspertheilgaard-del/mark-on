@@ -30,7 +30,8 @@ type Kind = 'sider' | 'site';
 
 const KEEP_EMPTY = new Set(['body', 'blocks']); // påkrævede lister, der godt må være tomme
 const HERO_MEDIA_KINDS: Record<string, string> = { heroImage: 'image', heroSwap: 'swap', heroCollage: 'collage', heroPair: 'pair' };
-const DROP_KEYS = new Set(['id', 'blockName', 'blockType', 'createdAt', 'updatedAt', '_status', 'titel', 'slug', 'globalType']);
+// overside, autoBrodkrummer og flytteLog bruges kun i CMS'et (URL og brødkrummer er allerede udregnet).
+const DROP_KEYS = new Set(['id', 'blockName', 'blockType', 'createdAt', 'updatedAt', '_status', 'titel', 'slug', 'globalType', 'overside', 'autoBrodkrummer', 'flytteLog']);
 
 type MediaDoc = { filename: string; mimeType: string; url: string; filesize?: number };
 const isMediaDoc = (v: unknown): v is MediaDoc =>

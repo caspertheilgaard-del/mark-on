@@ -8,10 +8,13 @@ import {
   media,
   mediaFields,
   number,
+  richHeading,
+  richLines,
   select,
   text,
   textarea,
 } from '../fields/helpers'
+import { formateret, hrefField } from '../fields/links'
 import { hideOnField, visning } from '../fields/visning'
 
 /*
@@ -120,8 +123,8 @@ const hero: Block = {
   fields: [
     select('variant', 'Variant', ['standard', 'large', 'front'], 'standard'),
     text('eyebrow', 'Lille overskrift over H1'),
-    text('heading', 'Overskrift (H1 som standard)'),
-    lines('body', 'Brødtekst'),
+    richHeading('heading', 'Overskrift (H1 som standard)'),
+    richLines('body', 'Brødtekst'),
     links('ctas', 'Knapper'),
     { name: 'stats', label: 'Nøgletal', type: 'array', fields: [text('value', 'Tal'), text('label', 'Tekst')] },
     { name: 'media', label: 'Billede i toppen', type: 'blocks', maxRows: 1, blocks: heroMediaBlocks },
@@ -133,20 +136,20 @@ const cards: Block = {
   labels: { singular: 'Kort', plural: 'Kort' },
   fields: [
     select('variant', 'Variant', ['boxes', 'images'], 'boxes'),
-    text('heading', 'Overskrift'),
-    lines('body', 'Brødtekst'),
+    richHeading('heading', 'Overskrift'),
+    richLines('body', 'Brødtekst'),
     {
       name: 'cards',
       label: 'Kort',
       type: 'array',
-      fields: [text('heading', 'Overskrift'), lines('body', 'Tekst'), link('link', 'Link'), media('image')],
+      fields: [text('heading', 'Overskrift'), richLines('body', 'Tekst'), link('link', 'Link'), media('image')],
     },
     link('link', 'Link under kortene'),
     {
       name: 'gallery',
       label: 'Billeder',
       type: 'array',
-      fields: mediaFields([text('title', 'Overskrift i pille'), textarea('text', 'Tekst'), text('href', 'Link'), text('linkLabel', 'Linktekst')]),
+      fields: mediaFields([text('title', 'Overskrift i pille'), textarea('text', 'Tekst'), hrefField('href', 'Link'), text('linkLabel', 'Linktekst')]),
     },
   ],
 }
@@ -155,8 +158,8 @@ const tiles: Block = {
   slug: 'tiles',
   labels: { singular: 'Billedkort', plural: 'Billedkort' },
   fields: [
-    text('heading', 'Overskrift'),
-    lines('body', 'Brødtekst'),
+    richHeading('heading', 'Overskrift'),
+    richLines('body', 'Brødtekst'),
     {
       name: 'tiles',
       label: 'Kort',
@@ -164,7 +167,7 @@ const tiles: Block = {
       fields: [
         text('title', 'Overskrift'),
         textarea('text', 'Tekst'),
-        text('href', 'Link'),
+        hrefField('href', 'Link'),
         text('linkLabel', 'Linktekst'),
         media('image'),
         { name: 'swap', label: 'Skiftende billeder (i stedet for ét billede)', type: 'group', fields: [text('alt', 'Alt-tekst'), imageList('images', 'Billeder')] },
@@ -178,11 +181,11 @@ const band: Block = {
   labels: { singular: 'Bånd / proceslinje', plural: 'Bånd' },
   fields: [
     select('variant', 'Variant', ['standard', 'large'], 'standard'),
-    text('heading', 'Overskrift'),
-    lines('body', 'Brødtekst'),
+    richHeading('heading', 'Overskrift'),
+    richLines('body', 'Brødtekst'),
     text('lead', 'Indledning til trinene'),
     { name: 'steps', label: 'Trin (proceslinje)', type: 'array', fields: [text('kicker', 'Lille tekst over'), text('title', 'Titel'), textarea('text', 'Tekst')] },
-    lines('after', 'Tekst efter trinene'),
+    richLines('after', 'Tekst efter trinene'),
     links('links', 'Links'),
     link('cta', 'Knap'),
     link('link', 'Link'),
@@ -193,7 +196,7 @@ const categories: Block = {
   slug: 'categories',
   labels: { singular: 'Kategorier (forside)', plural: 'Kategorier' },
   fields: [
-    text('heading', 'Overskrift'),
+    richHeading('heading', 'Overskrift'),
     textarea('text', 'Tekst'),
     {
       name: 'items',
@@ -201,7 +204,7 @@ const categories: Block = {
       type: 'array',
       fields: [
         text('title', 'Titel'),
-        text('href', 'Link'),
+        hrefField('href', 'Link'),
         textarea('text', 'Tekst'),
         links('links', 'Links'),
         text('more', 'Linktekst'),
@@ -211,7 +214,7 @@ const categories: Block = {
         select('pill', 'Pillens placering', ['top', 'bottom'], 'bottom'),
       ],
     },
-    { name: 'audiences', label: 'Genveje', type: 'array', fields: [text('kicker', 'Lille tekst'), text('title', 'Titel'), text('href', 'Link')] },
+    { name: 'audiences', label: 'Genveje', type: 'array', fields: [text('kicker', 'Lille tekst'), text('title', 'Titel'), hrefField('href', 'Link')] },
   ],
 }
 
@@ -225,7 +228,7 @@ const cases: Block = {
   slug: 'cases',
   labels: { singular: 'Case-mosaik', plural: 'Case-mosaikker' },
   fields: [
-    text('heading', 'Overskrift'),
+    richHeading('heading', 'Overskrift'),
     link('link', 'Link'),
     relation(
       'fraSamling',
@@ -237,7 +240,7 @@ const cases: Block = {
       name: 'items',
       label: 'Cases',
       type: 'array',
-      fields: [text('title', 'Titel'), textarea('text', 'Tekst'), text('href', 'Link'), media('image'), select('size', 'Størrelse', ['large', 'small', 'wide'])],
+      fields: [text('title', 'Titel'), textarea('text', 'Tekst'), hrefField('href', 'Link'), media('image'), select('size', 'Størrelse', ['large', 'small', 'wide'])],
     } as Field, 'fraSamling', 'Skrevet direkte. Bruges kun, når der ikke er valgt cases fra samlingen.'),
   ],
 }
@@ -262,7 +265,7 @@ const caseBlock: Block = {
       false,
     ),
     unless(text('title', 'Titel'), 'fraSamling'),
-    unless(text('href', 'Link'), 'fraSamling'),
+    unless(hrefField('href', 'Link'), 'fraSamling'),
     unless(text('linkLabel', 'Linktekst'), 'fraSamling'),
     unless(media('image'), 'fraSamling'),
   ],
@@ -272,7 +275,7 @@ const caseList: Block = {
   slug: 'caseList',
   labels: { singular: 'Case-gitter', plural: 'Case-gitre' },
   fields: [
-    text('heading', 'Overskrift'),
+    richHeading('heading', 'Overskrift'),
     relation('fraSamling', 'Cases fra samlingen', 'cases', 'Vælg cases fra Indhold → Cases. Så bruges de i stedet for cases skrevet herunder.'),
     unless({
       name: 'items',
@@ -282,7 +285,7 @@ const caseList: Block = {
         text('customer', 'Kunde'),
         text('result', 'Resultat'),
         { ...textarea('hoverText', 'Tekst ved mouse-over'), admin: { description: 'Kort tekst, der toner frem på billedet (på touch under linjen)' } } as never,
-        text('href', 'Link'),
+        hrefField('href', 'Link'),
         { name: 'linkLabel', label: 'Linktekst', type: 'text', defaultValue: 'Se casen' },
         media('image'),
       ],
@@ -294,7 +297,7 @@ const features: Block = {
   slug: 'features',
   labels: { singular: 'Tekstpunkter', plural: 'Tekstpunkter' },
   fields: [
-    text('heading', 'Overskrift'),
+    richHeading('heading', 'Overskrift'),
     textarea('text', 'Tekst'),
     { name: 'items', label: 'Punkter', type: 'array', fields: [text('title', 'Titel'), textarea('text', 'Tekst'), text('label', 'Lille overskrift'), text('value', 'Værdi')] },
   ],
@@ -304,8 +307,8 @@ const productGroups: Block = {
   slug: 'productGroups',
   labels: { singular: 'Produktgrupper', plural: 'Produktgrupper' },
   fields: [
-    text('heading', 'Overskrift'),
-    lines('body', 'Brødtekst'),
+    richHeading('heading', 'Overskrift'),
+    richLines('body', 'Brødtekst'),
     { name: 'items', label: 'Grupper', type: 'array', fields: [text('title', 'Titel'), textarea('text', 'Tekst'), media('image')] },
   ],
 }
@@ -314,7 +317,7 @@ const products: Block = {
   slug: 'products',
   labels: { singular: 'Produkter', plural: 'Produkter' },
   fields: [
-    text('heading', 'Overskrift'),
+    richHeading('heading', 'Overskrift'),
     textarea('text', 'Tekst'),
     ...tagFields('Listen'),
     unless(
@@ -322,7 +325,7 @@ const products: Block = {
         name: 'items',
         label: 'Produkter',
         type: 'array',
-        fields: [media('image'), text('title', 'Titel'), textarea('text', 'Tekst'), text('meta', 'Lille tekst'), text('href', 'Link'), text('linkLabel', 'Linktekst')],
+        fields: [media('image'), text('title', 'Titel'), textarea('text', 'Tekst'), text('meta', 'Lille tekst'), hrefField('href', 'Link'), text('linkLabel', 'Linktekst')],
       } as Field,
       'tag',
     ),
@@ -333,7 +336,7 @@ const split: Block = {
   slug: 'split',
   labels: { singular: 'Delt bånd', plural: 'Delte bånd' },
   fields: [
-    text('heading', 'Overskrift'),
+    richHeading('heading', 'Overskrift'),
     textarea('text', 'Tekst'),
     { name: 'cards', label: 'Kort', type: 'array', fields: [text('title', 'Titel'), textarea('text', 'Tekst')] },
   ],
@@ -343,7 +346,7 @@ const values: Block = {
   slug: 'values',
   labels: { singular: 'Værdier og proces', plural: 'Værdier og proces' },
   fields: [
-    text('heading', 'Overskrift'),
+    richHeading('heading', 'Overskrift'),
     textarea('text', 'Tekst'),
     text('storyHeading', 'Overskrift, historie'),
     textarea('story', 'Historie'),
@@ -356,7 +359,7 @@ const team: Block = {
   slug: 'team',
   labels: { singular: 'Team', plural: 'Teams' },
   fields: [
-    text('heading', 'Overskrift'),
+    richHeading('heading', 'Overskrift'),
     textarea('text', 'Tekst'),
     relation(
       'fraMedarbejdere',
@@ -375,7 +378,7 @@ const staff: Block = {
   slug: 'staff',
   labels: { singular: 'Mød holdet', plural: 'Mød holdet' },
   fields: [
-    { ...text('heading', 'Overskrift'), admin: { description: 'Personerne redigeres i Indhold → Medarbejdere, grupperne i Site → Medarbejdere.' } } as never,
+    richHeading('heading', 'Overskrift', 'Personerne redigeres i Indhold → Medarbejdere, grupperne i Site → Medarbejdere.'),
     textarea('text', 'Tekst'),
   ],
 }
@@ -398,11 +401,11 @@ const carousel: Block = {
   slug: 'carousel',
   labels: { singular: 'Karrusel', plural: 'Karruseller' },
   fields: [
-    text('heading', 'Overskrift'),
-    lines('body', 'Brødtekst'),
+    richHeading('heading', 'Overskrift'),
+    richLines('body', 'Brødtekst'),
     ...tagFields('Karrusellen'),
     unless(
-      { name: 'items', label: 'Kort', type: 'array', fields: [text('title', 'Titel'), textarea('text', 'Tekst'), media('image'), text('href', 'Link'), text('linkLabel', 'Linktekst')] } as Field,
+      { name: 'items', label: 'Kort', type: 'array', fields: [text('title', 'Titel'), textarea('text', 'Tekst'), media('image'), hrefField('href', 'Link'), text('linkLabel', 'Linktekst')] } as Field,
       'tag',
     ),
     link('cta', 'Knap'),
@@ -413,13 +416,13 @@ const quoteForm: Block = {
   slug: 'quoteForm',
   labels: { singular: 'Tilbudsformular', plural: 'Tilbudsformularer' },
   fields: [
-    text('heading', 'Overskrift (H1 som standard)'),
+    richHeading('heading', 'Overskrift (H1 som standard)'),
     textarea('body', 'Tekst'),
     {
       name: 'channels',
       label: 'Kontaktkanaler',
       type: 'array',
-      fields: [select('icon', 'Ikon', ['phone', 'mail']), text('label', 'Tekst'), text('value', 'Værdi'), text('href', 'Link')],
+      fields: [select('icon', 'Ikon', ['phone', 'mail']), text('label', 'Tekst'), text('value', 'Værdi'), hrefField('href', 'Link')],
     },
     {
       name: 'needs',
@@ -437,7 +440,7 @@ const locations: Block = {
   labels: { singular: 'Adresser', plural: 'Adresser' },
   fields: [
     { name: 'items', label: 'Adresser', type: 'array', fields: [text('name', 'Navn'), lines('lines', 'Linjer'), text('email', 'Mail')] },
-    { name: 'card', label: 'Kort', type: 'group', fields: [text('kicker', 'Lille tekst'), text('title', 'Titel'), text('href', 'Link')] },
+    { name: 'card', label: 'Kort', type: 'group', fields: [text('kicker', 'Lille tekst'), text('title', 'Titel'), hrefField('href', 'Link')] },
   ],
 }
 
@@ -445,7 +448,7 @@ const product: Block = {
   slug: 'product',
   labels: { singular: 'Produkt-top', plural: 'Produkt-toppe' },
   fields: [
-    text('heading', 'Overskrift (H1 som standard)'),
+    richHeading('heading', 'Overskrift (H1 som standard)'),
     textarea('body', 'Tekst'),
     { name: 'gallery', label: 'Billeder', type: 'array', fields: mediaFields([select('shape', 'Form', ['square', 'circle'], 'square')]) },
     { name: 'facts', label: 'Fakta', type: 'array', fields: [text('label', 'Tekst'), text('value', 'Værdi')] },
@@ -458,13 +461,13 @@ const faq: Block = {
   labels: { singular: 'FAQ', plural: 'FAQ' },
   fields: [
     select('variant', 'Variant', ['standard', 'split'], 'standard'),
-    text('heading', 'Overskrift'),
+    richHeading('heading', 'Overskrift'),
     textarea('intro', 'Intro'),
     link('cta', 'Knap'),
     link('link', 'Link'),
     { ...number('spaceAbove', 'Luft over (px)'), admin: { description: 'Kun hvis den afviger' } } as never,
     unless(
-      { name: 'items', label: 'Egne spørgsmål', type: 'array', fields: [text('question', 'Spørgsmål'), lines('answer', 'Svar')] } as Field,
+      { name: 'items', label: 'Egne spørgsmål', type: 'array', fields: [text('question', 'Spørgsmål'), richLines('answer', 'Svar')] } as Field,
       'fraBibliotek',
     ),
     relation(
@@ -486,21 +489,72 @@ const next: Block = {
       name: 'items',
       label: 'Kort',
       type: 'array',
-      fields: [text('title', 'Titel'), text('text', 'Tekst'), text('href', 'Link'), checkbox('primary', 'Rødt (primært) kort')],
+      fields: [text('title', 'Titel'), text('text', 'Tekst'), hrefField('href', 'Link'), checkbox('primary', 'Rødt (primært) kort')],
     },
   ],
 }
 
-/** De 24 sektionstyper i samme rækkefølge som i zod-skemaet. Alle får boksen "Visning" nederst. */
+// Længere tekst, fx juridiske sider: én venstrestillet kolonne (max ca. 720 px).
+const tekst: Block = {
+  slug: 'text',
+  labels: { singular: 'Tekst', plural: 'Tekster' },
+  fields: [
+    richHeading('heading', 'Overskrift', 'Valgfri.'),
+    {
+      name: 'items',
+      label: 'Afsnit',
+      type: 'array',
+      labels: { singular: 'Afsnit', plural: 'Afsnit' },
+      admin: { description: 'Brødtekst, mellemoverskrifter og punktlister i den rækkefølge, de skal stå.' },
+      fields: [
+        {
+          name: 'kind',
+          label: 'Slags',
+          type: 'select',
+          defaultValue: 'text',
+          options: [
+            { label: 'Brødtekst', value: 'text' },
+            { label: 'Mellemoverskrift', value: 'subheading' },
+            { label: 'Punktliste', value: 'list' },
+          ],
+        },
+        formateret({
+          name: 'text',
+          label: 'Tekst',
+          type: 'textarea',
+          admin: { condition: (_: unknown, sibling: { kind?: string }) => sibling?.kind !== 'list' },
+        }),
+        {
+          ...richLines('points', 'Punkter'),
+          labels: { singular: 'Punkt', plural: 'Punkter' },
+          admin: { condition: (_: unknown, sibling: { kind?: string }) => sibling?.kind === 'list' },
+        } as never,
+      ],
+    },
+  ],
+}
+
+/**
+ * Lille billede af sektionen i "Tilføj sektion" (cms/public/blokke/<type>.webp). Billederne laves med
+ * `npm run blokbilleder` ud fra det byggede website (scripts/blok-billeder.mjs).
+ */
+const forhaandsbillede = (b: Block): Pick<Block, 'imageURL' | 'imageAltText'> => ({
+  imageURL: `/blokke/${b.slug}.webp`,
+  imageAltText: `Eksempel på sektionen ${typeof b.labels?.singular === 'string' ? b.labels.singular : b.slug}`,
+})
+
+/** De 25 sektionstyper i samme rækkefølge som i zod-skemaet. Alle får boksen "Visning" nederst. */
 export const sectionBlocks: Block[] = [
   hero, cards, tiles, band, categories, logos, cases, quote, caseBlock, caseList, features, productGroups, products,
-  split, values, team, staff, info, quoteForm, locations, product, faq, next, carousel,
-].map((b) => ({ ...b, fields: [...b.fields, visning(b.slug)] }))
+  split, values, team, staff, info, quoteForm, locations, product, faq, next, carousel, tekst,
+].map((b) => ({ ...b, ...forhaandsbillede(b), fields: [...b.fields, visning(b.slug)] }))
 
 /** "Genbrugelig sektion": en sektion fra samlingen Genbrugelige sektioner. Loaderen sætter dens indhold ind her. */
 export const genbrugelig: Block = {
   slug: 'genbrugelig',
   labels: { singular: 'Genbrugelig sektion', plural: 'Genbrugelige sektioner' },
+  imageURL: '/blokke/genbrugelig.webp',
+  imageAltText: 'Genbrugelig sektion fra Indhold → Genbrugelige sektioner',
   fields: [
     {
       name: 'sektion',

@@ -2,6 +2,7 @@ import * as migration_20261204_083602_initial from './20261204_083602_initial';
 import * as migration_20261207_194915_s3_objektnoegle from './20261207_194915_s3_objektnoegle';
 import * as migration_20261210_063255_seo_visning_viderestillinger from './20261210_063255_seo_visning_viderestillinger';
 import * as migration_20261210_065133_indholdssamlinger from './20261210_065133_indholdssamlinger';
+import * as migration_20261210_073856_sidetrae_links_tekst from './20261210_073856_sidetrae_links_tekst';
 
 export const migrations = [
   {
@@ -22,6 +23,11 @@ export const migrations = [
   {
     up: migration_20261210_065133_indholdssamlinger.up,
     down: migration_20261210_065133_indholdssamlinger.down,
-    name: '20261210_065133_indholdssamlinger'
+    name: '20261210_065133_indholdssamlinger',
+  },
+  {
+    up: migration_20261210_073856_sidetrae_links_tekst.up,
+    down: migration_20261210_073856_sidetrae_links_tekst.down,
+    name: '20261210_073856_sidetrae_links_tekst'
   },
 ];

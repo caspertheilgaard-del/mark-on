@@ -1,6 +1,7 @@
 import type { CollectionConfig, Field } from 'payload'
 import { isAdmin, isLoggedIn } from '../access'
 import { mediaFields } from '../fields/helpers'
+import { hrefField } from '../fields/links'
 import { buildOnChange, buildOnDeleteAlways } from '../hooks/netlifyBuild'
 
 /*
@@ -40,7 +41,7 @@ export const Cases: CollectionConfig = {
     {
       type: 'row',
       fields: [
-        { name: 'href', label: 'Link til casen', type: 'text', admin: { width: '50%', description: 'Fx /inspiration/bech-bruun/. Tom = intet link (# i mosaikken).' } },
+        hrefField('href', 'Link til casen', { admin: { width: '50%', description: 'Vælg casens side, fx /inspiration/bech-bruun/. Tom = intet link (# i mosaikken).' } }),
         { name: 'linkLabel', label: 'Linktekst', type: 'text', defaultValue: 'Se casen', admin: { width: '50%' } },
       ],
     },

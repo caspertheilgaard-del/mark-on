@@ -1,6 +1,8 @@
 import type { GlobalConfig } from 'payload'
 import { isLoggedIn } from '../access'
 import { lines, link, links, upload } from '../fields/helpers'
+import { hrefField } from '../fields/links'
+import { tjekInterneLinks } from '../lib/linkTjek'
 import { buildOnGlobalPublish } from '../hooks/netlifyBuild'
 import { applyRequired, type ValgfriHvis } from '../fields/paakraevet'
 import { tjekFasteTekster } from '../fields/fasteTekster'
@@ -21,7 +23,7 @@ export const Site: GlobalConfig = {
   label: 'Site (menu, kontakt og footer)',
   versions: { drafts: { schedulePublish: false }, max: 50 },
   access: { read: () => true, update: isLoggedIn, readVersions: isLoggedIn },
-  hooks: { beforeChange: [tjekFasteTekster as never], afterChange: [buildOnGlobalPublish] },
+  hooks: { beforeChange: [tjekFasteTekster as never, tjekInterneLinks], afterChange: [buildOnGlobalPublish] },
   fields: [
     {
       type: 'tabs',
@@ -45,7 +47,7 @@ export const Site: GlobalConfig = {
               type: 'array',
               fields: [
                 { name: 'label', label: 'Tekst', type: 'text' },
-                { name: 'href', label: 'Link', type: 'text' },
+                hrefField(),
                 { name: 'allLabel', label: 'Linket under introen i mega menuen', type: 'text' },
                 { name: 'intro', label: 'Kort tekst i mega menuen', type: 'textarea' },
                 { ...links('children', 'Undersider i mega menuen'), admin: { description: 'Kun sider, der findes' } },
@@ -56,7 +58,7 @@ export const Site: GlobalConfig = {
                   fields: [
                     { name: 'kicker', label: 'Lille tekst', type: 'text' },
                     { name: 'title', label: 'Titel', type: 'text' },
-                    { name: 'href', label: 'Link', type: 'text' },
+                    hrefField(),
                     { name: 'image', label: 'Billede', type: 'group', fields: [upload('src'), { name: 'alt', label: 'Alt-tekst', type: 'text' }] },
                   ],
                 },

@@ -1,5 +1,5 @@
 ---
-import { rich } from '../../lib/rich';
+import { rich, richText } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'faq'> }
 const { block } = Astro.props;
@@ -22,7 +22,7 @@ const pt = block.spaceAbove ?? (split ? 136 : 128);
     {block.items.map((item, i) => (
       <details>
         <summary><Sub data-h={subH}>{item.question}</Sub><span class="pl" aria-hidden="true">+</span></summary>
-        {item.answer.map((p) => <p>{p}</p>)}
+        {item.answer.map((p) => <p set:html={richText(p)} />)}
       </details>
     ))}
   </div>
