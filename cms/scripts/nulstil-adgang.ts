@@ -1,0 +1,35 @@
+/*
+ * Nødadgang til CMS'et uden mail. Kører i Netlify-buildet (npm run nulstil-adgang).
+ * Gør kun noget, når både ADMIN_NULSTIL_EMAIL og ADMIN_NULSTIL_ADGANGSKODE er sat:
+ *   - findes brugeren, får den den nye adgangskode, rollen Admin og låses op
+ *   - findes den ikke, oprettes den som Admin
+ * Slet de to variabler i Netlify bagefter, og skift adgangskoden i CMS'et.
+ */
+import { getPayload } from 'payload'
+import config from '../src/payload.config'
+
+const email = process.env.ADMIN_NULSTIL_EMAIL?.trim().toLowerCase()
+const password = process.env.ADMIN_NULSTIL_ADGANGSKODE
+
+if (!email || !password) process.exit(0)
+if (password.length < 12) {
+  console.error('ADMIN_NULSTIL_ADGANGSKODE skal være mindst 12 tegn. Intet er ændret.')
+  process.exit(1)
+}
+
+const payload = await getPayload({ config })
+const { docs } = await payload.find({ collection: 'users', where: { email: { equals: email } }, limit: 1, overrideAccess: true })
+
+if (docs[0]) {
+  await payload.update({
+    collection: 'users',
+    id: docs[0].id,
+    data: { password, rolle: 'admin', loginAttempts: 0, lockUntil: null } as never,
+    overrideAccess: true,
+  })
+  console.log(`Nødadgang: ny adgangskode sat for ${email} (Admin). Slet ADMIN_NULSTIL_* i Netlify nu.`)
+} else {
+  await payload.create({ collection: 'users', data: { email, password, rolle: 'admin' } as never, overrideAccess: true })
+  console.log(`Nødadgang: ${email} er oprettet som Admin. Slet ADMIN_NULSTIL_* i Netlify nu.`)
+}
+process.exit(0)

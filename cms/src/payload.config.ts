@@ -1,4 +1,5 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { s3Storage } from '@payloadcms/storage-s3'
 import { da } from '@payloadcms/translations/languages/da'
 import path from 'path'
@@ -16,8 +17,32 @@ const dirname = path.dirname(fileURLToPath(import.meta.url))
 // Supabase Storage via S3-adapteren, når S3_BUCKET er sat. Ellers gemmes billeder lokalt (cms/media).
 const useS3 = Boolean(process.env.S3_BUCKET)
 
+// CMS'ets egen adresse. Login virker kun, når browserens adresse står i csrf-listen præcis
+// (uden "/" til sidst), så adressen renses, og Netlifys egen adresse (URL) kommer med.
+const clean = (u?: string) => (u || '').trim().replace(/\/+$/, '')
+const serverURL = clean(process.env.PAYLOAD_PUBLIC_SERVER_URL) || clean(process.env.URL)
+const origins = [...new Set([serverURL, clean(process.env.URL), 'https://markon-cms.netlify.app'].filter(Boolean))]
+
+// Mail (glemt adgangskode, invitationer) via SMTP, når SMTP_HOST er sat. Ellers skrives mails kun i loggen.
+const smtpPort = Number(process.env.SMTP_PORT || 587)
+const email = process.env.SMTP_HOST
+  ? nodemailerAdapter({
+      defaultFromAddress: process.env.EMAIL_FROM || process.env.SMTP_USER || '',
+      defaultFromName: process.env.EMAIL_FROM_NAME || 'MarkOn CMS',
+      transportOptions: {
+        host: process.env.SMTP_HOST,
+        port: smtpPort,
+        secure: smtpPort === 465,
+        auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+      },
+    })
+  : undefined
+
 export default buildConfig({
-  serverURL: process.env.PAYLOAD_PUBLIC_SERVER_URL || '',
+  serverURL,
+  csrf: origins,
+  cors: origins,
+  email,
   admin: {
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },

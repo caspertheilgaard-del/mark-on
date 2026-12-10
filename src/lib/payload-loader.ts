@@ -18,7 +18,7 @@ import { glob } from 'astro/loaders';
 
 type Kind = 'sider' | 'site';
 
-const KEEP_EMPTY = new Set(['body']); // påkrævede lister, der godt må være tomme
+const KEEP_EMPTY = new Set(['body', 'blocks']); // påkrævede lister, der godt må være tomme
 const HERO_MEDIA_KINDS: Record<string, string> = { heroImage: 'image', heroSwap: 'swap', heroCollage: 'collage', heroPair: 'pair' };
 const DROP_KEYS = new Set(['id', 'blockName', 'blockType', 'createdAt', 'updatedAt', '_status', 'titel', 'slug', 'globalType']);
 
@@ -116,6 +116,11 @@ async function loadFromPayload(ctx: LoaderContext, kind: Kind, base: string, url
   const parsed: { id: string; data: Record<string, unknown>; filePath: string; digest: string }[] = [];
   for (const { id, doc } of entries) {
     const raw = convert(doc) as Record<string, unknown>;
+    if (kind === 'sider') {
+      // Sider udgivet uden SEO-felter (før de blev påkrævet i CMS'et) bygges stadig.
+      const seo = (raw.seo ?? {}) as Record<string, unknown>;
+      raw.seo = { ...seo, title: seo.title || `${String(doc.titel ?? id)} | MarkOn`, description: seo.description ?? '' };
+    }
     // Samme filsti som JSON-filen havde, så billedstierne løses ens.
     const filePath = path.posix.join(base.replace(/^\.\//, ''), `${id}.json`);
     parsed.push({ id, data: raw, filePath, digest: generateDigest(JSON.stringify(raw)) });
@@ -124,7 +129,13 @@ async function loadFromPayload(ctx: LoaderContext, kind: Kind, base: string, url
 
   store.clear();
   for (const { id, data, filePath, digest } of parsed) {
-    const valid = await parseData({ id, data, filePath: path.join(root, filePath) });
+    let valid;
+    try {
+      valid = await parseData({ id, data, filePath: path.join(root, filePath) });
+    } catch (err) {
+      // Gør fejlen let at finde: hvilken side i CMS'et, og hvad der mangler.
+      throw new Error(`Siden "${String(data.url ?? id)}" fra Payload kan ikke bygges. Ret den i CMS'et og offentliggør igen.\n${(err as Error).message}`);
+    }
     store.set({ id, data: valid, filePath, digest });
   }
   logger.info(`Hentede ${parsed.length} ${kind === 'sider' ? 'sider' : 'Site'} fra Payload`);
