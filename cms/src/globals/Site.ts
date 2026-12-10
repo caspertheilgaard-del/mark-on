@@ -2,6 +2,8 @@ import type { GlobalConfig } from 'payload'
 import { isLoggedIn } from '../access'
 import { lines, link, links, upload } from '../fields/helpers'
 import { buildOnGlobalPublish } from '../hooks/netlifyBuild'
+import { applyRequired } from '../fields/paakraevet'
+import paakraevet from '../blocks/paakraevet.json'
 
 /* Svarer til src/content/site/site.json: menu, kontakt, footer og medarbejdere. */
 export const Site: GlobalConfig = {
@@ -100,3 +102,6 @@ export const Site: GlobalConfig = {
     },
   ],
 }
+
+// Samme påkrævede felter som websitet (src/content.config.ts).
+export const siteMangler = applyRequired(Site.fields, paakraevet.site as never)
