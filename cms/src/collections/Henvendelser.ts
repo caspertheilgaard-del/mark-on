@@ -14,7 +14,7 @@ import { tjekNetlifySignatur } from '../lib/netlifySignatur'
  *   { id, form_name, site_url, created_at, data: { <felterne>, ip, user_agent, referrer }, email?, name?, company?, ... }
  */
 
-const FORMULARER: Record<string, string> = { tilbud: 'Kontakt', 'produkt-tilbud': 'Produktside' }
+const FORMULARER: Record<string, string> = { tilbud: 'Kontakt', 'produkt-tilbud': 'Produktside', 'produkt-tilbud-klassisk': 'Produktside' }
 // Felter, der gemmes for sig, og Netlifys egne felter, som ikke skal med i "Øvrige felter".
 const KENDTE = new Set(['navn', 'name', 'virksomhed', 'firma', 'company', 'mail', 'email', 'telefon', 'phone', 'opgave', 'besked', 'message'])
 const META = new Set(['ip', 'user_agent', 'referrer', 'form-name', 'form_name', 'bot-field'])

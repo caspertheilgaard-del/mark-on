@@ -4,6 +4,7 @@ import Media from '../Media.astro';
 import { getEntry } from 'astro:content';
 import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
+import ProductKlassisk from './ProductKlassisk.astro';
 interface Props { block: BlockOf<'product'> }
 const { block } = Astro.props;
 // Overskriftsniveau kan vælges i CMS'et; udseendet følger den oprindelige overskrift (data-h).
@@ -12,6 +13,7 @@ const mainH = block.headingLevel && block.headingLevel !== 'h1' ? 'h1' : undefin
 const site = (await getEntry('site', 'site'))!.data;
 const [main, ...thumbs] = block.gallery;
 ---
+{block.variant === 'klassisk' ? <ProductKlassisk block={block} /> : (
 <section class="container sec wrap" style="--pt:48px;--pb:128px">
   <div class="gallery">
     {main && <Media {...main} ratio="1 / 1" class="main-img" eager sizes="(max-width: 640px) 100vw, 600px" widths={[600, 1200]} />}
@@ -40,6 +42,7 @@ const [main, ...thumbs] = block.gallery;
     </form>
   </div>
 </section>
+)}
 
 <style>
   .wrap { display: flex; flex-wrap: wrap; gap: 72px; align-items: flex-start; }

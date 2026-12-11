@@ -1263,6 +1263,78 @@ export interface Sider {
               | null;
             formHeading: string;
             /**
+             * Klassisk: stort billede med miniaturer, nøgletal, farver, valg, specifikationer og detaljer, som en webshop, men uden pris og kurv: formularen sender en forespørgsel.
+             */
+            variant?: ('standard' | 'klassisk') | null;
+            /**
+             * Fx "Krus · Varenr. [VARENR]".
+             */
+            kicker?: string | null;
+            /**
+             * Vises som runde farveprøver, som kunden kan vælge i formularen.
+             */
+            colors?:
+              | {
+                  name: string;
+                  /**
+                   * Fx #2F3A45.
+                   */
+                  hex: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Fx "Pakning" eller "Logo". Tom = "Logo".
+             */
+            methodsLabel?: string | null;
+            /**
+             * Fx "6 stk." og "12 stk." eller Gravering og Tryk. Kunden kan vælge ét i formularen.
+             */
+            methods?:
+              | {
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Tre-fire korte linjer under formularen, fx "I ser et design, før vi går i gang".
+             */
+            points?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Fx "Det skal I **vide**".
+             */
+            detailsHeading?: string | null;
+            /**
+             * Vises som en tabel under fanen Specifikationer, fx Materiale, Rumfang, Mål.
+             */
+            specs?:
+              | {
+                  label: string;
+                  value: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Fold-ud-afsnit under billederne, fx Beskrivelse, Logo og tryk, Levering.
+             */
+            details?:
+              | {
+                  title: string;
+                  body?:
+                    | {
+                        linje?: string | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
              * Tom = H1. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
              */
             headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
@@ -2558,6 +2630,78 @@ export interface Sideskabeloner {
                 }[]
               | null;
             formHeading: string;
+            /**
+             * Klassisk: stort billede med miniaturer, nøgletal, farver, valg, specifikationer og detaljer, som en webshop, men uden pris og kurv: formularen sender en forespørgsel.
+             */
+            variant?: ('standard' | 'klassisk') | null;
+            /**
+             * Fx "Krus · Varenr. [VARENR]".
+             */
+            kicker?: string | null;
+            /**
+             * Vises som runde farveprøver, som kunden kan vælge i formularen.
+             */
+            colors?:
+              | {
+                  name: string;
+                  /**
+                   * Fx #2F3A45.
+                   */
+                  hex: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Fx "Pakning" eller "Logo". Tom = "Logo".
+             */
+            methodsLabel?: string | null;
+            /**
+             * Fx "6 stk." og "12 stk." eller Gravering og Tryk. Kunden kan vælge ét i formularen.
+             */
+            methods?:
+              | {
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Tre-fire korte linjer under formularen, fx "I ser et design, før vi går i gang".
+             */
+            points?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Fx "Det skal I **vide**".
+             */
+            detailsHeading?: string | null;
+            /**
+             * Vises som en tabel under fanen Specifikationer, fx Materiale, Rumfang, Mål.
+             */
+            specs?:
+              | {
+                  label: string;
+                  value: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Fold-ud-afsnit under billederne, fx Beskrivelse, Logo og tryk, Levering.
+             */
+            details?:
+              | {
+                  title: string;
+                  body?:
+                    | {
+                        linje?: string | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                }[]
+              | null;
             /**
              * Tom = H1. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
              */
@@ -3961,6 +4105,78 @@ export interface GenbrugeligeSektioner {
               | null;
             formHeading: string;
             /**
+             * Klassisk: stort billede med miniaturer, nøgletal, farver, valg, specifikationer og detaljer, som en webshop, men uden pris og kurv: formularen sender en forespørgsel.
+             */
+            variant?: ('standard' | 'klassisk') | null;
+            /**
+             * Fx "Krus · Varenr. [VARENR]".
+             */
+            kicker?: string | null;
+            /**
+             * Vises som runde farveprøver, som kunden kan vælge i formularen.
+             */
+            colors?:
+              | {
+                  name: string;
+                  /**
+                   * Fx #2F3A45.
+                   */
+                  hex: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Fx "Pakning" eller "Logo". Tom = "Logo".
+             */
+            methodsLabel?: string | null;
+            /**
+             * Fx "6 stk." og "12 stk." eller Gravering og Tryk. Kunden kan vælge ét i formularen.
+             */
+            methods?:
+              | {
+                  label: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Tre-fire korte linjer under formularen, fx "I ser et design, før vi går i gang".
+             */
+            points?:
+              | {
+                  text: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Fx "Det skal I **vide**".
+             */
+            detailsHeading?: string | null;
+            /**
+             * Vises som en tabel under fanen Specifikationer, fx Materiale, Rumfang, Mål.
+             */
+            specs?:
+              | {
+                  label: string;
+                  value: string;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
+             * Fold-ud-afsnit under billederne, fx Beskrivelse, Logo og tryk, Levering.
+             */
+            details?:
+              | {
+                  title: string;
+                  body?:
+                    | {
+                        linje?: string | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                }[]
+              | null;
+            /**
              * Tom = H1. Ændrer kun overskriftens niveau i sidens opbygning (for Google og skærmlæsere), ikke udseendet.
              */
             headingLevel?: ('h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6') | null;
@@ -5265,6 +5481,48 @@ export interface SiderSelect<T extends boolean = true> {
                     id?: T;
                   };
               formHeading?: T;
+              variant?: T;
+              kicker?: T;
+              colors?:
+                | T
+                | {
+                    name?: T;
+                    hex?: T;
+                    id?: T;
+                  };
+              methodsLabel?: T;
+              methods?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
+              points?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              detailsHeading?: T;
+              specs?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              details?:
+                | T
+                | {
+                    title?: T;
+                    body?:
+                      | T
+                      | {
+                          linje?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
               headingLevel?: T;
               hideOn?: T;
               id?: T;
@@ -6183,6 +6441,48 @@ export interface GenbrugeligeSektionerSelect<T extends boolean = true> {
                     id?: T;
                   };
               formHeading?: T;
+              variant?: T;
+              kicker?: T;
+              colors?:
+                | T
+                | {
+                    name?: T;
+                    hex?: T;
+                    id?: T;
+                  };
+              methodsLabel?: T;
+              methods?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
+              points?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              detailsHeading?: T;
+              specs?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              details?:
+                | T
+                | {
+                    title?: T;
+                    body?:
+                      | T
+                      | {
+                          linje?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
               headingLevel?: T;
               hideOn?: T;
               id?: T;
@@ -7054,6 +7354,48 @@ export interface SideskabelonerSelect<T extends boolean = true> {
                     id?: T;
                   };
               formHeading?: T;
+              variant?: T;
+              kicker?: T;
+              colors?:
+                | T
+                | {
+                    name?: T;
+                    hex?: T;
+                    id?: T;
+                  };
+              methodsLabel?: T;
+              methods?:
+                | T
+                | {
+                    label?: T;
+                    id?: T;
+                  };
+              points?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              detailsHeading?: T;
+              specs?:
+                | T
+                | {
+                    label?: T;
+                    value?: T;
+                    id?: T;
+                  };
+              details?:
+                | T
+                | {
+                    title?: T;
+                    body?:
+                      | T
+                      | {
+                          linje?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
               headingLevel?: T;
               hideOn?: T;
               id?: T;
