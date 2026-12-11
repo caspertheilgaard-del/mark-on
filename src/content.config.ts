@@ -285,12 +285,14 @@ const sider = defineCollection({
     const product = z.object({
       type: z.literal('product'), ...common,
       heading: z.string(),
-      body: z.string(),
-      gallery: z.array(media.extend({ shape: z.enum(['square', 'circle']).default('square') })),
+      // Tom i varianten Detaljer (siden har sin egen top).
+      body: z.string().default(''),
+      gallery: z.array(media.extend({ shape: z.enum(['square', 'circle']).default('square') })).default([]),
       facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
       formHeading: z.string(),
       // Klassisk produktside: galleri med miniaturer, farver, valg (fx pakning eller logometode) og detaljer. Ingen pris.
-      variant: z.enum(['standard', 'klassisk']).default('standard'),
+      // Detaljer: kun specifikationer, fold-ud-afsnit og formularen (siden har sin egen top, fx Toppen).
+      variant: z.enum(['standard', 'klassisk', 'detaljer']).default('standard'),
       kicker: z.string().optional(),
       colors: z.array(z.object({ name: z.string(), hex: z.string().regex(/^#[0-9a-fA-F]{6}$/) })).default([]),
       methodsLabel: z.string().optional(),

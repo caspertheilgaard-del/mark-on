@@ -1,0 +1,226 @@
+{
+  "url": "/merchandise/tyggegummi-kombi/",
+  "seo": {
+    "title": "Tyggegummi med logo | MarkOn",
+    "description": "Tyggegummi med logo i blisterpakker med 6 eller 12 stk. Til messen, mødelokalet og muleposen til firmaløbet."
+  },
+  "kampagne": true,
+  "scale": "large",
+  "menu": "Merchandise",
+  "breadcrumbs": [
+    {
+      "label": "Forside",
+      "href": "/"
+    },
+    {
+      "label": "Merchandise",
+      "href": "/merchandise/"
+    },
+    {
+      "label": "Tyggegummi"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hero",
+      "variant": "standard",
+      "eyebrow": "Merchandise",
+      "heading": "Tyggegummi **med jeres logo**",
+      "body": [
+        "En pakke tyggegummi bliver liggende længe i tasken eller bilen, og den bliver ofte delt med familie, venner og kolleger. Det gør den til en lille ting, der bliver set mange gange.",
+        "Blisterpakken har plads til jeres logo på både for- og bagsiden. Vi hjælper jer med pakning, tryk og levering."
+      ],
+      "ctas": [
+        {
+          "label": "Få et tilbud",
+          "href": "#tilbud"
+        }
+      ],
+      "media": {
+        "kind": "pair",
+        "align": "end",
+        "maxWidth": 500,
+        "items": [
+          {
+            "image": {
+              "src": "../../assets/images/5d6747d1958ac73dc7bd82f58f81f72c.jpg",
+              "alt": "Tyggegummipakker med forskellige logoer"
+            },
+            "shape": "tall",
+            "grow": 1.6,
+            "offsetBottom": 0,
+            "dot": true,
+            "shadow": true
+          },
+          {
+            "image": {
+              "src": "../../assets/images/45f6fff7420333ce957b85c74b3ae383.jpg",
+              "alt": "Hvide tyggegummier"
+            },
+            "shape": "circle",
+            "grow": 1.0,
+            "offsetBottom": 64,
+            "dot": false,
+            "shadow": true
+          }
+        ]
+      },
+      "stats": [
+        {
+          "value": "6 eller 12",
+          "label": "stk. pr. pakke"
+        },
+        {
+          "value": "Mint",
+          "label": "smag"
+        },
+        {
+          "value": "2 sider",
+          "label": "til jeres logo"
+        }
+      ]
+    },
+    {
+      "type": "tiles",
+      "heading": "Hvor tyggegummiet **gør gavn**",
+      "body": [
+        "Et sundt alternativ til bolcher og chokolade, som sender et andet signal til kunder og medarbejdere."
+      ],
+      "tiles": [
+        {
+          "title": "På messen",
+          "image": {
+            "alt": "[BILLEDE: TYGGEGUMMI PÅ MESSESTANDEN]",
+            "placeholder": "[BILLEDE: TYGGEGUMMI PÅ MESSESTANDEN]"
+          }
+        },
+        {
+          "title": "I mødelokalet",
+          "image": {
+            "src": "../../assets/images/e3d204d0b7a5c833bfca3182c2ebfa63.jpg",
+            "alt": "Tyggegummi i en dåse"
+          }
+        },
+        {
+          "title": "I muleposen",
+          "image": {
+            "alt": "[BILLEDE: MULEPOSE TIL FIRMALØBET]",
+            "placeholder": "[BILLEDE: MULEPOSE TIL FIRMALØBET]"
+          }
+        }
+      ]
+    },
+    {
+      "type": "product",
+      "variant": "detaljer",
+      "heading": "Tyggegummi med logo",
+      "methodsLabel": "Pakning",
+      "methods": [
+        {
+          "label": "6 stk. pr. pakke"
+        },
+        {
+          "label": "12 stk. pr. pakke"
+        }
+      ],
+      "formHeading": "Få et tilbud på tyggegummi",
+      "detailsHeading": "Det skal I **vide**",
+      "specs": [
+        {
+          "label": "Pakning",
+          "value": "Blisterpakke med 6 eller 12 stk."
+        },
+        {
+          "label": "Smag",
+          "value": "Mint"
+        },
+        {
+          "label": "Logo",
+          "value": "Tryk på for- og bagsiden af pakken"
+        },
+        {
+          "label": "Minimum",
+          "value": "[ANTAL] pakker"
+        },
+        {
+          "label": "Levering",
+          "value": "[LEVERINGSTID]"
+        },
+        {
+          "label": "Holdbarhed",
+          "value": "[HOLDBARHED]"
+        }
+      ],
+      "details": [
+        {
+          "title": "Logo og tryk",
+          "body": [
+            "Blisterpakken har en stor flade, og I kan bruge både for- og bagsiden. Fx logoet på forsiden og et budskab eller jeres hjemmeside på bagsiden.",
+            "I ser altid et design, før vi går i gang."
+          ]
+        },
+        {
+          "title": "Levering",
+          "body": [
+            "[LEVERINGSTID]. Har I en fast deadline, så skriv den i formularen."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "variant": "split",
+      "heading": "Det spørger I **tit om**",
+      "intro": "Har du spørgsmål? Vi sidder klar til at hjælpe dig.",
+      "items": [
+        {
+          "question": "Hvor mange stk. er der i en pakke?",
+          "answer": [
+            "Tyggegummiet fås i blisterpakker med 6 eller 12 stk."
+          ]
+        },
+        {
+          "question": "Hvilken smag har tyggegummiet?",
+          "answer": [
+            "Den klassiske mint-smag."
+          ]
+        },
+        {
+          "question": "Kan vi få logo på begge sider af pakken?",
+          "answer": [
+            "Ja. I kan bruge både for- og bagsiden af blisterpakken, og I ser altid et design, før vi går i gang."
+          ]
+        },
+        {
+          "question": "Hvor mange pakker skal vi mindst bestille?",
+          "answer": [
+            "Minimum er [ANTAL] pakker. Er I i tvivl om antallet, så hjælper vi jer med at regne det ud."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "next",
+      "variant": "large",
+      "kicker": "Hvor vil du hen nu?",
+      "items": [
+        {
+          "title": "Merchandise",
+          "text": "Se hvad I ellers kan få logo på",
+          "href": "/merchandise/"
+        },
+        {
+          "title": "Den lille ekstra",
+          "text": "Bolcher og pastiller med logo",
+          "href": "/merchandise/den-lille-ekstra/"
+        },
+        {
+          "title": "Få et tilbud",
+          "text": "Skriv antal og deadline",
+          "href": "/kontakt/",
+          "primary": true
+        }
+      ]
+    }
+  ]
+}
