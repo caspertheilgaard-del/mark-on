@@ -7,6 +7,7 @@ import * as migration_20261210_075304_billeder_filer from './20261210_075304_bil
 import * as migration_20261210_084745_kontakt_drift from './20261210_084745_kontakt_drift';
 import * as migration_20261210_085750_preview from './20261210_085750_preview';
 import * as migration_20261211_064124_klassisk_produktside from './20261211_064124_klassisk_produktside';
+import * as migration_20261211_102501_produkt_detaljer from './20261211_102501_produkt_detaljer';
 
 export const migrations = [
   {
@@ -52,6 +53,11 @@ export const migrations = [
   {
     up: migration_20261211_064124_klassisk_produktside.up,
     down: migration_20261211_064124_klassisk_produktside.down,
-    name: '20261211_064124_klassisk_produktside'
+    name: '20261211_064124_klassisk_produktside',
+  },
+  {
+    up: migration_20261211_102501_produkt_detaljer.up,
+    down: migration_20261211_102501_produkt_detaljer.down,
+    name: '20261211_102501_produkt_detaljer'
   },
 ];

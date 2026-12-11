@@ -13,7 +13,7 @@ const mainH = block.headingLevel && block.headingLevel !== 'h1' ? 'h1' : undefin
 const site = (await getEntry('site', 'site'))!.data;
 const [main, ...thumbs] = block.gallery;
 ---
-{block.variant === 'klassisk' ? <ProductKlassisk block={block} /> : (
+{block.variant !== 'standard' ? <ProductKlassisk block={block} /> : (
 <section class="container sec wrap" style="--pt:48px;--pb:128px">
   <div class="gallery">
     {main && <Media {...main} ratio="1 / 1" class="main-img" eager sizes="(max-width: 640px) 100vw, 600px" widths={[600, 1200]} />}
@@ -21,7 +21,7 @@ const [main, ...thumbs] = block.gallery;
   </div>
   <div class="info">
     <Main data-h={mainH} class="h1" set:html={rich(block.heading)} />
-    <p class="lead">{block.body}</p>
+    {block.body && <p class="lead">{block.body}</p>}
     {block.facts.length > 0 && (
       <dl class="facts">
         {block.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}

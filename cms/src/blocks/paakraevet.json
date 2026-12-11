@@ -514,11 +514,7 @@
           "heading": {
             "mode": "always"
           },
-          "body": {
-            "mode": "always"
-          },
           "gallery": {
-            "mode": "always",
             "fields": {
               "alt": {
                 "mode": "always"
