@@ -537,6 +537,47 @@
           },
           "formHeading": {
             "mode": "always"
+          },
+          "colors": {
+            "fields": {
+              "name": {
+                "mode": "always"
+              },
+              "hex": {
+                "mode": "always"
+              }
+            }
+          },
+          "methods": {
+            "fields": {
+              "label": {
+                "mode": "always"
+              }
+            }
+          },
+          "points": {
+            "fields": {
+              "text": {
+                "mode": "always"
+              }
+            }
+          },
+          "specs": {
+            "fields": {
+              "label": {
+                "mode": "always"
+              },
+              "value": {
+                "mode": "always"
+              }
+            }
+          },
+          "details": {
+            "fields": {
+              "title": {
+                "mode": "always"
+              }
+            }
           }
         },
         "productGroups": {
