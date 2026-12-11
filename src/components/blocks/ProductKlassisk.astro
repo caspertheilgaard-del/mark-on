@@ -1,0 +1,226 @@
+---
+// Klassisk produktside (Produkt-top med variant "klassisk"), i MarkOns stil og uden pris:
+// 1) Toppen: stort billede med miniaturer og den rosa prik bag til venstre; overskrift, tekst, nøgletal og knapper til højre.
+// 2) Under: specifikationer og detaljer som fold-ud-afsnit til venstre, tilbudsformularen (farve, valg, antal, deadline, mail) til højre.
+// Ingen kurv: formularen sender en forespørgsel via Netlify Forms og viser /tak/.
+// Galleriet skifter billede uden JavaScript: miniaturerne er radioknapper, og CSS viser det valgte billede.
+import Media from '../Media.astro';
+import { getEntry } from 'astro:content';
+import { rich } from '../../lib/rich';
+import type { BlockOf } from '../../lib/types';
+interface Props { block: BlockOf<'product'> }
+const { block } = Astro.props;
+const Main = block.headingLevel ?? 'h1';
+const mainH = block.headingLevel && block.headingLevel !== 'h1' ? 'h1' : undefined;
+const site = (await getEntry('site', 'site'))!.data;
+// Galleriet har CSS til højst 8 billeder.
+const gallery = block.gallery.slice(0, 8);
+const produkt = block.heading.replace(/\*\*|\*/g, '');
+const formId = 'tilbud';
+---
+<section class="container sec top" style="--pt:40px;--pb:120px">
+  <div class="gallery">
+    <div class="stage-wrap">
+      <div class="dot" aria-hidden="true"></div>
+      <div class="stage">
+        {gallery.map((g, i) => (
+          <div class="slide">
+            <Media {...g} ratio="1 / 1" circle={g.shape === 'circle'} shadow={g.shape !== 'circle'}
+              eager={i === 0} sizes="(max-width: 900px) 100vw, 640px" widths={[640, 960, 1280]} />
+          </div>
+        ))}
+      </div>
+    </div>
+    {gallery.length > 1 && (
+      <div class="thumbs" role="radiogroup" aria-label="Vælg billede">
+        {gallery.map((g, i) => (
+          <label class="thumb">
+            <input class="visually-hidden" type="radio" name="galleri" checked={i === 0} aria-label={`Billede ${i + 1} af ${gallery.length}: ${g.alt}`} />
+            <Media {...g} alt="" ratio="1 / 1" circle={g.shape === 'circle'} sizes="120px" widths={[120, 240]} />
+          </label>
+        ))}
+      </div>
+    )}
+  </div>
+
+  <div class="info">
+    {block.kicker && <p class="kicker">{block.kicker}</p>}
+    <Main data-h={mainH} class="h1" set:html={rich(block.heading)} />
+    <p class="lead">{block.body}</p>
+    {block.facts.length > 0 && (
+      <dl class="facts">
+        {block.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+      </dl>
+    )}
+    <div class="actions">
+      <a class="btn" href={`#${formId}`}>Få et tilbud</a>
+      <a class="btn-outline" href={site.phone.href}>Ring {site.phone.label}</a>
+    </div>
+    {block.points.length > 0 && (
+      <ul class="points">
+        {block.points.map((p) => (
+          <li>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>
+            {p.text}
+          </li>
+        ))}
+      </ul>
+    )}
+  </div>
+</section>
+
+<section class="container sec order" style="--pt:0px;--pb:128px" aria-label="Om produktet og tilbud">
+  <div class="col">
+    {(block.specs.length > 0 || block.details.length > 0) && (
+      <>
+        {block.detailsHeading && <h2 class="h2" set:html={rich(block.detailsHeading)} />}
+        <div class="acc">
+          {block.specs.length > 0 && (
+            <details open>
+              <summary>Specifikationer</summary>
+              <dl class="specs">
+                {block.specs.map((s) => <div><dt>{s.label}</dt><dd>{s.value}</dd></div>)}
+              </dl>
+            </details>
+          )}
+          {block.details.map((d) => (
+            <details>
+              <summary>{d.title}</summary>
+              <div class="body">{d.body.map((l) => <p set:html={rich(l)} />)}</div>
+            </details>
+          ))}
+        </div>
+      </>
+    )}
+  </div>
+
+  <form id={formId} class="box form" name="produkt-tilbud-klassisk" method="POST" action="/tak/" data-netlify="true" netlify-honeypot="bot-field">
+    <input type="hidden" name="form-name" value="produkt-tilbud-klassisk" />
+    <input type="hidden" name="produkt" value={produkt} />
+    <p class="hp"><label>Udfyld ikke dette felt <input name="bot-field" tabindex="-1" autocomplete="off" /></label></p>
+    <p class="ft">{block.formHeading}</p>
+    {block.colors.length > 0 && (
+      <fieldset>
+        <legend>Farve</legend>
+        <div class="chips">
+          {block.colors.map((c, i) => (
+            <label class="chk">
+              <input class="visually-hidden" type="radio" name="farve" value={c.name} checked={i === 0} />
+              <span class="swatch" style={`background:${c.hex}`} aria-hidden="true"></span>{c.name}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    )}
+    {block.methods.length > 0 && (
+      <fieldset>
+        <legend>{block.methodsLabel || 'Logo'}</legend>
+        <div class="chips">
+          {block.methods.map((m, i) => (
+            <label class="chk">
+              <input class="visually-hidden" type="radio" name={(block.methodsLabel || 'Logo').toLowerCase()} value={m.label} checked={i === 0} />{m.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    )}
+    <div class="two">
+      <label class="fld">Antal<input type="text" name="antal" inputmode="numeric" placeholder="Fx 500" /></label>
+      <label class="fld">Deadline<input type="text" name="deadline" placeholder="Fx uge 12" /></label>
+    </div>
+    <label class="fld">Din mail<input type="email" name="mail" placeholder="navn@virksomhed.dk" autocomplete="email" required /></label>
+    <button class="form-btn send" type="submit">Send forespørgsel</button>
+    <p class="call">Eller ring på <a class="hit" href={site.phone.href}>{site.phone.label}</a>.</p>
+  </form>
+</section>
+
+<style>
+  .top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 88px; align-items: center; }
+  @media (max-width: 1100px) { .top { gap: 56px; } }
+  @media (max-width: 900px) { .top { grid-template-columns: minmax(0, 1fr); gap: 48px; } }
+
+  /* Galleri: alle billeder ligger i .stage, og det valgte vises. Den rosa prik ligger bagved og titter frem. */
+  .stage-wrap { position: relative; isolation: isolate; }
+  .stage-wrap .dot { left: -9%; bottom: -10%; width: 46%; aspect-ratio: 1 / 1; transform: none; }
+  @media (max-width: 640px) { .stage-wrap .dot { left: -6%; bottom: -6%; width: 40%; } }
+  .stage { position: relative; }
+  .slide { display: none; }
+  .gallery:not(:has(.thumbs)) .slide:first-child,
+  .gallery:has(.thumb:nth-child(1) input:checked) .slide:nth-child(1),
+  .gallery:has(.thumb:nth-child(2) input:checked) .slide:nth-child(2),
+  .gallery:has(.thumb:nth-child(3) input:checked) .slide:nth-child(3),
+  .gallery:has(.thumb:nth-child(4) input:checked) .slide:nth-child(4),
+  .gallery:has(.thumb:nth-child(5) input:checked) .slide:nth-child(5),
+  .gallery:has(.thumb:nth-child(6) input:checked) .slide:nth-child(6),
+  .gallery:has(.thumb:nth-child(7) input:checked) .slide:nth-child(7),
+  .gallery:has(.thumb:nth-child(8) input:checked) .slide:nth-child(8) { display: block; }
+  /* Browsere uden :has() viser det første billede. */
+  @supports not selector(:has(*)) { .slide:first-child { display: block; } }
+
+  .thumbs { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-top: 28px; max-width: 460px; }
+  .thumb { display: block; cursor: pointer; border-radius: 18px; outline: 2px solid transparent; outline-offset: 3px; transition: outline-color 0.15s; }
+  .thumb :global(.media) { border-radius: 16px; }
+  .thumb :global(.ph) { font-size: 0; padding: 0; }
+  .thumb:hover { outline-color: var(--c-line-process); }
+  .thumb:has(input:checked) { outline-color: var(--c-red); }
+  .thumb:has(input:focus-visible) { outline: 3px solid var(--c-red); outline-offset: 4px; }
+
+  .kicker { margin: 0 0 18px; font-size: 13px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .lead { margin: 28px 0 0; font-size: var(--fs-lead); line-height: var(--lh-body); max-width: 520px; }
+  .facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 24px; margin: 36px 0 0; padding: 24px 0; border-top: 1px solid var(--c-line-strong); border-bottom: 1px solid var(--c-line-strong); }
+  .facts dt { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; }
+  .facts dd { margin: 4px 0 0; font-size: 24px; line-height: 1.2; font-weight: 700; color: var(--c-red); }
+  @media (max-width: 640px) { .facts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; } .facts dt { font-size: 11px; letter-spacing: 1px; } .facts dd { font-size: 17px; } }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 36px; }
+  .points { list-style: none; margin: 32px 0 0; padding: 0; display: grid; gap: 12px; font-size: var(--fs-small); font-weight: 600; }
+  .points li { display: flex; gap: 12px; align-items: flex-start; }
+  .points svg { flex: 0 0 auto; color: var(--c-red); margin-top: 1px; }
+
+  /* Under toppen: detaljer til venstre, formularen til højre. */
+  .order { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 88px; align-items: start; }
+  @media (max-width: 1100px) { .order { gap: 48px; } }
+  @media (max-width: 900px) { .order { grid-template-columns: minmax(0, 1fr); } }
+  .col { max-width: var(--text-col); }
+  .acc { margin-top: 32px; border-top: 1px solid var(--c-line-strong); }
+  details { border-bottom: 1px solid var(--c-line-strong); }
+  summary {
+    list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    padding: 22px 0; min-height: var(--tap); font-size: 20px; font-weight: 600;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: '+'; font-size: 28px; font-weight: 300; color: var(--c-red); line-height: 1; }
+  details[open] > summary::after { content: '–'; }
+  summary:focus-visible { outline: 3px solid var(--c-red); outline-offset: 4px; border-radius: 8px; }
+  .specs { margin: 0 0 24px; display: grid; }
+  .specs div { display: grid; grid-template-columns: minmax(0, 200px) minmax(0, 1fr); gap: 16px; padding: 12px 0; border-top: 1px solid var(--c-line); }
+  .specs div:first-child { border-top: 0; }
+  .specs dt { font-weight: 700; }
+  .specs dd { margin: 0; }
+  @media (max-width: 640px) { .specs div { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+  .body { padding-bottom: 24px; }
+  .body p { margin: 0 0 12px; line-height: var(--lh-body); }
+
+  .form { padding: 40px; display: grid; gap: 18px; box-shadow: var(--shadow-menu); scroll-margin-top: 24px; position: sticky; top: 24px; }
+  @media (max-width: 900px) { .form { position: static; } }
+  .hp { position: absolute; left: -9999px; }
+  .ft { margin: 0; font-size: 24px; font-weight: 300; line-height: 1.2; }
+  fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+  legend { font-size: 13px; font-weight: 700; margin-bottom: 10px; padding: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chk {
+    display: inline-flex; align-items: center; gap: 10px; background: var(--c-surface); border: 1px solid #d9c4b1; border-radius: var(--radius-pill);
+    padding: 10px 18px; font-size: 14px; font-weight: 600; cursor: pointer; min-height: var(--tap); transition: border-color 0.15s, background-color 0.15s;
+  }
+  .chk:hover { border-color: var(--c-red); }
+  .chk:has(input:checked) { border-color: var(--c-red); background: var(--c-red); color: #fff; }
+  .chk:has(input:focus-visible) { outline: 3px solid var(--c-red); outline-offset: 2px; }
+  .swatch { width: 20px; height: 20px; border-radius: 50%; flex: 0 0 auto; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15); }
+  .chk:has(input:checked) .swatch { box-shadow: 0 0 0 2px #fff; }
+  .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .form :global(.fld input) { border-radius: var(--radius-pill); }
+  .send { padding: 16px; font-size: 16px; min-height: 52px; }
+  .call { margin: 0; font-size: 14px; }
+  @media (max-width: 760px) { .two { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) { .form { padding: 24px; } }
+  @media (prefers-reduced-motion: reduce) { .thumb, .chk { transition: none; } }
+</style>

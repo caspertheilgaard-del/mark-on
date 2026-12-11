@@ -464,6 +464,66 @@ const locations: Block = {
   ],
 }
 
+// Felter, der kun vises (og kun bruges af websitet) i den klassiske variant af Produkt-toppen.
+const kunKlassisk = (_: unknown, sibling: { variant?: string }) => sibling?.variant === 'klassisk'
+const klassiskFelter: Field[] = [
+  { name: 'kicker', label: 'Lille linje over overskriften', type: 'text', admin: { condition: kunKlassisk, description: 'Fx "Krus · Varenr. [VARENR]".' } },
+  {
+    name: 'colors',
+    label: 'Farver',
+    type: 'array',
+    labels: { singular: 'Farve', plural: 'Farver' },
+    admin: { condition: kunKlassisk, description: 'Vises som runde farveprøver, som kunden kan vælge i formularen.' },
+    fields: [
+      text('name', 'Navn'),
+      {
+        name: 'hex',
+        label: 'Farvekode',
+        type: 'text',
+        admin: { description: 'Fx #2F3A45.' },
+        validate: (v: unknown) => (v == null || v === '' || /^#[0-9a-fA-F]{6}$/.test(String(v)) ? true : 'Skriv farvekoden som # og seks tegn, fx #2F3A45.'),
+      } as Field,
+    ],
+  },
+  { name: 'methodsLabel', label: 'Overskrift på valgene', type: 'text', admin: { condition: kunKlassisk, description: 'Fx "Pakning" eller "Logo". Tom = "Logo".' } },
+  {
+    name: 'methods',
+    label: 'Valg',
+    type: 'array',
+    labels: { singular: 'Valg', plural: 'Valg' },
+    admin: { condition: kunKlassisk, description: 'Fx "6 stk." og "12 stk." eller Gravering og Tryk. Kunden kan vælge ét i formularen.' },
+    fields: [text('label', 'Tekst')],
+  },
+  {
+    name: 'points',
+    label: 'Korte punkter',
+    type: 'array',
+    labels: { singular: 'Punkt', plural: 'Punkter' },
+    admin: { condition: kunKlassisk, description: 'Tre-fire korte linjer under formularen, fx "I ser et design, før vi går i gang".' },
+    fields: [text('text', 'Tekst')],
+  },
+  (() => {
+    const f = richHeading('detailsHeading', 'Overskrift over specifikationer og detaljer', 'Fx "Det skal I **vide**".') as Field & { admin?: object }
+    return { ...f, admin: { ...(f.admin ?? {}), condition: kunKlassisk } } as Field
+  })(),
+  {
+    name: 'specs',
+    label: 'Specifikationer',
+    type: 'array',
+    labels: { singular: 'Specifikation', plural: 'Specifikationer' },
+    admin: { condition: kunKlassisk, description: 'Vises som en tabel under fanen Specifikationer, fx Materiale, Rumfang, Mål.' },
+    fields: [text('label', 'Navn'), text('value', 'Værdi')],
+  },
+  {
+    name: 'details',
+    label: 'Detaljer',
+    type: 'array',
+    labels: { singular: 'Afsnit', plural: 'Afsnit' },
+    admin: { condition: kunKlassisk, description: 'Fold-ud-afsnit under billederne, fx Beskrivelse, Logo og tryk, Levering.' },
+    fields: [text('title', 'Titel'), richLines('body', 'Tekst')],
+  },
+]
+
 const product: Block = {
   slug: 'product',
   labels: { singular: 'Produkt-top', plural: 'Produkt-toppe' },
@@ -473,6 +533,14 @@ const product: Block = {
     { name: 'gallery', label: 'Billeder', type: 'array', fields: mediaFields([select('shape', 'Form', ['square', 'circle'], 'square')]) },
     { name: 'facts', label: 'Fakta', type: 'array', fields: [text('label', 'Tekst'), text('value', 'Værdi')] },
     text('formHeading', 'Overskrift på formularen'),
+    {
+      ...select('variant', 'Variant', ['standard', 'klassisk'], 'standard'),
+      admin: {
+        description:
+          'Klassisk: stort billede med miniaturer, nøgletal, farver, valg, specifikationer og detaljer, som en webshop, men uden pris og kurv: formularen sender en forespørgsel.',
+      },
+    } as Field,
+    ...klassiskFelter,
   ],
 }
 

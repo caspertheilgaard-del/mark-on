@@ -289,6 +289,16 @@ const sider = defineCollection({
       gallery: z.array(media.extend({ shape: z.enum(['square', 'circle']).default('square') })),
       facts: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
       formHeading: z.string(),
+      // Klassisk produktside: galleri med miniaturer, farver, valg (fx pakning eller logometode) og detaljer. Ingen pris.
+      variant: z.enum(['standard', 'klassisk']).default('standard'),
+      kicker: z.string().optional(),
+      colors: z.array(z.object({ name: z.string(), hex: z.string().regex(/^#[0-9a-fA-F]{6}$/) })).default([]),
+      methodsLabel: z.string().optional(),
+      methods: z.array(z.object({ label: z.string() })).default([]),
+      points: z.array(z.object({ text: z.string() })).default([]),
+      detailsHeading: z.string().optional(),
+      specs: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+      details: z.array(z.object({ title: z.string(), body: z.array(z.string()) })).default([]),
     });
 
     const faq = z.object({

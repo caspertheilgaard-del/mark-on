@@ -4,7 +4,7 @@
   # felter:tjek stopper buildet, hvis de påkrævede felter ikke passer til websitets skema.
   # flyt-til-samlinger kopierer én gang medarbejderne fra Site til samlingen Medarbejdere (og faste tekster).
   # nulstil-adgang gør kun noget, når ADMIN_NULSTIL_EMAIL og ADMIN_NULSTIL_ADGANGSKODE er sat.
-  command = "npm run felter:tjek && npm run migrate && npm run nulstil-adgang && npm run import:foerste-gang && npm run flyt-til-samlinger && npm run build"
+  command = "npm run felter:tjek && npm run migrate && npm run nulstil-adgang && npm run import:foerste-gang && npm run flyt-til-samlinger && npm run opret-nye-sider && npm run build"
   publish = ".next"
 
 [build.environment]
