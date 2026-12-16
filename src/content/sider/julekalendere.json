@@ -44,8 +44,8 @@
         "items": [
           {
             "image": {
-              "alt": "[BILLEDE: JULEKALENDER]",
-              "placeholder": "[BILLEDE: JULEKALENDER]"
+              "src": "../../assets/images/julekalender-chokolader.avif",
+              "alt": "Julekalender med logo og en åben låge med chokolader"
             },
             "shape": "tall",
             "grow": 1,
