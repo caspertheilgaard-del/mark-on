@@ -1,0 +1,144 @@
+{
+  "url": "/inspiration/systematic/",
+  "seo": {
+    "title": "Systematic: onboarding kit til nye medarbejdere | MarkOn",
+    "description": "Se det onboarding kit, MarkOn har lavet til Systematic: termokop, vandflaske, notesbog, pin og rubberduck samlet med en personlig velkomsthilsen."
+  },
+  "menu": "Inspiration",
+  "breadcrumbs": [
+    {
+      "label": "Forside",
+      "href": "/"
+    },
+    {
+      "label": "Inspiration",
+      "href": "/inspiration/"
+    },
+    {
+      "label": "Systematic"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hero",
+      "eyebrow": "Case · Systematic",
+      "heading": "Systematic: En personlig velkomst med et **onboarding kit**",
+      "body": [
+        "Når nye medarbejdere begynder, er velkomsten en vigtig del af den første tid. Et onboarding kit kan give dem noget konkret at tage med ind i arbejdsdagen og introducere virksomhedens brand på en personlig måde.",
+        "Til Systematic har vi lavet et onboarding kit, der kombinerer praktiske produkter med en personlig velkomsthilsen til nye kolleger."
+      ],
+      "ctas": [
+        {
+          "label": "Få et tilbud",
+          "href": "/kontakt/"
+        }
+      ],
+      "media": {
+        "kind": "pair",
+        "align": "end",
+        "maxWidth": 440,
+        "items": [
+          {
+            "image": {
+              "src": "../../assets/images/systematic-gummiand.avif",
+              "alt": "Marineblå rubberduck med Systematics logo på et skrivebord"
+            },
+            "shape": "tall",
+            "grow": 1,
+            "offsetBottom": 0,
+            "dot": true,
+            "shadow": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "cards",
+      "variant": "images",
+      "heading": "En velkomstpakke til den **nye hverdag**",
+      "body": [
+        "Kittet består af en termokaffekop, en vandflaske, en notesbog, en pin og en rubberduck. En velkomsthilsen samler indholdet og sætter ord på den modtagelse, Systematic ønsker at give sine nye medarbejdere.",
+        "Koppen, vandflasken og notesbogen kan følge med gennem arbejdsdagen, fra morgenkaffen til de første møder og notater. Pinen og rubberducken giver pakken sit eget særpræg."
+      ],
+      "cards": [
+        {
+          "heading": "Termokop",
+          "body": [],
+          "image": {
+            "src": "../../assets/images/systematic-termokop.avif",
+            "alt": "Sort termokop med teksten never stop developing i en vindueskarm"
+          }
+        },
+        {
+          "heading": "Vandflaske",
+          "body": [],
+          "image": {
+            "src": "../../assets/images/systematic-vandflaske.avif",
+            "alt": "Mat sort vandflaske med teksten never stop developing på en terrasse"
+          }
+        },
+        {
+          "heading": "Notesbog",
+          "body": [],
+          "image": {
+            "src": "../../assets/images/systematic-notesbog.avif",
+            "alt": "Mørkeblå notesbog med Systematics logo og teksten never stop developing på et bord"
+          }
+        },
+        {
+          "heading": "Pin",
+          "body": [],
+          "image": {
+            "src": "../../assets/images/systematic-pin.avif",
+            "alt": "Marineblå pin med teksten never stop developing på reversen af en beige blazer"
+          }
+        }
+      ]
+    },
+    {
+      "type": "cards",
+      "variant": "images",
+      "heading": "Mere end en samling **produkter**",
+      "body": [
+        "En god onboarding handler om at hjælpe nye medarbejdere ind i både opgaverne og fællesskabet. En velkomstpakke kan være en konkret del af den oplevelse og vise, at der er tænkt på den nye kollega.",
+        "Med onboarding-kittet har Systematic samlet en personlig hilsen og produkter til hverdagen i én pakke, der byder nye medarbejdere velkommen."
+      ],
+      "link": {
+        "label": "Få inspiration til onboarding og welcome kits",
+        "href": "/merchandise/"
+      },
+      "gallery": [
+        {
+          "alt": "[BILLEDE: VELKOMSTHILSEN ELLER HELE KITTET SAMLET]",
+          "placeholder": "[BILLEDE: VELKOMSTHILSEN ELLER HELE KITTET SAMLET]"
+        }
+      ]
+    },
+    {
+      "type": "next",
+      "items": [
+        {
+          "title": "Få et tilbud",
+          "text": "Skriv antal og deadline",
+          "href": "/kontakt/",
+          "primary": true
+        },
+        {
+          "title": "Employer branding",
+          "text": "Merchandise til medarbejdere",
+          "href": "/merchandise/employer-branding/"
+        },
+        {
+          "title": "Inspiration",
+          "text": "Flere cases",
+          "href": "/inspiration/"
+        },
+        {
+          "title": "Merchandise",
+          "text": "Med jeres logo",
+          "href": "/merchandise/"
+        }
+      ]
+    }
+  ]
+}
