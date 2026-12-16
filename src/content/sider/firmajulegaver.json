@@ -106,6 +106,17 @@
       ]
     },
     {
+      "type": "cards",
+      "heading": "**Julekalendere**",
+      "body": [
+        "[MANGLER: tekst om julekalendere fra MarkOn: julekalendere fra Bülow og Summerbird og julekalendere lavet specielt til den enkelte virksomhed. Tekst og billede følger fra MarkOn]"
+      ],
+      "link": {
+        "label": "Læs mere om julekalendere",
+        "href": "/firmagaver/julekalendere/"
+      }
+    },
+    {
       "type": "band",
       "variant": "standard",
       "heading": "Vi hjælper med at få julegaverne **på plads**",
