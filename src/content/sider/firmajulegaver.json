@@ -34,10 +34,11 @@
         }
       ],
       "media": {
-        "kind": "image",
-        "image": {
-          "src": "../../assets/images/faef2588aada4d1845fca61180e61b99.jpg",
-          "alt": "Gavesæt med drikkedunk, krus og æske"
+        "kind": "video",
+        "video": "/video/julegaver.mp4",
+        "poster": {
+          "src": "../../assets/images/julegaver-video-poster.avif",
+          "alt": "Film med julegaver til hjemmet: skammel, radio, sengetøj, smykke, lampe, lanterne og havemøbler"
         }
       }
     },
@@ -88,8 +89,9 @@
       ],
       "gallery": [
         {
-          "alt": "[BILLEDE: JULEGAVE TIL MEDARBEJDERE]",
-          "placeholder": "[BILLEDE: JULEGAVE TIL MEDARBEJDERE]"
+          "src": "../../assets/images/kooduu-lampe-hoejttaler.avif",
+          "alt": "Lampe med indbygget højttaler i bronze på et natbord",
+          "title": "Julegaver til medarbejdere"
         },
         {
           "src": "../../assets/images/gaveregn-mobil.avif",
@@ -100,8 +102,9 @@
           "linkLabel": "Læs mere om Gaveregn"
         },
         {
-          "alt": "[BILLEDE: INDPAKNING OG JULEKORT]",
-          "placeholder": "[BILLEDE: INDPAKNING OG JULEKORT]"
+          "src": "../../assets/images/keepit-julegave.avif",
+          "alt": "Keepit-julegave med hovedtelefoner, mulepose og julekort",
+          "title": "Indpakning og julehilsen"
         }
       ]
     },
