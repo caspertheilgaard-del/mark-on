@@ -11,13 +11,13 @@
  */
 import path from 'path'
 import { fileURLToPath } from 'url'
-import { getPayload } from 'payload'
+import { getPayload, type Where } from 'payload'
 import config from '../src/payload.config'
 import { lavKonverter, type Json } from './lib/json-til-payload'
 // Rent JavaScript (typer i JSDoc), så det også kan bruges af websitets PR-tjek uden at bygge noget.
-import { anvend, laesAendringer, maalTekst, parseSti, valider } from '../../scripts/cms-aendringer.mjs'
+import { anvend, CASE_FELTER, laesAendringer, maalTekst, parseSti, valider } from '../../scripts/cms-aendringer.mjs'
 
-type Aendring = { handling: string; side?: string; site?: true; medarbejder?: string; felt?: string; [k: string]: unknown }
+type Aendring = { handling: string; side?: string; site?: true; medarbejder?: string; case?: string; felt?: string; [k: string]: unknown }
 type Fil = { fil: string; data: { beskrivelse: string; aendringer: Aendring[] } }
 type Resultat = { status: 'udfoert' | 'allerede' | 'konflikt'; besked: string }
 type Doc = Record<string, unknown> & { id?: number | string; _status?: string }
@@ -43,7 +43,9 @@ if (filer.length === 0) {
 
 const payload = await getPayload({ config })
 const convert = lavKonverter(payload, context)
+const opslag = lavKonverter(payload, context, { kunOpslag: true })
 const konverter = (baseDir: string) => (v: unknown, noegle: string) => convert(v as Json, baseDir, noegle)
+const sammenlign = (baseDir: string) => (v: unknown, noegle: string) => opslag(v as Json, baseDir, noegle)
 
 /** Det øverste felt, en ændring rører (det, der skal gemmes). */
 const topfelt = (a: Aendring) => (a.handling === 'saet' ? parseSti(a.felt as string)[0].navn : 'blocks') as string
@@ -65,12 +67,12 @@ async function medKladde(
   const kladde = await hent(true)
   const harKladde = !!kladde && kladde._status === 'draft'
   const res: Resultat[] = []
-  for (const a of aendringer) res.push(await anvend(udgivet, a, konverter(baseDir)))
+  for (const a of aendringer) res.push(await anvend(udgivet, a, konverter(baseDir), sammenlign(baseDir)))
   if (!res.some((r) => r.status === 'udfoert')) return res
   // Hele dokumentet gemmes: Payload lægger ellers data oven på den nyeste kladde og ville udgive kladden med.
   await gem({ ...udenMeta(udgivet), _status: 'published' }, false)
   if (harKladde) {
-    for (const a of aendringer) await anvend(kladde, a, konverter(baseDir))
+    for (const a of aendringer) await anvend(kladde, a, konverter(baseDir), sammenlign(baseDir))
     await gem({ ...udenMeta(kladde), _status: 'draft' }, true)
   }
   return res
@@ -100,19 +102,31 @@ async function kør(a: Aendring[], maal: Aendring): Promise<Resultat[]> {
       SITE_DIR,
     )
   }
-  const hits = (await payload.find({ collection: 'medarbejdere', where: { name: { equals: maal.medarbejder } }, limit: 2, depth: 0, overrideAccess: true })).docs as unknown as Doc[]
-  if (hits.length !== 1) return a.map(() => ({ status: 'konflikt', besked: `${hits.length ? 'flere' : 'ingen'} medarbejdere hedder "${maal.medarbejder}" i CMS'et.` }))
+  // Medarbejdere og cases har ingen kladder: kun de rettede felter gemmes.
+  const erCase = maal.case !== undefined
+  const samling = erCase ? 'cases' : 'medarbejdere'
+  const where: Where = erCase ? { customer: { equals: maal.case } } : { name: { equals: maal.medarbejder } }
+  const hits = (await payload.find({ collection: samling, where, limit: 2, depth: 0, overrideAccess: true })).docs as unknown as Doc[]
+  if (hits.length !== 1) return a.map(() => ({ status: 'konflikt', besked: `${hits.length ? 'flere' : 'ingen'} ${erCase ? 'cases' : 'medarbejdere'} med "${maal.case ?? maal.medarbejder}" i CMS'et.` }))
   const doc = hits[0]
+  // En case skrives med JSON-filens feltnavne (fx hoverText); i samlingen hedder nogle af dem noget andet (text).
+  const oversat = a.map((x) => {
+    if (!erCase || typeof x.felt !== 'string') return x
+    const [forste, ...rest] = x.felt.split('.')
+    const navn = (CASE_FELTER as Record<string, string>)[forste] ?? forste
+    return { ...x, felt: [navn, ...rest].join('.') }
+  })
+  const baseDir = erCase ? SIDER_DIR : SITE_DIR
   const res: Resultat[] = []
-  for (const x of a) res.push(await anvend(doc, x, konverter(SITE_DIR)))
-  const felter = [...new Set(a.filter((_, i) => res[i].status === 'udfoert').map(topfelt))]
+  for (const x of oversat) res.push(await anvend(doc, x, konverter(baseDir), sammenlign(baseDir)))
+  const felter = [...new Set(oversat.filter((_, i) => res[i].status === 'udfoert').map(topfelt))]
   if (felter.length) {
-    await payload.update({ collection: 'medarbejdere', id: doc.id!, data: Object.fromEntries(felter.map((k) => [k, doc[k]])) as never, context, overrideAccess: true, depth: 0 })
+    await payload.update({ collection: samling, id: doc.id!, data: Object.fromEntries(felter.map((k) => [k, doc[k]])) as never, context, overrideAccess: true, depth: 0 })
   }
   return res
 }
 
-const maalNoegle = (a: Aendring) => JSON.stringify([a.side ?? null, a.site ?? null, a.medarbejder ?? null])
+const maalNoegle = (a: Aendring) => JSON.stringify([a.side ?? null, a.site ?? null, a.medarbejder ?? null, a.case ?? null])
 let udfoert = 0
 let konflikter = 0
 let tidligere = 0

@@ -16,6 +16,9 @@ import path from 'path';
 
 export const HANDLINGER = ['saet', 'indsaet-blok', 'fjern-blok'];
 
+/** En case i Case-gitteret har andre feltnavne i JSON-filen end i samlingen Cases i CMS'et. */
+export const CASE_FELTER = { hoverText: 'text' };
+
 /** Læs alle ændringsfiler i en mappe (README og filer, der ikke er .json, springes over). */
 export function laesAendringer(dir) {
   if (!fs.existsSync(dir)) return [];
@@ -33,6 +36,7 @@ export function maalTekst(a) {
   if (typeof a.side === 'string') return `siden ${a.side}`;
   if (a.site === true) return 'Site';
   if (typeof a.medarbejder === 'string') return `medarbejderen ${a.medarbejder}`;
+  if (typeof a.case === 'string') return `casen ${a.case}`;
   return 'ukendt mål';
 }
 
@@ -51,8 +55,9 @@ export function valider(fil, data) {
     const n = `ændring ${i + 1}`;
     if (!isObj(a)) return f(`${n} skal være et objekt.`);
     if (!HANDLINGER.includes(a.handling)) return f(`${n}: "handling" skal være en af ${HANDLINGER.join(', ')}.`);
-    const maal = ['side', 'site', 'medarbejder'].filter((k) => a[k] !== undefined);
-    if (maal.length !== 1) return f(`${n}: angiv præcis ét mål: "side" (URL), "site": true eller "medarbejder" (navn).`);
+    const maal = ['side', 'site', 'medarbejder', 'case'].filter((k) => a[k] !== undefined);
+    if (maal.length !== 1) return f(`${n}: angiv præcis ét mål: "side" (URL), "site": true, "medarbejder" (navn) eller "case" (kunde).`);
+    if (a.case !== undefined && (typeof a.case !== 'string' || !a.case.trim())) f(`${n}: "case" skal være kundens navn.`);
     if (a.side !== undefined && (typeof a.side !== 'string' || !/^\/([a-z0-9-]+\/)*$/.test(a.side))) f(`${n}: "side" skal være en URL som /kontakt/.`);
     if (a.site !== undefined && a.site !== true) f(`${n}: "site" skal være true.`);
     if (a.medarbejder !== undefined && (typeof a.medarbejder !== 'string' || !a.medarbejder.trim())) f(`${n}: "medarbejder" skal være et navn.`);
@@ -149,6 +154,20 @@ function sorter(v) {
   return v;
 }
 
+/**
+ * Står værdien i dokumentet (nu) stadig som forventet? Alt, der står i "forventet", skal stå i "nu";
+ * felter, som kun findes i nu (Payloads standardværdier, tomme felter), betyder ikke noget.
+ */
+export function passer(nu, forventet) {
+  nu = norm(nu);
+  forventet = norm(forventet);
+  const tom = (v) => v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0) || (isObj(v) && Object.keys(v).length === 0);
+  if (tom(forventet)) return tom(nu);
+  if (Array.isArray(forventet)) return Array.isArray(nu) && nu.length === forventet.length && forventet.every((f, i) => passer(nu[i], f));
+  if (isObj(forventet)) return isObj(nu) && Object.keys(forventet).every((k) => passer(nu[k], forventet[k]));
+  return nu === forventet;
+}
+
 /** Find containeren og nøglen, som stien peger på. Kaster en fejl med en forklaring, hvis noget ikke findes. */
 export function find(rod, sti) {
   const led = parseSti(sti);
@@ -186,10 +205,13 @@ const blokMatch = (b, overskrift, type) => {
  * Returnerer { status: 'udfoert' | 'allerede' | 'konflikt', besked }. Dokumentet ændres på stedet.
  * @param {any} doc
  * @param {any} a
+ * sammenlign(værdi, feltnavn) laver "fra" og "til" om til dokumentets form uden at oprette noget (i Payload slås
+ * billeder op efter filnavn); som standard bruges konverter.
  * @param {(v: any, noegle: string) => Promise<any>} [konverter]
+ * @param {(v: any, noegle: string) => Promise<any>} [sammenlign]
  * @returns {Promise<{ status: 'udfoert' | 'allerede' | 'konflikt', besked: string }>}
  */
-export async function anvend(doc, a, konverter = async (v, _noegle) => v) {
+export async function anvend(doc, a, konverter = async (v, _noegle) => v, sammenlign = konverter) {
   if (a.handling === 'saet') {
     let hit;
     try {
@@ -198,8 +220,9 @@ export async function anvend(doc, a, konverter = async (v, _noegle) => v) {
       return { status: 'konflikt', besked: e.message };
     }
     const nu = hit.container[hit.noegle];
-    if (lig(nu, a.til)) return { status: 'allerede', besked: `${a.felt} er allerede rettet.` };
-    if (!lig(nu, a.fra)) return { status: 'konflikt', besked: `${a.felt} er hverken "fra" eller "til" (står nu som ${JSON.stringify(norm(nu))}).` };
+    const som = async (v) => (v === null ? null : sammenlign(v, hit.noegle));
+    if (passer(nu, await som(a.til))) return { status: 'allerede', besked: `${a.felt} er allerede rettet.` };
+    if (!passer(nu, await som(a.fra))) return { status: 'konflikt', besked: `${a.felt} er hverken "fra" eller "til" (står nu som ${JSON.stringify(norm(nu))}).` };
     hit.container[hit.noegle] = a.til === null ? null : await konverter(a.til, hit.noegle);
     return { status: 'udfoert', besked: `${a.felt} rettet.` };
   }

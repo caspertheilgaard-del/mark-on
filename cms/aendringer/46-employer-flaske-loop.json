@@ -1,0 +1,52 @@
+{
+  "beskrivelse": "Employer branding: flaske-loop i toppen i stedet for hoodie og mulepose (ønske #46, runde 3, PR #94).",
+  "aendringer": [
+    {
+      "handling": "saet",
+      "side": "/merchandise/employer-branding/",
+      "felt": "blocks[heading=Merchandise til **employer branding**].media",
+      "fra": {
+        "kind": "pair",
+        "align": "end",
+        "maxWidth": 500,
+        "items": [
+          {
+            "image": {
+              "src": "../../assets/images/systematic-hoodie-ryg.avif",
+              "alt": "Hoodie med Systematics budskab \"never stop developing\" på ryggen"
+            },
+            "shape": "tall",
+            "grow": 1.6,
+            "offsetBottom": 0,
+            "dot": true,
+            "shadow": true
+          },
+          {
+            "image": {
+              "src": "../../assets/images/6dc18bbe0f583acb25d290b008a572e7.jpg",
+              "alt": "Mørkeblå mulepose med \"never stop developing\""
+            },
+            "shape": "circle",
+            "grow": 1.0,
+            "offsetBottom": 64,
+            "dot": false,
+            "shadow": true
+          }
+        ]
+      },
+      "til": {
+        "kind": "swap",
+        "alt": "Hvid drikkeflaske med stregtegning og teksten Its all in the detail, der drejer rundt",
+        "background": "#F0E5D9",
+        "interval": 0.8,
+        "images": [
+          "../../assets/images/employer-flaske-1.avif",
+          "../../assets/images/employer-flaske-2.avif",
+          "../../assets/images/employer-flaske-3.avif",
+          "../../assets/images/employer-flaske-4.avif",
+          "../../assets/images/employer-flaske-5.avif"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "beskrivelse": "Inspiration: Systematic-kortet får resultat, tekst og link til den nye case-side (ønske #55, PR #93).",
+  "aendringer": [
+    {
+      "handling": "saet",
+      "case": "Systematic",
+      "felt": "hoverText",
+      "fra": "[KORT TEKST OM CASEN]",
+      "til": "Et onboarding kit med praktiske produkter og en personlig velkomsthilsen til nye kolleger."
+    },
+    {
+      "handling": "saet",
+      "case": "Systematic",
+      "felt": "href",
+      "fra": null,
+      "til": "/inspiration/systematic/"
+    },
+    {
+      "handling": "saet",
+      "case": "Systematic",
+      "felt": "result",
+      "fra": null,
+      "til": "Onboarding kit til nye medarbejdere"
+    }
+  ]
+}

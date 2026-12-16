@@ -1,0 +1,81 @@
+{
+  "beskrivelse": "Julegaver: video i toppen, Kooduu-lampen og Keepit-julegaven i stedet for pladsholdere (ønske #53, runde 5, PR #95).",
+  "aendringer": [
+    {
+      "handling": "saet",
+      "side": "/firmajulegaver/",
+      "felt": "blocks[heading=Julegaver til medarbejdere, kunder og **samarbejdspartnere**].media",
+      "fra": {
+        "kind": "image",
+        "image": {
+          "src": "../../assets/images/faef2588aada4d1845fca61180e61b99.jpg",
+          "alt": "Gavesæt med drikkedunk, krus og æske"
+        }
+      },
+      "til": {
+        "kind": "video",
+        "video": "/video/julegaver.mp4",
+        "poster": {
+          "src": "../../assets/images/julegaver-video-poster.avif",
+          "alt": "Film med julegaver til hjemmet: skammel, radio, sengetøj, smykke, lampe, lanterne og havemøbler"
+        }
+      }
+    },
+    {
+      "handling": "saet",
+      "side": "/firmajulegaver/",
+      "felt": "blocks[heading=Find en julegaveløsning, der **passer til jer**].gallery[0].alt",
+      "fra": "[BILLEDE: JULEGAVE TIL MEDARBEJDERE]",
+      "til": "Lampe med indbygget højttaler i bronze på et natbord"
+    },
+    {
+      "handling": "saet",
+      "side": "/firmajulegaver/",
+      "felt": "blocks[heading=Find en julegaveløsning, der **passer til jer**].gallery[0].placeholder",
+      "fra": "[BILLEDE: JULEGAVE TIL MEDARBEJDERE]",
+      "til": null
+    },
+    {
+      "handling": "saet",
+      "side": "/firmajulegaver/",
+      "felt": "blocks[heading=Find en julegaveløsning, der **passer til jer**].gallery[0].src",
+      "fra": null,
+      "til": "../../assets/images/kooduu-lampe-hoejttaler.avif"
+    },
+    {
+      "handling": "saet",
+      "side": "/firmajulegaver/",
+      "felt": "blocks[heading=Find en julegaveløsning, der **passer til jer**].gallery[0].title",
+      "fra": null,
+      "til": "Julegaver til medarbejdere"
+    },
+    {
+      "handling": "saet",
+      "side": "/firmajulegaver/",
+      "felt": "blocks[heading=Find en julegaveløsning, der **passer til jer**].gallery[2].alt",
+      "fra": "[BILLEDE: INDPAKNING OG JULEKORT]",
+      "til": "Keepit-julegave med hovedtelefoner, mulepose og julekort"
+    },
+    {
+      "handling": "saet",
+      "side": "/firmajulegaver/",
+      "felt": "blocks[heading=Find en julegaveløsning, der **passer til jer**].gallery[2].placeholder",
+      "fra": "[BILLEDE: INDPAKNING OG JULEKORT]",
+      "til": null
+    },
+    {
+      "handling": "saet",
+      "side": "/firmajulegaver/",
+      "felt": "blocks[heading=Find en julegaveløsning, der **passer til jer**].gallery[2].src",
+      "fra": null,
+      "til": "../../assets/images/keepit-julegave.avif"
+    },
+    {
+      "handling": "saet",
+      "side": "/firmajulegaver/",
+      "felt": "blocks[heading=Find en julegaveløsning, der **passer til jer**].gallery[2].title",
+      "fra": null,
+      "til": "Indpakning og julehilsen"
+    }
+  ]
+}

@@ -15,11 +15,24 @@ export type Json = null | boolean | number | string | Json[] | { [key: string]: 
 const IMAGE_RE = /\.(jpe?g|png|webp|gif|avif|svg)$/i
 const kindToBlock = Object.fromEntries(Object.entries(heroMediaKinds).map(([block, kind]) => [kind, block]))
 const isImagePath = (v: Json): v is string => typeof v === 'string' && IMAGE_RE.test(v) && v.startsWith('.')
+const VIDEO_RE = /\.(mp4|webm)$/i
+const PUBLIC_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..', '..', '..', 'public')
 
-export function lavKonverter(payload: Payload, context: Record<string, unknown>) {
+/**
+ * kunOpslag: billeder slås kun op i Medier efter filnavn og oprettes aldrig; et billede, der ikke findes,
+ * bliver til teksten "ny:<filnavn>" (bruges til at sammenligne med det, der står i CMS'et).
+ */
+export function lavKonverter(payload: Payload, context: Record<string, unknown>, { kunOpslag = false } = {}) {
   const mediaIds = new Map<string, Promise<number | string>>()
   function mediaFor(absPath: string, altHint?: string): Promise<number | string> {
     let pending = mediaIds.get(absPath)
+    if (!pending && kunOpslag) {
+      const filename = path.basename(absPath)
+      pending = payload
+        .find({ collection: 'medier', where: { filename: { equals: filename } }, limit: 1, depth: 0, overrideAccess: true })
+        .then((r) => r.docs[0]?.id ?? `ny:${filename}`)
+      mediaIds.set(absPath, pending)
+    }
     if (!pending) {
       if (!fs.existsSync(absPath)) throw new Error(`Billedet findes ikke: ${absPath}`)
       const filename = path.basename(absPath)
@@ -36,7 +49,29 @@ export function lavKonverter(payload: Payload, context: Record<string, unknown>)
     return pending
   }
 
+  // Videoer (fx "/video/julegaver.mp4" i public/) ligger i Filer i CMS'et; genbrugt efter filnavn, ellers uploadet.
+  const filIds = new Map<string, Promise<number | string>>()
+  function filFor(url: string): Promise<number | string> {
+    let pending = filIds.get(url)
+    if (!pending) {
+      const absPath = path.join(PUBLIC_DIR, url)
+      const filename = path.basename(url)
+      pending = (async () => {
+        const found = await payload.find({ collection: 'filer', where: { filename: { equals: filename } }, limit: 1, depth: 0, overrideAccess: true })
+        if (found.docs[0]) return found.docs[0].id
+        if (kunOpslag) return `ny:${filename}`
+        if (!fs.existsSync(absPath)) throw new Error(`Videoen findes ikke: public${url}`)
+        const doc = await payload.create({ collection: 'filer', data: { titel: filename.replace(VIDEO_RE, '') } as never, filePath: absPath, context, overrideAccess: true })
+        console.log(`  Fil uploadet: ${filename}`)
+        return doc.id
+      })()
+      filIds.set(url, pending)
+    }
+    return pending
+  }
+
   async function convert(value: Json, baseDir: string, key = '', altHint?: string): Promise<unknown> {
+    if (key === 'video' && typeof value === 'string' && value.startsWith('/') && VIDEO_RE.test(value)) return filFor(value)
     if (Array.isArray(value)) {
       if (value.length && value.every(isImagePath)) {
         return Promise.all(value.map(async (v) => ({ billede: await mediaFor(path.resolve(baseDir, v as string), altHint) })))

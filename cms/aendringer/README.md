@@ -33,6 +33,7 @@ Hver ændring har præcis ét mål:
 | `"side": "/kontakt/"` | siden med den URL (Payload → Sider) | `src/content/sider/<side>.json` |
 | `"site": true` | menu, topbar, footer m.m. (Payload → Site) | `src/content/site/site.json` |
 | `"medarbejder": "Lars Erdal"` | medarbejderen med det navn (Payload → Medarbejdere) | personen under `staff` i `site.json` |
+| `"case": "Systematic"` | casen med den kunde (Payload → Cases) | kortet i Case-gitteret (`caseList`) på Inspiration; felterne hedder som i JSON-filen (`hoverText`, `result`, `href` …) |
 
 ### Handlinger
 
@@ -68,6 +69,10 @@ Findes en sektion af samme type med samme overskrift allerede, sker der ingentin
 - `overskrift`: overskriften på sektionen.
 - `type`: sektionens type. Er valgfri, men nødvendig, hvis flere sektioner har samme overskrift.
 
+### Billeder og videoer
+
+Billeder og videoer kan godt stå i `til`, skrevet som stier i JSON-filen (fx `../../assets/images/x.avif` eller `/video/film.mp4`). CMS-buildet genbruger filen fra Medier eller Filer, hvis den findes med samme filnavn, og uploader den ellers.
+
 ## Hvad sker der i CMS'et
 
 `cms/scripts/anvend-aendringer.ts` kører i CMS-buildet på main, efter `opret-nye-sider`:
@@ -81,7 +86,6 @@ Deploy previews af CMS'et kører hverken migrationer eller disse scripts, fordi 
 
 ## Det kan filen ikke
 
-- **Billeder:** upload dem i Payload → Medier, og vælg dem på siden.
 - **Faste tekster og viderestillinger:** ret dem i Payload i hånden, og skriv det i PR'en. Tjekket minder om det.
 - **Sletning af en side:** slet den i Payload, og fjern den fra `nye-sider.json`.
 - **Ændringer, der kun er kode** (komponenter, CSS, skema): de kræver ingen fil.

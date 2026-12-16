@@ -106,6 +106,16 @@ for (const { fil, data } of prAendringer) {
         continue;
       }
       doc = hent(indholdsfil);
+    } else if (a.case !== undefined) {
+      const hits = [...new Set([...sideFiler, ...rettede])].flatMap((f) =>
+        ((hent(f) ?? {}).blocks ?? []).filter((b) => b.type === 'caseList').flatMap((b) => (b.items ?? []).filter((x) => x.customer === a.case).map((x) => ({ f, x }))),
+      );
+      if (hits.length !== 1) {
+        fejl.push(`${fil}, ændring ${i + 1}: ${hits.length ? 'flere' : 'ingen'} cases med kunden "${a.case}" i Case-gitteret på main.`);
+        continue;
+      }
+      indholdsfil = hits[0].f;
+      doc = hits[0].x;
     } else {
       indholdsfil = SITE;
       const site = hent(SITE);
