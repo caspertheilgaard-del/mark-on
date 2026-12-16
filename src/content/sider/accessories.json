@@ -79,8 +79,8 @@
    ],
    "gallery": [
     {
-     "alt": "[BILLEDE: CAP MED LOGO]",
-     "placeholder": "[BILLEDE: CAP MED LOGO]"
+     "src": "../../assets/images/kasket-baeredygtigt-landbrug.avif",
+     "alt": "Mørkeblå kasket med broderet Bæredygtigt Landbrug-logo"
     },
     {
      "src": "../../assets/images/rains-messengertaske.avif",
