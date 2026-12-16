@@ -62,8 +62,8 @@
           "placeholder": "[BILLEDE: JUBILÆUMSGAVE TIL MEDARBEJDER]"
         },
         {
-          "alt": "[BILLEDE: GAVE TIL VIRKSOMHEDSJUBILÆUM]",
-          "placeholder": "[BILLEDE: GAVE TIL VIRKSOMHEDSJUBILÆUM]"
+          "src": "../../assets/images/notesbog-kork-ida.avif",
+          "alt": "Notesbog i kork lavet til IDA's 25-års jubilæum"
         },
         {
           "alt": "[BILLEDE: PERSONLIG HILSEN]",
