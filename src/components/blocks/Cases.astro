@@ -1,5 +1,6 @@
 ---
 // Case-mosaik på forsiden: ét stort billede og tre mindre, i fuld bredde.
+// Fra 1600 px (widescreen) står mosaikken i samme bredde som teksten over den, med hjørne 24, så billederne ikke bliver brede striber (ønske #49 runde 3).
 import Media from '../Media.astro';
 import { rich } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
@@ -17,7 +18,7 @@ const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefin
   <div class="cases">
     {block.items.map((c) => (
       <a class:list={['case', c.size]} href={c.href}>
-        <Media {...c.image} ratio="auto" sizes={c.size === 'small' ? '(max-width: 760px) 100vw, 25vw' : '(max-width: 760px) 100vw, 50vw'} style={`height:100%`} />
+        <Media {...c.image} ratio="auto" sizes={c.size === 'small' ? '(max-width: 760px) 100vw, (min-width: 1600px) 320px, 25vw' : '(max-width: 760px) 100vw, (min-width: 1600px) 640px, 50vw'} style={`height:100%`} />
         <span class="ttl">{c.title}</span>
         <span class="ov"><span>{c.text}</span><span class="more">Se casen →</span></span>
       </a>
@@ -46,6 +47,9 @@ const mainH = block.headingLevel && block.headingLevel !== 'h2' ? 'h2' : undefin
   .case:hover .ov, .case:focus-visible .ov { opacity: 1; }
   .more { font-weight: 700; }
   @media (hover: none) { .ov { display: none; } }
+  @media (min-width: 1600px) {
+    .cases { max-width: var(--container); margin: 0 auto; border-radius: var(--radius); overflow: hidden; }
+  }
   @media (max-width: 760px) {
     .cases { grid-template-columns: minmax(0, 1fr); }
     .case { grid-column: auto; grid-row: auto; }
