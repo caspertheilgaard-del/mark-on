@@ -1,0 +1,33 @@
+{
+  "beskrivelse": "Døde links til /merchandise/den-lille-ekstra/ rettet til /merchandise/en-lille-ekstra-ting/ (PR #91).",
+  "aendringer": [
+    {
+      "handling": "saet",
+      "side": "/merchandise/produkter/",
+      "felt": "blocks[heading=Se **produkterne**].items[2].href",
+      "fra": "/merchandise/den-lille-ekstra/",
+      "til": "/merchandise/en-lille-ekstra-ting/"
+    },
+    {
+      "handling": "saet",
+      "side": "/merchandise/produkter/",
+      "felt": "blocks[type=next].items[1].href",
+      "fra": "/merchandise/den-lille-ekstra/",
+      "til": "/merchandise/en-lille-ekstra-ting/"
+    },
+    {
+      "handling": "saet",
+      "side": "/merchandise/tyggegummi-kombi/",
+      "felt": "blocks[type=next].items[1].href",
+      "fra": "/merchandise/den-lille-ekstra/",
+      "til": "/merchandise/en-lille-ekstra-ting/"
+    },
+    {
+      "handling": "saet",
+      "side": "/merchandise/tyggegummi-v2/",
+      "felt": "blocks[type=next].items[1].href",
+      "fra": "/merchandise/den-lille-ekstra/",
+      "til": "/merchandise/en-lille-ekstra-ting/"
+    }
+  ]
+}

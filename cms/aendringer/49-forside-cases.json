@@ -1,0 +1,73 @@
+{
+  "beskrivelse": "Forside cases: Bech-Bruun først med link til casen, Keepit med eget billede, Norlys sidst (ønske #49, runde 4, PR #92).",
+  "aendringer": [
+    {
+      "handling": "saet",
+      "side": "/",
+      "felt": "blocks[heading=Det har vi lavet **sammen**].items[0].href",
+      "fra": "#",
+      "til": "/inspiration/bech-bruun/"
+    },
+    {
+      "handling": "saet",
+      "side": "/",
+      "felt": "blocks[heading=Det har vi lavet **sammen**].items[0].image",
+      "fra": {
+        "src": "../../assets/images/faef2588aada4d1845fca61180e61b99.jpg",
+        "alt": "Gavesæt med flaske, krus og æske"
+      },
+      "til": {
+        "src": "../../assets/images/bech-bruun-computersleeve.avif",
+        "alt": "Sort computersleeve med Bech-Bruuns logo og teksten To the Point. Together."
+      }
+    },
+    {
+      "handling": "saet",
+      "side": "/",
+      "felt": "blocks[heading=Det har vi lavet **sammen**].items[0].title",
+      "fra": "Keepit · Julegave",
+      "til": "Bech-Bruun"
+    },
+    {
+      "handling": "saet",
+      "side": "/",
+      "felt": "blocks[heading=Det har vi lavet **sammen**].items[1].image",
+      "fra": {
+        "src": "../../assets/images/b544b0965caa3888485ba28f507ac933.jpg",
+        "alt": "Pastilæske med Norlys Energy Trading logo"
+      },
+      "til": {
+        "src": "../../assets/images/keepit-julegave.avif",
+        "alt": "Keepit-julegave med hovedtelefoner, mulepose og julekort",
+        "position": "50% 35%"
+      }
+    },
+    {
+      "handling": "saet",
+      "side": "/",
+      "felt": "blocks[heading=Det har vi lavet **sammen**].items[1].title",
+      "fra": "Norlys Energy",
+      "til": "Keepit · Julegave"
+    },
+    {
+      "handling": "saet",
+      "side": "/",
+      "felt": "blocks[heading=Det har vi lavet **sammen**].items[3].image",
+      "fra": {
+        "src": "../../assets/images/6dc18bbe0f583acb25d290b008a572e7.jpg",
+        "alt": "Mulepose med tryk"
+      },
+      "til": {
+        "src": "../../assets/images/b544b0965caa3888485ba28f507ac933.jpg",
+        "alt": "Pastilæske med Norlys Energy Trading logo"
+      }
+    },
+    {
+      "handling": "saet",
+      "side": "/",
+      "felt": "blocks[heading=Det har vi lavet **sammen**].items[3].title",
+      "fra": "Bech-Bruun",
+      "til": "Norlys Energy"
+    }
+  ]
+}

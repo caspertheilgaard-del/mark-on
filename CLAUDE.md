@@ -16,6 +16,13 @@ Nyt website for MarkOn A/S (firmatøj, firmagaver og merchandise til erhverv, Ly
 - `npm run build` skal gå igennem uden fejl før hver commit.
 - Sideopbygning: hver side er en JSON-fil i `src/content/sider/` med `url`, `seo`, `breadcrumbs` og en liste af sektioner (`blocks`). Hver sektionstype har et skema i `src/content.config.ts` og en komponent i `src/components/blocks/`. Menu, kontakt og footer ligger i `src/content/site/site.json`.
 - CMS: indholdet redigeres i Payload 3 (`cms/`, Next.js, Supabase Postgres og Storage). Med `PAYLOAD_URL` sat henter `src/lib/payload-loader.ts` sider og Site fra Payload ved build; uden bygges fra JSON-filerne. zod-skemaet tjekker begge. Blokkene i `cms/src/blocks/index.ts` skal have de samme felter som skemaet; ændringer kræver en migration (`npm run migrate:create`) og `npm run felter` (påkrævede felter i CMS'et = påkrævede felter i skemaet, så en udgivet side aldrig vælter buildet). "Offentliggør ændringer" i Payload kalder Netlifys build hook. Opsætning og miljøvariabler: `cms/README.md`.
+- **Indhold ligger i CMS'et.** Websitet bygges fra Payload, så en rettelse, der kun står i `src/content/`, når aldrig websitet. Det gælder alle, også agenterne.
+  - **Ny side:** læg JSON-filen i `src/content/sider/`, og tilføj navnet til `cms/scripts/nye-sider.json`.
+  - **Rettelse af en side, Site eller en medarbejder:** ret JSON-filen, og beskriv rettelsen i en ny fil i `cms/aendringer/` (format i `cms/aendringer/README.md`).
+  - **Billeder, faste tekster, viderestillinger og sletning af sider:** gøres i Payload i hånden. Skriv i PR'en præcis hvad og hvor.
+  - **Tjek:** `npm run tjek:cms` (kører også på hver PR) skal gå igennem.
+  - **Efter merge:** CMS-buildet lægger ændringerne ind. Derefter skal markon-dk bygges (Trigger deploy).
+- Deploy previews af CMS'et bruger produktionsdatabasen og kører derfor hverken migrationer eller indholdsscripts (`cms/netlify.toml`).
 - `scripts/convert-design.py` lavede sidernes JSON ud fra designfilerne (kræver Python med BeautifulSoup). Kør den kun igen, hvis designet ændres, og tjek forskellen bagefter: den overskriver sidernes JSON. Firmatøj, Inspiration og Tak er skrevet i hånden.
 - Formularer (Kontakt og produktsiden) sendes via Netlify Forms og viser `/tak/` bagefter.
 - Kontakt: ingen telefon og mail ved siden af formularen; de står i topbar og footer. Ingen løfter om svartid og ingen kvitteringsmail med rådgiverens navn (MarkOns ønske, godkendt af Casper 11. november 2026).
@@ -54,5 +61,5 @@ Nyt website for MarkOn A/S (firmatøj, firmagaver og merchandise til erhverv, Ly
 
 ## Arbejdsgang
 - Arbejd på en branch og lav pull requests. Push aldrig direkte til `main`, og merge ikke selv.
-- Hver PR: hvad er ændret, hvilke sider, skærmbilleder på desktop (1440), tablet (834) og mobil (390), og hvad der mangler.
+- Hver PR: hvad er ændret, hvilke sider, hvad der skal ske i CMS'et (ændringsfil, ny side eller i hånden), skærmbilleder på desktop (1440), tablet (834) og mobil (390), og hvad der mangler.
 - Ændringer, der går imod reglerne her, kræver Caspers godkendelse først.

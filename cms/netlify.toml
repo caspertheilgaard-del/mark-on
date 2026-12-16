@@ -3,9 +3,20 @@
   # Første deploy flytter også indholdet ind (kun når der ingen sider er i Payload).
   # felter:tjek stopper buildet, hvis de påkrævede felter ikke passer til websitets skema.
   # flyt-til-samlinger kopierer én gang medarbejderne fra Site til samlingen Medarbejdere (og faste tekster).
+  # reparer-medier lægger billeder, der mangler i lageret, op igen fra repoet (stopper aldrig buildet).
+  # opret-nye-sider opretter sider fra scripts/nye-sider.json; anvend-aendringer lægger rettelserne fra aendringer/ ind.
   # nulstil-adgang gør kun noget, når ADMIN_NULSTIL_EMAIL og ADMIN_NULSTIL_ADGANGSKODE er sat.
-  command = "npm run felter:tjek && npm run migrate && npm run nulstil-adgang && npm run import:foerste-gang && npm run flyt-til-samlinger && npm run opret-nye-sider && npm run build"
+  command = "npm run felter:tjek && npm run migrate && npm run reparer-medier && npm run nulstil-adgang && npm run import:foerste-gang && npm run flyt-til-samlinger && npm run opret-nye-sider && npm run anvend-aendringer && npm run build"
   publish = ".next"
+
+# Deploy previews og branch deploys bruger samme database som produktionen. De må derfor ikke køre migrationer
+# eller scripts, der ændrer indhold: det skal først ske, når PR'en er merget. De bygger kun admin og API'et,
+# så en ny sektionstype eller et nyt felt fra en PR virker først i previewet efter merge og migration.
+[context.deploy-preview]
+  command = "npm run felter:tjek && npm run build"
+
+[context.branch-deploy]
+  command = "npm run felter:tjek && npm run build"
 
 [build.environment]
   NODE_VERSION = "22"

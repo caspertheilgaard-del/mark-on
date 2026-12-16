@@ -1,0 +1,19 @@
+{
+  "beskrivelse": "Lange titler under Mød holdet deles kun ved en blød bindestreg (ønske #47, runde 2, PR #90).",
+  "aendringer": [
+    {
+      "handling": "saet",
+      "medarbejder": "Oguzhan Kekec",
+      "felt": "role",
+      "fra": "Lager- og logistikmedarbejder",
+      "til": "Lager- og logistik­medarbejder"
+    },
+    {
+      "handling": "saet",
+      "medarbejder": "Dilman Kamal Majid",
+      "felt": "role",
+      "fra": "Regnskabsmedhjælper",
+      "til": "Regnskabs­medhjælper"
+    }
+  ]
+}

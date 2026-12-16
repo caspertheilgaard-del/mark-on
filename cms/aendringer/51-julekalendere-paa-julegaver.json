@@ -1,0 +1,21 @@
+{
+  "beskrivelse": "Nyt afsnit Julekalendere på Julegaver med link til den nye side /firmagaver/julekalendere/ (ønske #51, runde 3, PR #89). PR'en rettede kun JSON-filen, så afsnittet kom aldrig i CMS'et.",
+  "aendringer": [
+    {
+      "handling": "indsaet-blok",
+      "side": "/firmajulegaver/",
+      "efter": "Find en julegaveløsning, der **passer til jer**",
+      "blok": {
+        "type": "cards",
+        "heading": "**Julekalendere**",
+        "body": [
+          "[MANGLER: tekst om julekalendere fra MarkOn: julekalendere fra Bülow og Summerbird og julekalendere lavet specielt til den enkelte virksomhed. Tekst og billede følger fra MarkOn]"
+        ],
+        "link": {
+          "label": "Læs mere om julekalendere",
+          "href": "/firmagaver/julekalendere/"
+        }
+      }
+    }
+  ]
+}
