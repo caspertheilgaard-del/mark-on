@@ -1,0 +1,23 @@
+# Tjekker, at en PR, der retter indhold i src/content, også får rettelsen med i CMS'et (se cms/aendringer/README.md).
+name: CMS-ændringer
+on:
+  pull_request:
+    paths:
+      - 'src/content/**'
+      - 'cms/aendringer/**'
+      - 'cms/scripts/nye-sider.json'
+      - 'scripts/cms-aendringer.mjs'
+      - 'scripts/tjek-cms-aendringer.mjs'
+permissions:
+  contents: read
+jobs:
+  tjek:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/tjek-cms-aendringer.mjs origin/${{ github.base_ref }}
