@@ -31,7 +31,9 @@
         },
         {
           "customer": "Systematic",
-          "hoverText": "[KORT TEKST OM CASEN]",
+          "result": "Onboarding kit til nye medarbejdere",
+          "hoverText": "Et onboarding kit med praktiske produkter og en personlig velkomsthilsen til nye kolleger.",
+          "href": "/inspiration/systematic/",
           "image": { "src": "../../assets/images/systematic-hoodie-case.avif", "alt": "Hoodie fra Systematic med tryk på ryggen" }
         },
         {
