@@ -97,8 +97,8 @@
           "title": "Giveaways til standen",
           "text": "Kuglepenne, notesbøger, nøglesnore og USB-stik med jeres logo.",
           "image": {
-            "alt": "Kuglepenne og notesbog med logo",
-            "placeholder": "[BILLEDE MANGLER: KUGLEPENNE OG NOTESBOG MED LOGO]"
+            "src": "../../assets/images/usb-stik-dpa.avif",
+            "alt": "USB-stik med DPA-logo i gul og sort"
           }
         },
         {
