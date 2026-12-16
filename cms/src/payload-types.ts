@@ -1235,25 +1235,27 @@ export interface Sider {
           }
         | {
             heading: string;
-            body: string;
-            gallery: {
-              src?: (number | null) | Medier;
-              /**
-               * Beskriv billedet her på siden
-               */
-              alt: string;
-              /**
-               * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
-               */
-              placeholder?: string | null;
-              background?: ('sand' | 'white') | null;
-              /**
-               * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
-               */
-              position?: string | null;
-              shape?: ('square' | 'circle') | null;
-              id?: string | null;
-            }[];
+            body?: string | null;
+            gallery?:
+              | {
+                  src?: (number | null) | Medier;
+                  /**
+                   * Beskriv billedet her på siden
+                   */
+                  alt: string;
+                  /**
+                   * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                   */
+                  placeholder?: string | null;
+                  background?: ('sand' | 'white') | null;
+                  /**
+                   * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                   */
+                  position?: string | null;
+                  shape?: ('square' | 'circle') | null;
+                  id?: string | null;
+                }[]
+              | null;
             facts?:
               | {
                   label: string;
@@ -1263,9 +1265,9 @@ export interface Sider {
               | null;
             formHeading: string;
             /**
-             * Klassisk: stort billede med miniaturer, nøgletal, farver, valg, specifikationer og detaljer, som en webshop, men uden pris og kurv: formularen sender en forespørgsel.
+             * Klassisk: stort billede med miniaturer, nøgletal, farver, valg, specifikationer og detaljer, som en webshop, men uden pris og kurv: formularen sender en forespørgsel. Detaljer: kun specifikationer, fold-ud-afsnit og formularen, til en side med sin egen top (fx Toppen). Overskriften bruges så kun som produktnavn i formularen og i produktlister, ikke som H1.
              */
-            variant?: ('standard' | 'klassisk') | null;
+            variant?: ('standard' | 'klassisk' | 'detaljer') | null;
             /**
              * Fx "Krus · Varenr. [VARENR]".
              */
@@ -2603,25 +2605,27 @@ export interface Sideskabeloner {
           }
         | {
             heading: string;
-            body: string;
-            gallery: {
-              src?: (number | null) | Medier;
-              /**
-               * Beskriv billedet her på siden
-               */
-              alt: string;
-              /**
-               * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
-               */
-              placeholder?: string | null;
-              background?: ('sand' | 'white') | null;
-              /**
-               * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
-               */
-              position?: string | null;
-              shape?: ('square' | 'circle') | null;
-              id?: string | null;
-            }[];
+            body?: string | null;
+            gallery?:
+              | {
+                  src?: (number | null) | Medier;
+                  /**
+                   * Beskriv billedet her på siden
+                   */
+                  alt: string;
+                  /**
+                   * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                   */
+                  placeholder?: string | null;
+                  background?: ('sand' | 'white') | null;
+                  /**
+                   * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                   */
+                  position?: string | null;
+                  shape?: ('square' | 'circle') | null;
+                  id?: string | null;
+                }[]
+              | null;
             facts?:
               | {
                   label: string;
@@ -2631,9 +2635,9 @@ export interface Sideskabeloner {
               | null;
             formHeading: string;
             /**
-             * Klassisk: stort billede med miniaturer, nøgletal, farver, valg, specifikationer og detaljer, som en webshop, men uden pris og kurv: formularen sender en forespørgsel.
+             * Klassisk: stort billede med miniaturer, nøgletal, farver, valg, specifikationer og detaljer, som en webshop, men uden pris og kurv: formularen sender en forespørgsel. Detaljer: kun specifikationer, fold-ud-afsnit og formularen, til en side med sin egen top (fx Toppen). Overskriften bruges så kun som produktnavn i formularen og i produktlister, ikke som H1.
              */
-            variant?: ('standard' | 'klassisk') | null;
+            variant?: ('standard' | 'klassisk' | 'detaljer') | null;
             /**
              * Fx "Krus · Varenr. [VARENR]".
              */
@@ -4077,25 +4081,27 @@ export interface GenbrugeligeSektioner {
           }
         | {
             heading: string;
-            body: string;
-            gallery: {
-              src?: (number | null) | Medier;
-              /**
-               * Beskriv billedet her på siden
-               */
-              alt: string;
-              /**
-               * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
-               */
-              placeholder?: string | null;
-              background?: ('sand' | 'white') | null;
-              /**
-               * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
-               */
-              position?: string | null;
-              shape?: ('square' | 'circle') | null;
-              id?: string | null;
-            }[];
+            body?: string | null;
+            gallery?:
+              | {
+                  src?: (number | null) | Medier;
+                  /**
+                   * Beskriv billedet her på siden
+                   */
+                  alt: string;
+                  /**
+                   * Vises, til billedet findes, fx [BILLEDE: GAVESHOP]
+                   */
+                  placeholder?: string | null;
+                  background?: ('sand' | 'white') | null;
+                  /**
+                   * Fx "50% 20%" eller "top". Tom = billedets fokuspunkt fra Medier (midten, hvis der ikke er sat et).
+                   */
+                  position?: string | null;
+                  shape?: ('square' | 'circle') | null;
+                  id?: string | null;
+                }[]
+              | null;
             facts?:
               | {
                   label: string;
@@ -4105,9 +4111,9 @@ export interface GenbrugeligeSektioner {
               | null;
             formHeading: string;
             /**
-             * Klassisk: stort billede med miniaturer, nøgletal, farver, valg, specifikationer og detaljer, som en webshop, men uden pris og kurv: formularen sender en forespørgsel.
+             * Klassisk: stort billede med miniaturer, nøgletal, farver, valg, specifikationer og detaljer, som en webshop, men uden pris og kurv: formularen sender en forespørgsel. Detaljer: kun specifikationer, fold-ud-afsnit og formularen, til en side med sin egen top (fx Toppen). Overskriften bruges så kun som produktnavn i formularen og i produktlister, ikke som H1.
              */
-            variant?: ('standard' | 'klassisk') | null;
+            variant?: ('standard' | 'klassisk' | 'detaljer') | null;
             /**
              * Fx "Krus · Varenr. [VARENR]".
              */

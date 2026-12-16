@@ -465,7 +465,7 @@ const locations: Block = {
 }
 
 // Felter, der kun vises (og kun bruges af websitet) i den klassiske variant af Produkt-toppen.
-const kunKlassisk = (_: unknown, sibling: { variant?: string }) => sibling?.variant === 'klassisk'
+const kunKlassisk = (_: unknown, sibling: { variant?: string }) => sibling?.variant === 'klassisk' || sibling?.variant === 'detaljer'
 const klassiskFelter: Field[] = [
   { name: 'kicker', label: 'Lille linje over overskriften', type: 'text', admin: { condition: kunKlassisk, description: 'Fx "Krus · Varenr. [VARENR]".' } },
   {
@@ -534,10 +534,10 @@ const product: Block = {
     { name: 'facts', label: 'Fakta', type: 'array', fields: [text('label', 'Tekst'), text('value', 'Værdi')] },
     text('formHeading', 'Overskrift på formularen'),
     {
-      ...select('variant', 'Variant', ['standard', 'klassisk'], 'standard'),
+      ...select('variant', 'Variant', ['standard', 'klassisk', 'detaljer'], 'standard'),
       admin: {
         description:
-          'Klassisk: stort billede med miniaturer, nøgletal, farver, valg, specifikationer og detaljer, som en webshop, men uden pris og kurv: formularen sender en forespørgsel.',
+          'Klassisk: stort billede med miniaturer, nøgletal, farver, valg, specifikationer og detaljer, som en webshop, men uden pris og kurv: formularen sender en forespørgsel. Detaljer: kun specifikationer, fold-ud-afsnit og formularen, til en side med sin egen top (fx Toppen). Overskriften bruges så kun som produktnavn i formularen og i produktlister, ikke som H1.',
       },
     } as Field,
     ...klassiskFelter,

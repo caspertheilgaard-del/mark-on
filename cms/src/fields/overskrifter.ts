@@ -43,6 +43,7 @@ export type BlockLike = {
   subheadingLevel?: string | null
   heading?: string | null
   kicker?: string | null
+  variant?: string | null
 }
 
 export type H1 = { index: number; blockType: string; what: 'heading' | 'sub'; text?: string }
@@ -54,7 +55,9 @@ export function findH1s(blocks: BlockLike[] = []): H1[] {
     const type = b?.blockType ?? ''
     const def = DEFAULT_LEVELS[type]
     if (!def) return
-    if (def.heading && (b.headingLevel || def.heading) === 'h1') {
+    // Produkt-toppen i varianten Detaljer viser ikke sin overskrift.
+    const headingShown = !(type === 'product' && b.variant === 'detaljer')
+    if (headingShown && def.heading && (b.headingLevel || def.heading) === 'h1') {
       // Case-gitteret viser kun overskriften, når den er udfyldt.
       const shown = type !== 'caseList' || Boolean(b.heading?.trim())
       if (shown) out.push({ index, blockType: type, what: 'heading', text: (b.heading ?? b.kicker ?? '').replace(/\*\*/g, '').trim() || undefined })

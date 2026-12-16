@@ -1,0 +1,185 @@
+{
+  "url": "/merchandise/produkter/",
+  "seo": {
+    "title": "Produkter med logo | MarkOn",
+    "description": "Se alle produkter, MarkOn kan sætte jeres logo på: fra tyggegummi og krus til tasker, drikkedunke og kuglepenne."
+  },
+  "kampagne": true,
+  "scale": "large",
+  "menu": "Merchandise",
+  "breadcrumbs": [
+    {
+      "label": "Forside",
+      "href": "/"
+    },
+    {
+      "label": "Merchandise",
+      "href": "/merchandise/"
+    },
+    {
+      "label": "Produkter"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "hero",
+      "variant": "standard",
+      "eyebrow": "Merchandise",
+      "heading": "Produkter **med logo**",
+      "body": [
+        "Her er de produkter, vi kan sætte jeres logo på. Fra det lille, der bliver delt ud på messen, til det, der bliver brugt hver dag på kontoret.",
+        "Kan I ikke finde det, I leder efter, så skriv til os. Vi hjælper jer med at vælge produkt, logo og antal."
+      ],
+      "ctas": [
+        {
+          "label": "Få et tilbud",
+          "href": "/kontakt/"
+        }
+      ],
+      "media": {
+        "kind": "pair",
+        "align": "end",
+        "maxWidth": 500,
+        "items": [
+          {
+            "image": {
+              "src": "../../assets/images/faef2588aada4d1845fca61180e61b99.jpg",
+              "alt": "Gavesæt med drikkedunk, krus og æske"
+            },
+            "shape": "tall",
+            "grow": 1.6,
+            "offsetBottom": 0,
+            "dot": true,
+            "shadow": true
+          },
+          {
+            "image": {
+              "src": "../../assets/images/e3d204d0b7a5c833bfca3182c2ebfa63.jpg",
+              "alt": "Tyggegummi i en dåse"
+            },
+            "shape": "circle",
+            "grow": 1.0,
+            "offsetBottom": 64,
+            "dot": false,
+            "shadow": true
+          }
+        ]
+      }
+    },
+    {
+      "type": "products",
+      "heading": "Se **produkterne**",
+      "text": "Læs mere om produkterne, og få et tilbud direkte fra siden.",
+      "items": [
+        {
+          "image": {
+            "src": "../../assets/images/5d6747d1958ac73dc7bd82f58f81f72c.jpg",
+            "alt": "Tyggegummipakker med logo"
+          },
+          "title": "Tyggegummi",
+          "text": "Blisterpakker med 6 eller 12 stk. og logo på begge sider.",
+          "href": "/merchandise/tyggegummi/",
+          "linkLabel": "Se tyggegummi"
+        },
+        {
+          "image": {
+            "src": "../../assets/images/f05a367bff5d383692ffbf90bed6b80e.jpg",
+            "alt": "Stålkrus med logo"
+          },
+          "title": "Krus med logo",
+          "text": "Stålkrus, termokrus og kaffekopper til kontoret og velkomstpakken.",
+          "href": "/merchandise/krus-med-logo/",
+          "linkLabel": "Se krus"
+        },
+        {
+          "image": {
+            "src": "../../assets/images/b544b0965caa3888485ba28f507ac933.jpg",
+            "alt": "Pastilæske med kundens logo"
+          },
+          "title": "Bolcher og pastiller",
+          "text": "En lille ekstra ting med jeres logo i pakken.",
+          "href": "/merchandise/den-lille-ekstra/",
+          "linkLabel": "Se den lille ekstra"
+        }
+      ]
+    },
+    {
+      "type": "features",
+      "heading": "Hele **sortimentet**",
+      "text": "Flere produkter får deres egen side. Indtil da kan I spørge til alle produkterne herunder.",
+      "items": [
+        {
+          "title": "Spiseligt",
+          "text": "Tyggegummi, bolcher, vingummi, chokolade og vand med logo."
+        },
+        {
+          "title": "Kontoret",
+          "text": "Krus og kopper, blokke og notesbøger, kuglepenne, musemåtter, USB-stik og navneskilte."
+        },
+        {
+          "title": "På farten",
+          "text": "Muleposer, tasker, drikkedunke, paraplyer, regnslag, caps, nøglesnor og nøgleringe."
+        },
+        {
+          "title": "Teknik og udstyr",
+          "text": "Bluetooth-højtalere, powerbanks, lommelygter, multitools og golfudstyr."
+        }
+      ]
+    },
+    {
+      "type": "faq",
+      "variant": "split",
+      "heading": "Det spørger I **tit om**",
+      "intro": "Har du spørgsmål? Vi sidder klar til at hjælpe dig.",
+      "items": [
+        {
+          "question": "Hvor mange skal vi mindst bestille?",
+          "answer": [
+            "Det afhænger af produktet. Fortæl os, hvor mange I skal bruge, så finder vi et produkt, der passer."
+          ]
+        },
+        {
+          "question": "Kan vi se logoet på produktet, før vi bestiller?",
+          "answer": [
+            "Ja. I ser altid et design med jeres logo, før vi går i gang."
+          ]
+        },
+        {
+          "question": "Kan vi få et produkt, der ikke står her?",
+          "answer": [
+            "Skriv til os, hvad I leder efter, så ser vi på mulighederne."
+          ]
+        },
+        {
+          "question": "Kan I hjælpe med at vælge?",
+          "answer": [
+            "Ja. Fortæl os, hvad produkterne skal bruges til, hvor mange I skal bruge, og hvornår de skal være klar. Så kommer vi med et forslag."
+          ]
+        }
+      ]
+    },
+    {
+      "type": "next",
+      "variant": "large",
+      "kicker": "Hvor vil du hen nu?",
+      "items": [
+        {
+          "title": "Messer og events",
+          "text": "Merchandise til standen",
+          "href": "/merchandise/messer-og-events/"
+        },
+        {
+          "title": "Den lille ekstra",
+          "text": "Bolcher og pastiller med logo",
+          "href": "/merchandise/den-lille-ekstra/"
+        },
+        {
+          "title": "Få et tilbud",
+          "text": "Skriv antal og deadline",
+          "href": "/kontakt/",
+          "primary": true
+        }
+      ]
+    }
+  ]
+}

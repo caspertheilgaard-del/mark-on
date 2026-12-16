@@ -17,7 +17,10 @@ const site = (await getEntry('site', 'site'))!.data;
 const gallery = block.gallery.slice(0, 8);
 const produkt = block.heading.replace(/\*\*|\*/g, '');
 const formId = 'tilbud';
+// Detaljer: kun specifikationer og formularen; siden har sin egen top.
+const kunDetaljer = block.variant === 'detaljer';
 ---
+{!kunDetaljer && (
 <section class="container sec top" style="--pt:40px;--pb:120px">
   <div class="gallery">
     <div class="stage-wrap">
@@ -46,7 +49,7 @@ const formId = 'tilbud';
   <div class="info">
     {block.kicker && <p class="kicker">{block.kicker}</p>}
     <Main data-h={mainH} class="h1" set:html={rich(block.heading)} />
-    <p class="lead">{block.body}</p>
+    {block.body && <p class="lead">{block.body}</p>}
     {block.facts.length > 0 && (
       <dl class="facts">
         {block.facts.map((f) => <div><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
@@ -68,6 +71,7 @@ const formId = 'tilbud';
     )}
   </div>
 </section>
+)}
 
 <section class="container sec order" style="--pt:0px;--pb:128px" aria-label="Om produktet og tilbud">
   <div class="col">
