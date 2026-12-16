@@ -93,7 +93,7 @@ const sider = defineCollection({
       heading: z.string(),
       body: z.array(z.string()).default([]),
       cards: z.array(z.object({ heading: z.string(), body: z.array(z.string()), link: link.optional(), image: media.optional() })).default([]),
-      link: link.optional().describe('Link under kortene (variant images)'),
+      link: link.optional().describe('Link under kortene (variant images) eller under teksten, når afsnittet ikke har kort'),
       // Et billede i galleriet kan have overskrift i pille, tekst og link (som billedkort, der leder videre).
       gallery: z.array(media.extend({ title: z.string().optional(), text: z.string().optional(), href: href.optional(), linkLabel: z.string().optional() })).default([]),
     });
