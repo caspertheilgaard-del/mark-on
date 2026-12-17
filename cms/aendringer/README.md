@@ -33,7 +33,7 @@ Hver ændring har præcis ét mål:
 | `"side": "/kontakt/"` | siden med den URL (Payload → Sider) | `src/content/sider/<side>.json` |
 | `"site": true` | menu, topbar, footer m.m. (Payload → Site) | `src/content/site/site.json` |
 | `"medarbejder": "Lars Erdal"` | medarbejderen med det navn (Payload → Medarbejdere) | personen under `staff` i `site.json` |
-| `"case": "Systematic"` | casen med den kunde (Payload → Cases) | kortet i Case-gitteret (`caseList`) på Inspiration; felterne hedder som i JSON-filen (`hoverText`, `result`, `href` …) |
+| `"case": "Systematic"` | casen med den kunde (Payload → Cases; findes den ikke dér, kortet i Case-gitteret på siden) | kortet i Case-gitteret (`caseList`) på Inspiration; felterne hedder som i JSON-filen (`hoverText`, `result`, `href` …) |
 
 ### Handlinger
 
