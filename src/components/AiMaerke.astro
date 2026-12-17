@@ -1,8 +1,8 @@
 ---
 // EU's standardikon på et billede, der er lavet ("AI") eller ændret ("AI MODIFICERET") med AI (feltet "AI" i Medier).
-// Halvgennemsigtig baggrund (EU's transparente variant). Ligger diskret i nederste højre hjørne af nærmeste element med position: relative (på en cirkel inde i cirklen). Ikonerne ligger i src/assets/ai/.
-import lavet from '../assets/ai/ai-lavet-sort-transparent.svg';
-import aendret from '../assets/ai/ai-aendret-transparent.svg';
+// Som vandmærke: kun EU-ikonets hvide tekst (baggrunden er usynlig) med en svag skygge, så den kan læses på lyse billeder. Ligger diskret i nederste højre hjørne af nærmeste element med position: relative (på en cirkel inde i cirklen). Ikonerne ligger i src/assets/ai/.
+import lavet from '../assets/ai/ai-lavet-vandmaerke.svg';
+import aendret from '../assets/ai/ai-aendret-vandmaerke.svg';
 import type { AiType } from '../lib/ai';
 interface Props { type: AiType }
 const { type } = Astro.props;
@@ -12,7 +12,7 @@ const ikon = type === 'lavet' ? lavet : aendret;
 <img class:list={['ai-maerke', type]} src={ikon.src} alt={tekst} title={tekst} width={ikon.width} height={ikon.height} loading="lazy" decoding="async" />
 
 <style>
-  .ai-maerke { position: absolute; right: 10px; bottom: 10px; z-index: 4; pointer-events: none; display: block; height: auto; opacity: 0.85; }
-  .lavet { width: 30px; }
-  .aendret { width: 76px; }
+  .ai-maerke { position: absolute; right: 10px; bottom: 10px; z-index: 4; pointer-events: none; display: block; height: auto; opacity: 0.9; filter: drop-shadow(0 0 2px rgba(0, 0, 0, 0.55)); }
+  .lavet { width: 36px; }
+  .aendret { width: 92px; }
 </style>
