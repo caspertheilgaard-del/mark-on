@@ -97,6 +97,8 @@ if (rettede.length && prAendringer.length === 0) {
 }
 for (const { fil, data } of prAendringer) {
   for (const [i, a] of (data.aendringer ?? []).entries()) {
+    // Flytning til samlingen Cases sker kun i CMS'et; JSON-filerne har ingen samling og ændres ikke.
+    if (a.handling === 'flyt-til-cases') continue;
     let doc;
     let indholdsfil;
     if (a.side !== undefined) {

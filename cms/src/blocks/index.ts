@@ -254,14 +254,14 @@ const cases: Block = {
       'fraSamling',
       'Cases fra samlingen',
       'cases',
-      'Vælg cases fra Indhold → Cases. Så bruges de i stedet for cases skrevet herunder. Størrelsen følger rækkefølgen: 1. stor, 2. og 3. små, 4. bred (og forfra).',
+      'Vælg cases fra Indhold → Cases. De vises først, og derefter cases skrevet herunder. Cases fra samlingen får størrelse efter rækkefølgen: 1. stor, 2. og 3. små, 4. bred.',
     ),
     unless({
       name: 'items',
       label: 'Cases',
       type: 'array',
       fields: [text('title', 'Titel'), textarea('text', 'Tekst'), hrefField('href', 'Link'), media('image'), select('size', 'Størrelse', ['large', 'small', 'wide'])],
-    } as Field, 'fraSamling', 'Skrevet direkte. Bruges kun, når der ikke er valgt cases fra samlingen.'),
+    } as Field, 'fraSamling', 'Skrevet direkte. Vises efter cases fra samlingen.'),
   ],
 }
 
@@ -296,7 +296,7 @@ const caseList: Block = {
   labels: { singular: 'Case-gitter', plural: 'Case-gitre' },
   fields: [
     richHeading('heading', 'Overskrift'),
-    relation('fraSamling', 'Cases fra samlingen', 'cases', 'Vælg cases fra Indhold → Cases. Så bruges de i stedet for cases skrevet herunder.'),
+    relation('fraSamling', 'Cases fra samlingen', 'cases', 'Vælg cases fra Indhold → Cases. De vises først, og derefter cases skrevet herunder.'),
     unless({
       name: 'items',
       label: 'Cases',
@@ -309,7 +309,7 @@ const caseList: Block = {
         { name: 'linkLabel', label: 'Linktekst', type: 'text', defaultValue: 'Se casen' },
         media('image'),
       ],
-    } as Field, 'fraSamling', 'Skrevet direkte. Bruges kun, når der ikke er valgt cases fra samlingen.'),
+    } as Field, 'fraSamling', 'Skrevet direkte. Vises efter cases fra samlingen.'),
   ],
 }
 
