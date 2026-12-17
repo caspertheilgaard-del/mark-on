@@ -1584,6 +1584,10 @@ export interface Medier {
    * Beskriv billedet for dem, der ikke kan se det. Kan tilpasses, hvor billedet bruges.
    */
   alt: string;
+  /**
+   * Er billedet lavet eller ændret med AI (fx genereret, fjernet baggrund med AI, tilføjet ting), vises EU's AI-ikon på billedet på websitet. Almindelige fotos og beskæring er ikke AI.
+   */
+  ai?: ('nej' | 'lavet' | 'aendret') | null;
   _objectKey?: string | null;
   folder?: (number | null) | FolderInterface;
   updatedAt: string;
@@ -5721,6 +5725,7 @@ export interface SiderSelect<T extends boolean = true> {
  */
 export interface MedierSelect<T extends boolean = true> {
   alt?: T;
+  ai?: T;
   _objectKey?: T;
   folder?: T;
   updatedAt?: T;

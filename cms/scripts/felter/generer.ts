@@ -94,7 +94,8 @@ const siteSchema = (collections.site as any).schema({ image: imageStub })
 const result = {
   _note: 'Laves af cms/scripts/felter/generer.ts ud fra src/content.config.ts. Ret ikke i hånden: kør `npm run felter` i cms/.',
   sider: objectSpec(def(unwrap(pageSchema).s).shape, false, ['url']),
-  site: objectSpec(def(unwrap(siteSchema).s).shape, false),
+  // aiBilleder sættes af payload-loader (fra Medier), ikke i Site i CMS'et.
+  site: objectSpec(def(unwrap(siteSchema).s).shape, false, ['aiBilleder']),
 }
 const json = JSON.stringify(result, null, 2) + '\n'
 

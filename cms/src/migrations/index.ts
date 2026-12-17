@@ -9,6 +9,7 @@ import * as migration_20261210_085750_preview from './20261210_085750_preview';
 import * as migration_20261211_064124_klassisk_produktside from './20261211_064124_klassisk_produktside';
 import * as migration_20261211_102501_produkt_detaljer from './20261211_102501_produkt_detaljer';
 import * as migration_20261217_083309_mapper from './20261217_083309_mapper';
+import * as migration_20261217_084520_ai_maerke from './20261217_084520_ai_maerke';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261217_083309_mapper.up,
     down: migration_20261217_083309_mapper.down,
-    name: '20261217_083309_mapper'
+    name: '20261217_083309_mapper',
+  },
+  {
+    up: migration_20261217_084520_ai_maerke.up,
+    down: migration_20261217_084520_ai_maerke.down,
+    name: '20261217_084520_ai_maerke'
   },
 ];
