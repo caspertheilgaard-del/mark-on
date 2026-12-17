@@ -82,6 +82,22 @@ const config = buildConfig({
     fallbackLanguage: 'da',
   },
   collections,
+  // Mapper i Medier og Filer (folders: true på samlingerne). Kun Admin og Redaktør med fuld adgang (to-trins-login) kan se og ændre mapperne.
+  folders: {
+    collectionOverrides: [
+      ({ collection }) => ({
+        ...collection,
+        labels: { singular: 'Mappe', plural: 'Mapper' },
+        access: {
+          read: ({ req }) => kanRedigere(req),
+          create: ({ req }) => kanRedigere(req),
+          update: ({ req }) => kanRedigere(req),
+          delete: ({ req }) => kanRedigere(req),
+          readVersions: ({ req }) => kanRedigere(req),
+        },
+      }),
+    ],
+  },
   globals,
   // Jobkøen: planlagte udgivelser og flytninger (src/jobs/), og drift (backup) til Netlifys planlagte funktioner.
   jobs,

@@ -371,6 +371,8 @@ const site = defineCollection({
     z.object({
       logo: image(),
       tagline: z.string(),
+      // Billeder, der er lavet eller ændret med AI (feltet "AI" i Medier). Sættes af payload-loader, ikke i site.json.
+      aiBilleder: z.array(z.object({ fil: z.string(), type: z.enum(['lavet', 'aendret']) })).default([]),
       phone: z.object({ label: z.string(), href: href }),
       email: z.string(),
       menu: z.array(

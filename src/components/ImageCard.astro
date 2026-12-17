@@ -4,6 +4,8 @@
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
 import Media from './Media.astro';
+import AiMaerke from './AiMaerke.astro';
+import { aiTypeForAlle } from '../lib/ai';
 interface Props {
   level?: string;
   dataH?: string;
@@ -17,12 +19,14 @@ interface Props {
 const { title, text, href, linkLabel, image, swap, level = 'h3', dataH } = Astro.props;
 const H = level;
 const sizes = '(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 400px';
+const swapAi = swap ? await aiTypeForAlle(swap.images) : undefined;
 ---
 <div class="lt">
   <div class="pic">
     {swap
       ? <div class:list={['swap4', { n7: swap.images.length === 7 }]} role="img" aria-label={swap.alt}>
           {swap.images.map((src, i) => <Image src={src} alt="" widths={[400, 800]} sizes={sizes} style={`animation-delay:${i * 2 - 0.5}s`} />)}
+          {swapAi && <AiMaerke type={swapAi} />}
         </div>
       : image && <Media {...image} sizes={sizes} />}
     <H class="ttl" data-h={dataH}>{title}</H>

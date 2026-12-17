@@ -238,7 +238,15 @@ async function loadFromPayload(ctx: LoaderContext, kind: Kind, base: string, url
   const preview = isDraftBuild();
   await checkPreviewKey(url);
   const people = async () => (await getJsonOr(`${url}/api/medarbejdere?limit=0&depth=1&pagination=false`, { docs: [] as Obj[] }, ctx)).docs;
-  const fetchSite = async (draft = true) => expandStaff(await getJson(`${url}/api/globals/site?depth=2`, draft), await people());
+  // Billeder, der er lavet eller ændret med AI (feltet "AI" i Medier), så websitet kan mærke dem (src/lib/ai.ts).
+  const aiBilleder = async () =>
+    ((await getJsonOr(`${url}/api/medier?limit=0&depth=0&pagination=false&where[ai][in]=lavet,aendret`, { docs: [] as Obj[] }, ctx)).docs as Obj[])
+      .filter((m) => typeof m.filename === 'string' && (m.ai === 'lavet' || m.ai === 'aendret'))
+      .map((m) => ({ fil: m.filename as string, type: m.ai as 'lavet' | 'aendret' }));
+  const fetchSite = async (draft = true) => ({
+    ...expandStaff(await getJson(`${url}/api/globals/site?depth=2`, draft), await people()),
+    aiBilleder: await aiBilleder(),
+  });
   const entries: { id: string; doc: Record<string, unknown> }[] =
     kind === 'sider'
       ? (await getJson(`${url}/api/sider?limit=0&depth=3&pagination=false`)).docs.flatMap((doc: Obj) => {
