@@ -19,6 +19,8 @@ const STATIC_DIR = 'media'
 export const Medier: CollectionConfig = {
   slug: 'medier',
   labels: { singular: 'Medie', plural: 'Medier' },
+  // Mapper: kun til overblik i CMS'et. Filnavn og adresse ændres ikke, når et billede flyttes, så websitet viser det stadig.
+  folders: true,
   admin: {
     useAsTitle: 'filename',
     defaultColumns: ['filename', 'alt', 'updatedAt'],

@@ -33,6 +33,8 @@ const tjekEndelse: CollectionBeforeValidateHook = ({ data, originalDoc }) => {
 export const Filer: CollectionConfig = {
   slug: 'filer',
   labels: { singular: 'Fil', plural: 'Filer' },
+  // Mapper: kun til overblik i CMS'et. Adressen /filer/<filnavn> ændres ikke, når en fil flyttes.
+  folders: true,
   admin: {
     useAsTitle: 'titel',
     defaultColumns: ['titel', 'filename', 'mimeType', 'filesize', 'updatedAt'],

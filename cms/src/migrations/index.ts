@@ -8,6 +8,7 @@ import * as migration_20261210_084745_kontakt_drift from './20261210_084745_kont
 import * as migration_20261210_085750_preview from './20261210_085750_preview';
 import * as migration_20261211_064124_klassisk_produktside from './20261211_064124_klassisk_produktside';
 import * as migration_20261211_102501_produkt_detaljer from './20261211_102501_produkt_detaljer';
+import * as migration_20261217_083309_mapper from './20261217_083309_mapper';
 
 export const migrations = [
   {
@@ -58,6 +59,11 @@ export const migrations = [
   {
     up: migration_20261211_102501_produkt_detaljer.up,
     down: migration_20261211_102501_produkt_detaljer.down,
-    name: '20261211_102501_produkt_detaljer'
+    name: '20261211_102501_produkt_detaljer',
+  },
+  {
+    up: migration_20261217_083309_mapper.up,
+    down: migration_20261217_083309_mapper.down,
+    name: '20261217_083309_mapper'
   },
 ];

@@ -9,6 +9,7 @@ Redaktør → Payload (cms/, Next.js) → "Offentliggør ændringer" → Netlify
           Supabase Postgres + Supabase Storage (S3)             henter fra PAYLOAD_URL ved build
 ```
 
+- **Mapper i Medier og Filer**: *Ved Mappe* øverst til højre i listen viser mapperne; *Opret mappe* laver en ny. Et billede eller en fil flyttes ved at åbne den og vælge mappe (eller markere flere i listen). Mapper er kun til overblik i CMS'et: filnavn og adresse ændres ikke, så websitet viser billedet som før, og der bygges ikke, når noget kun flyttes. Kun Admin og Redaktør kan se og ændre mapperne.
 - **Sider**: én side pr. URL. Den består af sektioner (25 bloktyper, de samme som i `src/content.config.ts`). En side kan ligge under en anden (*Overside*); så følger URL og brødkrummer med.
 - **Medier**: billeder. Alt-tekst er påkrævet. Fokuspunkt, tjek af format og nedskalering ved upload, forslag til alt-tekst med AI (se *Opsætning af nye funktioner*).
 - **Filer**: kataloger (PDF) og videoer. Websitet kopierer dem til `/filer/` ved build.
