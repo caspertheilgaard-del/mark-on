@@ -152,155 +152,173 @@ export const Sider: CollectionConfig = {
       hooks: { beforeDuplicate: [kopiTitel] },
       admin: { description: 'Bruges også i automatiske brødkrummer og i listen, når man vælger en side til et link.' },
     },
+    // To faner: Indhold (sektionerne) og Teknisk (URL, SEO, deling, brødkrummer). Fanerne har intet navn,
+    // så felterne ligger stadig øverst i dokumentet (samme data, ingen migration).
     {
-      type: 'row',
-      fields: [
+      type: 'tabs',
+      tabs: [
         {
-          name: 'url',
-          label: 'URL',
-          type: 'text',
-          required: true,
-          unique: true,
-          index: true,
-          validate: (value: unknown) =>
-            (typeof value === 'string' && URL_RE.test(value)) ||
-            'URL skal se sådan ud: /firmagaver/kundegaver/ (små bogstaver, tal og bindestreger, "/" før og efter).',
-          hooks: { beforeDuplicate: [kopiUrl] },
-          admin: {
-            description:
-              'Fx /firmajulegaver/. Rettes selv til små bogstaver og "/" før og efter, når du gemmer. Med en overside skriver du kun det sidste led (fx kundegaver). Ændrer du URL\'en på en udgivet side, laves en viderestilling, og links rettes, når du offentliggør.',
-          },
-        },
-        {
-          name: 'slug',
-          label: 'Id',
-          type: 'text',
-          unique: true,
-          hooks: { beforeDuplicate: [kopiSlug] },
-          admin: { description: 'Teknisk navn. Lad det stå tomt, så laves det ud fra URL\'en.' },
-        },
-      ],
-    },
-    {
-      name: 'seo',
-      label: 'SEO',
-      type: 'group',
-      admin: { description: 'Sådan vises siden i Google, når den deles, og i AI-søgning.' },
-      fields: [
-        // Forhåndsvisning af Google-resultatet og SEO-tjek (advarsler, ikke fejl).
-        { name: 'googlePreview', type: 'ui', admin: { components: { Field: '/components/SeoPreview#SeoPreview' } } },
-        {
-          name: 'title',
-          label: 'Titel (title-tag)',
-          type: 'text',
-          validate: requiredText('SEO-titlen'),
-          admin: { description: 'Overskriften i Googles resultat. Højst ca. 60 tegn, fx "Firmagaver med logo | MarkOn".' },
-        },
-        {
-          name: 'description',
-          label: 'Beskrivelse (meta description)',
-          type: 'textarea',
-          validate: requiredText('SEO-beskrivelsen'),
-          admin: { description: 'Teksten under titlen i Google. 70-160 tegn.' },
-        },
-        {
-          name: 'summary',
-          label: 'Kort fortalt',
-          type: 'textarea',
-          admin: {
-            description:
-              'Valgfrit. 2-3 sætninger om, hvad siden handler om, som AI-søgning (fx ChatGPT og Google AI) kan citere. Vises ikke på siden, men i llms.txt og sidens strukturerede data.',
-          },
-        },
-        {
-          type: 'collapsible',
-          label: 'Deling på LinkedIn og Facebook',
-          admin: { initCollapsed: true },
+          label: 'Indhold',
           fields: [
             {
-              name: 'ogImage',
-              label: 'Delingsbillede',
-              type: 'upload',
-              relationTo: 'medier',
+              name: 'skabelon',
+              label: 'Start fra skabelon',
+              type: 'relationship',
+              relationTo: 'sideskabeloner',
               admin: {
+                condition: (data) => !(data?.blocks as unknown[] | undefined)?.length,
                 description:
-                  'Vises, når siden deles på LinkedIn og Facebook. 1200 × 630 px. Tom = toppens billede, ellers standardbilledet under Site → SEO.',
+                  'Valgfrit, kun på en side uden sektioner. Vælg en skabelon og tryk "Gem kladde": siden får en kopi af skabelonens sektioner med pladsholdere, som du retter. Skabeloner: Indhold → Sideskabeloner.',
               },
             },
-            { name: 'ogTitle', label: 'Titel ved deling', type: 'text', admin: { description: 'Tom = SEO-titlen.' } },
-            { name: 'ogDescription', label: 'Tekst ved deling', type: 'textarea', admin: { description: 'Tom = SEO-beskrivelsen.' } },
+            {
+              name: 'blocks',
+              label: 'Sektioner',
+              type: 'blocks',
+              labels: { singular: 'Sektion', plural: 'Sektioner' },
+              blocks: pageBlocks,
+              validate: oneH1,
+            },
           ],
         },
         {
-          type: 'collapsible',
-          label: 'Avanceret',
-          admin: { initCollapsed: true },
+          label: 'Teknisk',
+          description: 'URL, SEO, deling på LinkedIn og Facebook, menupunkt og brødkrummer.',
           fields: [
             {
-              name: 'canonical',
-              label: 'Canonical-adresse',
-              type: 'text',
-              validate: canonicalValid,
-              admin: { description: 'Kun hvis siden er en kopi af en anden side, og Google skal bruge den anden, fx /firmagaver/. Tom = sidens egen adresse.' },
+              type: 'row',
+              fields: [
+                {
+                  name: 'url',
+                  label: 'URL',
+                  type: 'text',
+                  required: true,
+                  unique: true,
+                  index: true,
+                  validate: (value: unknown) =>
+                    (typeof value === 'string' && URL_RE.test(value)) ||
+                    'URL skal se sådan ud: /firmagaver/kundegaver/ (små bogstaver, tal og bindestreger, "/" før og efter).',
+                  hooks: { beforeDuplicate: [kopiUrl] },
+                  admin: {
+                    description:
+                      'Fx /firmajulegaver/. Rettes selv til små bogstaver og "/" før og efter, når du gemmer. Med en overside skriver du kun det sidste led (fx kundegaver). Ændrer du URL\'en på en udgivet side, laves en viderestilling, og links rettes, når du offentliggør.',
+                  },
+                },
+                {
+                  name: 'slug',
+                  label: 'Id',
+                  type: 'text',
+                  unique: true,
+                  hooks: { beforeDuplicate: [kopiSlug] },
+                  admin: { description: 'Teknisk navn. Lad det stå tomt, så laves det ud fra URL\'en.' },
+                },
+              ],
             },
             {
-              name: 'noindex',
-              label: 'Skjul for søgemaskiner (noindex)',
-              type: 'checkbox',
-              defaultValue: false,
-              admin: { description: 'Siden kommer ikke i Google, sitemap og llms.txt. Den kan stadig åbnes med et link.' },
+              name: 'seo',
+              label: 'SEO',
+              type: 'group',
+              admin: { description: 'Sådan vises siden i Google, når den deles, og i AI-søgning.' },
+              fields: [
+                // Forhåndsvisning af Google-resultatet og SEO-tjek (advarsler, ikke fejl).
+                { name: 'googlePreview', type: 'ui', admin: { components: { Field: '/components/SeoPreview#SeoPreview' } } },
+                {
+                  name: 'title',
+                  label: 'Titel (title-tag)',
+                  type: 'text',
+                  validate: requiredText('SEO-titlen'),
+                  admin: { description: 'Overskriften i Googles resultat. Højst ca. 60 tegn, fx "Firmagaver med logo | MarkOn".' },
+                },
+                {
+                  name: 'description',
+                  label: 'Beskrivelse (meta description)',
+                  type: 'textarea',
+                  validate: requiredText('SEO-beskrivelsen'),
+                  admin: { description: 'Teksten under titlen i Google. 70-160 tegn.' },
+                },
+                {
+                  name: 'summary',
+                  label: 'Kort fortalt',
+                  type: 'textarea',
+                  admin: {
+                    description:
+                      'Valgfrit. 2-3 sætninger om, hvad siden handler om, som AI-søgning (fx ChatGPT og Google AI) kan citere. Vises ikke på siden, men i llms.txt og sidens strukturerede data.',
+                  },
+                },
+                {
+                  type: 'collapsible',
+                  label: 'Deling på LinkedIn og Facebook',
+                  admin: { initCollapsed: true },
+                  fields: [
+                    {
+                      name: 'ogImage',
+                      label: 'Delingsbillede',
+                      type: 'upload',
+                      relationTo: 'medier',
+                      admin: {
+                        description:
+                          'Vises, når siden deles på LinkedIn og Facebook. 1200 × 630 px. Tom = toppens billede, ellers standardbilledet under Site → SEO.',
+                      },
+                    },
+                    { name: 'ogTitle', label: 'Titel ved deling', type: 'text', admin: { description: 'Tom = SEO-titlen.' } },
+                    { name: 'ogDescription', label: 'Tekst ved deling', type: 'textarea', admin: { description: 'Tom = SEO-beskrivelsen.' } },
+                  ],
+                },
+                {
+                  type: 'collapsible',
+                  label: 'Avanceret',
+                  admin: { initCollapsed: true },
+                  fields: [
+                    {
+                      name: 'canonical',
+                      label: 'Canonical-adresse',
+                      type: 'text',
+                      validate: canonicalValid,
+                      admin: { description: 'Kun hvis siden er en kopi af en anden side, og Google skal bruge den anden, fx /firmagaver/. Tom = sidens egen adresse.' },
+                    },
+                    {
+                      name: 'noindex',
+                      label: 'Skjul for søgemaskiner (noindex)',
+                      type: 'checkbox',
+                      defaultValue: false,
+                      admin: { description: 'Siden kommer ikke i Google, sitemap og llms.txt. Den kan stadig åbnes med et link.' },
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                { name: 'menu', label: 'Aktivt menupunkt', type: 'text' },
+                {
+                  name: 'scale',
+                  label: 'Typografi',
+                  type: 'select',
+                  defaultValue: 'standard',
+                  options: [
+                    { label: 'Standard (44 px h2)', value: 'standard' },
+                    { label: 'Stor (48 px h2)', value: 'large' },
+                  ],
+                },
+              ],
+            },
+            {
+              name: 'breadcrumbs',
+              label: 'Brødkrummer',
+              type: 'array',
+              labels: { singular: 'Brødkrumme', plural: 'Brødkrummer' },
+              admin: {
+                description: 'Laves automatisk, når "Lav brødkrummer automatisk" er slået til i højre side (så overskrives det, der står her). Den sidste (siden selv) har intet link.',
+              },
+              fields: [
+                { name: 'label', label: 'Tekst', type: 'text' },
+                hrefField(),
+              ],
             },
           ],
         },
       ],
-    },
-    {
-      type: 'row',
-      fields: [
-        { name: 'menu', label: 'Aktivt menupunkt', type: 'text' },
-        {
-          name: 'scale',
-          label: 'Typografi',
-          type: 'select',
-          defaultValue: 'standard',
-          options: [
-            { label: 'Standard (44 px h2)', value: 'standard' },
-            { label: 'Stor (48 px h2)', value: 'large' },
-          ],
-        },
-      ],
-    },
-    {
-      name: 'breadcrumbs',
-      label: 'Brødkrummer',
-      type: 'array',
-      labels: { singular: 'Brødkrumme', plural: 'Brødkrummer' },
-      admin: {
-        description: 'Laves automatisk, når "Lav brødkrummer automatisk" er slået til i højre side (så overskrives det, der står her). Den sidste (siden selv) har intet link.',
-      },
-      fields: [
-        { name: 'label', label: 'Tekst', type: 'text' },
-        hrefField(),
-      ],
-    },
-    {
-      name: 'skabelon',
-      label: 'Start fra skabelon',
-      type: 'relationship',
-      relationTo: 'sideskabeloner',
-      admin: {
-        condition: (data) => !(data?.blocks as unknown[] | undefined)?.length,
-        description:
-          'Valgfrit, kun på en side uden sektioner. Vælg en skabelon og tryk "Gem kladde": siden får en kopi af skabelonens sektioner med pladsholdere, som du retter. Skabeloner: Indhold → Sideskabeloner.',
-      },
-    },
-    {
-      name: 'blocks',
-      label: 'Sektioner',
-      type: 'blocks',
-      labels: { singular: 'Sektion', plural: 'Sektioner' },
-      blocks: pageBlocks,
-      validate: oneH1,
     },
     // Link til preview-sitet, "Kopiér link" og om preview er bygget efter sidens seneste ændring.
     { name: 'forhaandsvisning', type: 'ui', admin: { position: 'sidebar', components: { Field: '/components/Forhaandsvisning#Forhaandsvisning' } } },
