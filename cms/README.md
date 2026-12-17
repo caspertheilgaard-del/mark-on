@@ -48,7 +48,8 @@ Sættes i Netlify under *Site configuration → Environment variables → Add a 
 
 | Variabel | Værdi | Hvor du finder den |
 |---|---|---|
-| `DATABASE_URI` | `postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:5432/postgres` **(hemmelig)** | Supabase → projektet → *Connect* (knappen øverst) → *Connection string* → **Session pooler**. Erstat `[YOUR-PASSWORD]` med databasens adgangskode. Har du glemt den: *Project Settings → Database → Reset database password*. Brug Session pooler (ikke *Direct connection*), fordi Netlify ikke kan bruge IPv6. |
+| `DATABASE_URI` | `postgresql://postgres.<ref>:<password>@aws-0-<region>.pooler.supabase.com:6543/postgres` **(hemmelig)** | Supabase → projektet → *Connect* (knappen øverst) → *Connection string* → **Transaction pooler** (port **6543**). Erstat `[YOUR-PASSWORD]` med databasens adgangskode. Har du glemt den: *Project Settings → Database → Reset database password*. Brug ikke *Session pooler* (port 5432): den giver højst 15 forbindelser, og når CMS'ets serverfunktioner har taget dem, fejler buildet med `EMAXCONNSESSION`, og admin bliver langsom. Brug heller ikke *Direct connection*, fordi Netlify ikke kan bruge IPv6. |
+| `DB_POOL_MAX` | fx `5` (valgfri) | Højeste antal databaseforbindelser pr. kørende kopi af CMS'et. Standard er 5. |
 | `PAYLOAD_SECRET` | En lang tilfældig streng, mindst 32 tegn **(hemmelig)** | Lav den selv, fx med `openssl rand -hex 32` i en terminal. Skift den ikke senere: så bliver alle logget ud. |
 | `PAYLOAD_PUBLIC_SERVER_URL` | `https://<markon-cms>.netlify.app` (uden `/` til sidst) | CMS-sitets adresse i Netlify (*Site overview*), eller dit eget domæne, hvis du sætter et på. |
 | `S3_BUCKET` | `medier` | Navnet på bucketen fra trin 1 (Supabase → *Storage*). |
@@ -177,6 +178,11 @@ Redaktøren trykker *Gem kladde*, og efter 1-2 minutter kan hele websitet ses me
   `ADMIN_NULSTIL_*` skal slettes lige efter brug: så længe de står der, sætter hvert deploy adgangskoden igen og logger brugeren ud.
 - **"Kontoen er låst":** efter for mange forkerte forsøg. Nulstillingen ovenfor låser også op.
 - **Logget ind, men intet kan gemmes eller udgives** (felterne kan ses, men *Gem kladde* og *Offentliggør ændringer* fejler): CMS'et er åbnet på en anden adresse end `https://markon-cms.netlify.app` (eller `PAYLOAD_PUBLIC_SERVER_URL`), fx et deploy preview som `deploy-preview-…--markon-cms.netlify.app`. Payload afviser så login-cookien ved gem. En rød bjælke øverst i admin siger det og linker til den rigtige adresse. Bruger I et eget domæne til CMS'et, så sæt `PAYLOAD_PUBLIC_SERVER_URL` til det. Er adressen rigtig, så tjek rollen (*Preview* kan aldrig rette) og to-trins-login (koden skal være tastet).
+
+## CMS'et er langsomt, eller buildet fejler med EMAXCONNSESSION
+
+- **`EMAXCONNSESSION` / `max clients reached in session mode`:** `DATABASE_URI` bruger Supabase' *Session pooler* (port 5432), og puljen på 15 forbindelser er fyldt af CMS'ets serverfunktioner. Skift `DATABASE_URI` til *Transaction pooler* (port 6543, se tabellen ovenfor), og tryk *Trigger deploy* på **markon-cms**. Buildet venter selv op til 3 minutter på en ledig forbindelse (`npm run vent-paa-db`), før det giver op.
+- **Admin er langsom:** hver side i admin laver 15-50 databasekald (målt lokalt). Står Netlifys serverfunktioner i USA og databasen i Europa, koster hvert kald en tur over Atlanten, og så tager en side flere sekunder. Sæt serverfunktionerne i samme region som databasen: find regionen i Supabase (*Project Settings → General*, fx *Central EU (Frankfurt)* = `eu-central-1`), og vælg den samme i Netlify → **markon-cms** → *Site configuration → Build & deploy → Functions → Functions region*. Tryk derefter *Trigger deploy*. Indstillingen virker først fra næste deploy.
 
 ## Lokal udvikling
 

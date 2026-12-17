@@ -107,7 +107,19 @@ const config = buildConfig({
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: { outputFile: path.resolve(dirname, 'payload-types.ts') },
   db: postgresAdapter({
-    pool: { connectionString: process.env.DATABASE_URI || '' },
+    /*
+     * Supabase' pooler giver højst 15 forbindelser i session mode (port 5432). Hver kørende kopi af CMS'et på Netlify
+     * holdt op til 10 (pg's standard), og en frosset serverfunktion slipper dem ikke. Så kunne buildet ikke komme til
+     * (EMAXCONNSESSION), og admin ventede på en ledig forbindelse. Derfor få forbindelser pr. kopi, som lukkes hurtigt.
+     * Brug transaction mode (port 6543) i DATABASE_URI, se cms/README.md. DB_POOL_MAX kan hæve tallet.
+     */
+    pool: {
+      connectionString: process.env.DATABASE_URI || '',
+      max: Number(process.env.DB_POOL_MAX) || 5,
+      idleTimeoutMillis: 2_000,
+      connectionTimeoutMillis: 20_000,
+      allowExitOnIdle: true,
+    },
     // Lokalt skubbes skemaet automatisk. I produktion køres migrationer (npm run migrate) i build.
     push: process.env.NODE_ENV !== 'production',
     migrationDir: path.resolve(dirname, 'migrations'),
