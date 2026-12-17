@@ -1,9 +1,14 @@
 ---
 import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
 import { getEntry } from 'astro:content';
+import AiMaerke from './AiMaerke.astro';
+import { aiBilleder, billedNavn } from '../lib/ai';
 interface Props { current?: string }
 const { current } = Astro.props;
 const site = (await getEntry('site', 'site'))!.data;
+const aiNavne = await aiBilleder();
+const aiBillede = (src?: ImageMetadata) => (src ? aiNavne.get(billedNavn(src)) : undefined);
 ---
 <header class="container header">
   <a class="logo" href="/" aria-label="MarkOn, til forsiden">
@@ -40,6 +45,7 @@ const site = (await getEntry('site', 'site'))!.data;
                     <li>
                       <a href={c.href}>
                         <Image src={c.image.src} alt={c.image.alt} widths={[200, 400]} sizes="200px" loading="lazy" style={c.image.position ? `object-position:${c.image.position}` : undefined} />
+                        {aiBillede(c.image.src) && <AiMaerke type={aiBillede(c.image.src)!} />}
                         <span class="mega-kicker">{c.kicker}</span>
                         <span class="mega-name">{c.title}</span>
                       </a>
@@ -186,7 +192,7 @@ const site = (await getEntry('site', 'site'))!.data;
   .mega-more { display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 20px !important; padding-top: 12px !important; border-top: 1px solid var(--c-line); }
   .mega-more li a { font-size: 13px; font-weight: 500; }
   .mega-cards { list-style: none; margin: 0; padding: 0; display: flex; gap: 20px; }
-  .mega-cards a { display: block; width: 180px; color: var(--c-text); }
+  .mega-cards a { display: block; position: relative; width: 180px; color: var(--c-text); }
   .mega-cards img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: var(--radius); background: var(--c-sand); }
   .mega-kicker { display: block; margin-top: 12px; font-size: 12px; font-weight: 600; color: var(--c-red); }
   .mega-name { display: block; margin-top: 2px; font-size: 17px; font-weight: 300; line-height: 1.3; }

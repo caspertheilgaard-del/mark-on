@@ -1,6 +1,8 @@
 ---
 import { Image } from 'astro:assets';
 import Media from '../Media.astro';
+import AiMaerke from '../AiMaerke.astro';
+import { aiTypeForAlle } from '../../lib/ai';
 import { rich, richText } from '../../lib/rich';
 import type { BlockOf } from '../../lib/types';
 interface Props { block: BlockOf<'hero'> }
@@ -13,6 +15,8 @@ const { variant, media } = block;
 const hide = media?.hideOn ?? [];
 const hideCls = { 'skjul-mobil': hide.includes('mobile'), 'skjul-tablet': hide.includes('tablet') };
 const ratio = { portrait: '3 / 4', tall: '4 / 5', circle: '1 / 1' } as const;
+// Skiftende billeder: mærket "Lavet med AI" på rammen, hvis et af billederne er lavet med AI.
+const swapAi = media?.kind === 'swap' ? await aiTypeForAlle(media.images) : undefined;
 ---
 <section class:list={['container', 'sec', 'hero', variant]} style="--pt:56px;--pb:128px">
   <div class="text">
@@ -48,6 +52,7 @@ const ratio = { portrait: '3 / 4', tall: '4 / 5', circle: '1 / 1' } as const;
         {media.images.map((src, i) => (
           <Image src={src} alt="" widths={[440, 880]} sizes="(max-width: 640px) 100vw, 440px" loading={i === 0 ? 'eager' : 'lazy'} style={`animation-delay:${i * media.interval}s`} />
         ))}
+        {swapAi && <AiMaerke type={swapAi} />}
       </div>
     </div>
   )}

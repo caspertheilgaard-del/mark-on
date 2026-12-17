@@ -4,6 +4,7 @@ import { altForslagEndpoint } from '../lib/altForslag'
 import { altForslagAktiv } from '../lib/altForslagAktiv'
 import { billedTjek } from '../lib/billeder'
 import { offentligLaesning } from '../lib/toFaktor'
+import { triggerBuild } from '../hooks/netlifyBuild'
 
 export const ALT_FORSLAG = '/components/AltForslag#AltForslag'
 const STATIC_DIR = 'media'
@@ -19,6 +20,8 @@ const STATIC_DIR = 'media'
 export const Medier: CollectionConfig = {
   slug: 'medier',
   labels: { singular: 'Medie', plural: 'Medier' },
+  // Mapper: kun til overblik i CMS'et. Filnavn og adresse ændres ikke, når et billede flyttes, så websitet viser det stadig.
+  folders: true,
   admin: {
     useAsTitle: 'filename',
     defaultColumns: ['filename', 'alt', 'updatedAt'],
@@ -33,7 +36,17 @@ export const Medier: CollectionConfig = {
     update: isLoggedIn,
     delete: isAdmin,
   },
-  hooks: { beforeOperation: [billedTjek] },
+  hooks: {
+    beforeOperation: [billedTjek],
+    // AI-ikonet: ændres feltet "AI" på et billede, bygges websitet, så ikonet kommer på (eller af).
+    afterChange: [
+      async ({ doc, previousDoc, operation, req }) => {
+        const før = (operation === 'update' ? previousDoc?.ai : 'nej') ?? 'nej'
+        if ((doc.ai ?? 'nej') !== før) await triggerBuild(req, `AI-mærke ændret (${doc.filename})`)
+        return doc
+      },
+    ],
+  },
   endpoints: [altForslagEndpoint(STATIC_DIR)],
   upload: {
     // Uden S3 (Supabase) gemmes filerne lokalt her.
@@ -51,6 +64,24 @@ export const Medier: CollectionConfig = {
       admin: {
         description: 'Beskriv billedet for dem, der ikke kan se det. Kan tilpasses, hvor billedet bruges.',
         components: { afterInput: [{ path: ALT_FORSLAG, clientProps: { aktiv: altForslagAktiv(), kilde: 'dokument' } }] },
+      },
+    },
+    {
+      // AI-forordningen (artikel 50): billeder, der er lavet eller ændret med AI, får EU's standardikon på websitet
+      // (src/components/AiMaerke.astro). Websitet henter listen ved build (src/lib/payload-loader.ts).
+      name: 'ai',
+      label: 'AI',
+      type: 'radio',
+      defaultValue: 'nej',
+      options: [
+        { label: 'Ikke AI', value: 'nej' },
+        { label: 'Lavet med AI', value: 'lavet' },
+        { label: 'Ændret med AI', value: 'aendret' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description:
+          'Er billedet lavet eller ændret med AI (fx genereret, fjernet baggrund med AI, tilføjet ting), vises EU\'s AI-ikon på billedet på websitet. Almindelige fotos og beskæring er ikke AI.',
       },
     },
   ],

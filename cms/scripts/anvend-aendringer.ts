@@ -107,6 +107,17 @@ async function kør(a: Aendring[], maal: Aendring): Promise<Resultat[]> {
   const samling = erCase ? 'cases' : 'medarbejdere'
   const where: Where = erCase ? { customer: { equals: maal.case } } : { name: { equals: maal.medarbejder } }
   const hits = (await payload.find({ collection: samling, where, limit: 2, depth: 0, overrideAccess: true })).docs as unknown as Doc[]
+  if (erCase && hits.length === 0) {
+    // Casen er ikke i samlingen Cases: så står kortet direkte i Case-gitteret på en side (sådan importen lagde dem).
+    const sider = (await payload.find({ collection: 'sider', limit: 0, pagination: false, depth: 0, overrideAccess: true })).docs as unknown as Doc[]
+    const med = sider.filter((s) =>
+      ((s.blocks as Doc[] | undefined) ?? []).some((b) => b.blockType === 'caseList' && ((b.items as Doc[] | undefined) ?? []).some((x) => x.customer === maal.case)),
+    )
+    if (med.length === 1) {
+      const paaSiden = a.map((x) => ({ ...x, case: undefined, side: med[0].url as string, felt: `blocks[type=caseList].items[customer=${maal.case}].${x.felt}` }))
+      return kør(paaSiden, paaSiden[0])
+    }
+  }
   if (hits.length !== 1) return a.map(() => ({ status: 'konflikt', besked: `${hits.length ? 'flere' : 'ingen'} ${erCase ? 'cases' : 'medarbejdere'} med "${maal.case ?? maal.medarbejder}" i CMS'et.` }))
   const doc = hits[0]
   // En case skrives med JSON-filens feltnavne (fx hoverText); i samlingen hedder nogle af dem noget andet (text).

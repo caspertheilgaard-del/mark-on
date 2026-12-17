@@ -47,7 +47,9 @@ export const buildOnGlobalPublish: GlobalAfterChangeHook = async ({ doc, req, gl
 }
 
 /** Til samlinger uden kladder (fx viderestillinger): byg ved hver ændring. */
-export const buildOnChange: CollectionAfterChangeHook = async ({ doc, req, collection }) => {
+export const buildOnChange: CollectionAfterChangeHook = async ({ doc, previousDoc, operation, req, collection }) => {
+  // Kun flyttet til en anden mappe: websitet ændres ikke, så der bygges ikke.
+  if (operation === 'update' && previousDoc && kunMappeAendret(doc, previousDoc)) return doc
   await triggerBuild(req, `${collection.slug} ændret`)
   return doc
 }
@@ -61,4 +63,14 @@ export const buildOnDeleteAlways: CollectionAfterDeleteHook = async ({ doc, req,
 export const buildOnGlobalChange: GlobalAfterChangeHook = async ({ doc, req, global }) => {
   await triggerBuild(req, `${global.slug} ændret`)
   return doc
+}
+
+/** Er kun mappen (feltet folder) og updatedAt ændret? */
+export function kunMappeAendret(doc: Record<string, unknown>, previousDoc: Record<string, unknown>): boolean {
+  const id = (v: unknown) => (v && typeof v === 'object' ? (v as { id?: unknown }).id : v) ?? null
+  if (id(doc.folder) === id(previousDoc.folder)) return false
+  const skip = new Set(['folder', 'updatedAt'])
+  const keys = new Set([...Object.keys(doc), ...Object.keys(previousDoc)])
+  for (const k of keys) if (!skip.has(k) && JSON.stringify(doc[k]) !== JSON.stringify(previousDoc[k])) return false
+  return true
 }

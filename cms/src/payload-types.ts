@@ -83,11 +83,16 @@ export interface Config {
     'totp-attempts': TotpAttempt;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
+    'payload-folders': FolderInterface;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
     'payload-migrations': PayloadMigration;
   };
-  collectionsJoins: {};
+  collectionsJoins: {
+    'payload-folders': {
+      documentsAndFolders: 'payload-folders' | 'medier' | 'filer';
+    };
+  };
   collectionsSelect: {
     sider: SiderSelect<false> | SiderSelect<true>;
     medier: MedierSelect<false> | MedierSelect<true>;
@@ -105,6 +110,7 @@ export interface Config {
     'totp-attempts': TotpAttemptsSelect<false> | TotpAttemptsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
+    'payload-folders': PayloadFoldersSelect<false> | PayloadFoldersSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
     'payload-migrations': PayloadMigrationsSelect<false> | PayloadMigrationsSelect<true>;
@@ -1578,7 +1584,12 @@ export interface Medier {
    * Beskriv billedet for dem, der ikke kan se det. Kan tilpasses, hvor billedet bruges.
    */
   alt: string;
+  /**
+   * Er billedet lavet eller ændret med AI (fx genereret, fjernet baggrund med AI, tilføjet ting), vises EU's AI-ikon på billedet på websitet. Almindelige fotos og beskæring er ikke AI.
+   */
+  ai?: ('nej' | 'lavet' | 'aendret') | null;
   _objectKey?: string | null;
+  folder?: (number | null) | FolderInterface;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1590,6 +1601,60 @@ export interface Medier {
   height?: number | null;
   focalX?: number | null;
   focalY?: number | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-folders".
+ */
+export interface FolderInterface {
+  id: number;
+  name: string;
+  folder?: (number | null) | FolderInterface;
+  documentsAndFolders?: {
+    docs?: (
+      | {
+          relationTo?: 'payload-folders';
+          value: number | FolderInterface;
+        }
+      | {
+          relationTo?: 'medier';
+          value: number | Medier;
+        }
+      | {
+          relationTo?: 'filer';
+          value: number | Filer;
+        }
+    )[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  folderType?: ('medier' | 'filer')[] | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Kataloger (PDF) og videoer (mp4 eller webm). Link til en fil med "Vælg fil" under et linkfelt; på websitet hedder den /filer/<filnavn>. Filen kommer på websitet ved næste build.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "filer".
+ */
+export interface Filer {
+  id: number;
+  /**
+   * Fx "Katalog firmatøj 2027". Vises kun i CMS'et (og i listen under "Vælg fil").
+   */
+  titel: string;
+  _objectKey?: string | null;
+  folder?: (number | null) | FolderInterface;
+  updatedAt: string;
+  createdAt: string;
+  url?: string | null;
+  thumbnailURL?: string | null;
+  filename?: string | null;
+  mimeType?: string | null;
+  filesize?: number | null;
+  width?: number | null;
+  height?: number | null;
 }
 /**
  * Opbygninger, en ny side kan starte fra. Brug pladsholdere som [OVERSKRIFT], så det er tydeligt, hvad der skal skrives.
@@ -2915,29 +2980,6 @@ export interface Sideskabeloner {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * Kataloger (PDF) og videoer (mp4 eller webm). Link til en fil med "Vælg fil" under et linkfelt; på websitet hedder den /filer/<filnavn>. Filen kommer på websitet ved næste build.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "filer".
- */
-export interface Filer {
-  id: number;
-  /**
-   * Fx "Katalog firmatøj 2027". Vises kun i CMS'et (og i listen under "Vælg fil").
-   */
-  titel: string;
-  _objectKey?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
 }
 /**
  * Skriv en case én gang, og vælg den i sektionerne Case-mosaik, Case-bånd og Case-gitter. Ændringer bygger websitet igen.
@@ -4682,6 +4724,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'aktivitet';
         value: number | Aktivitet;
+      } | null)
+    | ({
+        relationTo: 'payload-folders';
+        value: number | FolderInterface;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -5679,7 +5725,9 @@ export interface SiderSelect<T extends boolean = true> {
  */
 export interface MedierSelect<T extends boolean = true> {
   alt?: T;
+  ai?: T;
   _objectKey?: T;
+  folder?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -5699,6 +5747,7 @@ export interface MedierSelect<T extends boolean = true> {
 export interface FilerSelect<T extends boolean = true> {
   titel?: T;
   _objectKey?: T;
+  folder?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -7741,6 +7790,18 @@ export interface PayloadJobsSelect<T extends boolean = true> {
   queue?: T;
   waitUntil?: T;
   processing?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "payload-folders_select".
+ */
+export interface PayloadFoldersSelect<T extends boolean = true> {
+  name?: T;
+  folder?: T;
+  documentsAndFolders?: T;
+  folderType?: T;
   updatedAt?: T;
   createdAt?: T;
 }
