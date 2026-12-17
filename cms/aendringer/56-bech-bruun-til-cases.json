@@ -1,0 +1,6 @@
+{
+  "beskrivelse": "Bech-Bruun flyttes fra Case-mosaikken på forsiden og Case-gitteret på Inspiration til samlingen Cases, så casen rettes ét sted. Forsiden får den kort tekst fra Inspiration i stedet for pladsholderen.",
+  "aendringer": [
+    { "handling": "flyt-til-cases", "case": "Bech-Bruun" }
+  ]
+}

@@ -137,17 +137,19 @@ function expandBlock(b: Obj, logger: LoaderContext['logger'], where: string): Ob
     const { fraSamling, ...rest } = b;
     const picked = (fraSamling ?? []).filter(isDoc);
     if (!picked.length) return rest;
+    // Først cases fra samlingen, så dem, der er skrevet direkte (så casene kan flyttes til samlingen én ad gangen).
+    const direkte = rest.items ?? [];
     if (type === 'cases') {
-      rest.items = picked.map((c: Obj, i: number) => ({ title: c.title || c.customer, text: c.text ?? '', href: c.href || '#', image: c.image, size: CASE_SIZES[i % 4] }));
+      rest.items = [...picked.map((c: Obj, i: number) => ({ title: c.title || c.customer, text: c.text ?? '', href: c.href || '#', image: c.image, size: CASE_SIZES[i % 4] })), ...direkte];
     } else {
-      rest.items = picked.map((c: Obj) => ({
+      rest.items = [...picked.map((c: Obj) => ({
         customer: c.customer,
         result: c.result || undefined,
         hoverText: c.text || undefined,
         href: c.href || undefined,
         linkLabel: c.linkLabel || undefined,
         image: c.image,
-      }));
+      })), ...direkte];
     }
     return rest;
   }

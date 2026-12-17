@@ -14,7 +14,10 @@
 import fs from 'fs';
 import path from 'path';
 
-export const HANDLINGER = ['saet', 'indsaet-blok', 'fjern-blok'];
+export const HANDLINGER = ['saet', 'indsaet-blok', 'fjern-blok', 'flyt-til-cases'];
+
+/** Flyt en case fra sektionerne (Case-mosaik og Case-gitter) til samlingen Cases. Påvirker kun CMS'et, ikke JSON-filerne. */
+export const FLYT_TIL_CASES = 'flyt-til-cases';
 
 /** En case i Case-gitteret har andre feltnavne i JSON-filen end i samlingen Cases i CMS'et. */
 export const CASE_FELTER = { hoverText: 'text' };
@@ -86,6 +89,7 @@ export function valider(fil, data) {
     if (a.handling === 'fjern-blok') {
       if (typeof a.overskrift !== 'string' && typeof a.type !== 'string') f(`${n}: angiv "overskrift" (og evt. "type") på sektionen, der skal fjernes.`);
     }
+    if (a.handling === FLYT_TIL_CASES && a.case === undefined) f(`${n}: ${FLYT_TIL_CASES} skal have "case" (kundens navn, som i Case-gitteret).`);
   });
   return fejl;
 }

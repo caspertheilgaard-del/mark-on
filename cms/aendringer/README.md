@@ -69,6 +69,18 @@ Findes en sektion af samme type med samme overskrift allerede, sker der ingentin
 - `overskrift`: overskriften på sektionen.
 - `type`: sektionens type. Er valgfri, men nødvendig, hvis flere sektioner har samme overskrift.
 
+**`flyt-til-cases`: flyt en case til samlingen Cases.** Kun med `"case"` (kunden, som i Case-gitteret), ingen andre felter.
+
+```json
+{ "handling": "flyt-til-cases", "case": "Bech-Bruun" }
+```
+
+- Casen oprettes i Payload → Cases ud fra kortet i Case-gitteret: kunde, resultat, tekst ved mouse-over (bliver *Kort tekst*), link, linktekst og billede. Står den kun i Case-mosaikken, bruges mosaikkens kort. Findes kunden allerede i Cases, bruges den.
+- På hver side fjernes kortet fra Case-mosaikken og Case-gitteret, og casen sættes i sektionens *Cases fra samlingen*. Websitet viser først cases fra samlingen og så dem, der er skrevet direkte.
+- Rækkefølgen holder derfor kun, når casene flyttes i den rækkefølge, de står (den første af dem, der er skrevet direkte). Ellers er det en konflikt.
+- Mosaikken har kun ét tekstfelt fælles med gitteret: efter flytningen viser begge casens *Kort tekst*.
+- JSON-filerne ændres ikke (de har ingen samling). PR-tjekket springer handlingen over.
+
 ### Billeder og videoer
 
 Billeder og videoer kan godt stå i `til`, skrevet som stier i JSON-filen (fx `../../assets/images/x.avif` eller `/video/film.mp4`). CMS-buildet genbruger filen fra Medier eller Filer, hvis den findes med samme filnavn, og uploader den ellers.

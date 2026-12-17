@@ -15,7 +15,7 @@ import { getPayload, type Where } from 'payload'
 import config from '../src/payload.config'
 import { lavKonverter, type Json } from './lib/json-til-payload'
 // Rent JavaScript (typer i JSDoc), så det også kan bruges af websitets PR-tjek uden at bygge noget.
-import { anvend, CASE_FELTER, laesAendringer, maalTekst, parseSti, valider } from '../../scripts/cms-aendringer.mjs'
+import { anvend, CASE_FELTER, FLYT_TIL_CASES, laesAendringer, maalTekst, parseSti, valider } from '../../scripts/cms-aendringer.mjs'
 
 type Aendring = { handling: string; side?: string; site?: true; medarbejder?: string; case?: string; felt?: string; [k: string]: unknown }
 type Fil = { fil: string; data: { beskrivelse: string; aendringer: Aendring[] } }
@@ -137,7 +137,77 @@ async function kør(a: Aendring[], maal: Aendring): Promise<Resultat[]> {
   return res
 }
 
-const maalNoegle = (a: Aendring) => JSON.stringify([a.side ?? null, a.site ?? null, a.medarbejder ?? null, a.case ?? null])
+/*
+ * flyt-til-cases: casen skrevet direkte i Case-mosaikken og Case-gitteret flyttes til samlingen Cases.
+ *  - Casen oprettes i Cases ud fra kortet i Case-gitteret (kunde, resultat, tekst, link, linktekst, billede), eller
+ *    ud fra mosaikken, hvis den kun står dér. Findes kunden allerede i Cases, bruges den.
+ *  - På hver side fjernes kortet fra sektionen, og casen sættes sidst i sektionens "Cases fra samlingen". Websitet viser
+ *    først cases fra samlingen og så dem, der er skrevet direkte, så rækkefølgen kun holder, når kortet er det første
+ *    af dem, der er skrevet direkte. Ellers er det en konflikt (flyt casene i den rækkefølge, de står).
+ *  - Siderne udgives med ændringen; en nyere kladde får samme ændring.
+ */
+const erKortet = (type: unknown, x: Doc, kunde: string) => (type === 'caseList' ? x.customer === kunde : type === 'cases' ? x.title === kunde : false)
+const udenId = (v: unknown): unknown =>
+  Array.isArray(v) ? v.map(udenId) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([k]) => k !== 'id').map(([k, x]) => [k, udenId(x)])) : v
+const relId = (v: unknown) => (v && typeof v === 'object' ? (v as Doc).id : v)
+
+/** Flyt kortet i sidens sektioner. Returnerer null, hvis siden ikke har kortet, ellers en fejltekst eller den nye side. */
+function flytPaaSiden(doc: Doc, kunde: string, caseId: number | string): { doc: Doc } | { fejl: string } | null {
+  let fundet = false
+  const blocks = ((doc.blocks as Doc[] | undefined) ?? []).map((b) => {
+    if (b.blockType !== 'cases' && b.blockType !== 'caseList') return b
+    const items = (b.items as Doc[] | undefined) ?? []
+    const i = items.findIndex((x) => erKortet(b.blockType, x, kunde))
+    if (i < 0) return b
+    fundet = true
+    if (i > 0) throw new Error(`"${kunde}" er ikke det første kort skrevet direkte i ${b.blockType === 'cases' ? 'Case-mosaikken' : 'Case-gitteret'} på ${doc.url}. Flyt casene i den rækkefølge, de står.`)
+    const fra = ((b.fraSamling as unknown[] | undefined) ?? []).map(relId)
+    return { ...b, items: items.filter((_, j) => j !== i), fraSamling: fra.includes(caseId) ? fra : [...fra, caseId] }
+  })
+  return fundet ? { doc: { ...doc, blocks } } : null
+}
+
+async function flytTilCases(kunde: string): Promise<Resultat> {
+  const alle = async (draft: boolean) =>
+    (await payload.find({ collection: 'sider', limit: 0, pagination: false, depth: 0, draft, overrideAccess: true })).docs as unknown as Doc[]
+  const udgivne = (await alle(false)).filter((s) => s._status === 'published')
+  const kort = (type: string) =>
+    udgivne.flatMap((s) => ((s.blocks as Doc[] | undefined) ?? []).filter((b) => b.blockType === type).flatMap((b) => ((b.items as Doc[] | undefined) ?? []).filter((x) => erKortet(type, x, kunde))))
+  const gitter = kort('caseList')
+  const mosaik = kort('cases')
+  const eksisterende = (await payload.find({ collection: 'cases', where: { customer: { equals: kunde } }, limit: 2, depth: 0, overrideAccess: true })).docs as unknown as Doc[]
+  if (eksisterende.length > 1) return { status: 'konflikt', besked: `flere cases med kunden "${kunde}" i Cases.` }
+  if (!eksisterende.length && !gitter.length && !mosaik.length) return { status: 'konflikt', besked: `"${kunde}" står hverken i Cases eller i en Case-mosaik eller et Case-gitter.` }
+  if (!gitter.length && !mosaik.length) return { status: 'allerede', besked: `"${kunde}" ligger i Cases og står ikke længere direkte på siderne.` }
+  let caseDoc = eksisterende[0]
+  if (!caseDoc) {
+    const g = gitter[0]
+    const m = mosaik[0]
+    const kilde = g ?? m
+    const data = g
+      ? { customer: kunde, result: g.result ?? undefined, text: g.hoverText ?? m?.text ?? undefined, href: g.href ?? m?.href ?? undefined, linkLabel: g.linkLabel ?? 'Se casen', image: udenId(g.image ?? m?.image) }
+      : { customer: kunde, text: m.text ?? undefined, href: m.href ?? undefined, image: udenId(m.image) }
+    if (!kilde) return { status: 'konflikt', besked: 'intet kort at oprette casen ud fra.' }
+    caseDoc = (await payload.create({ collection: 'cases', data: data as never, context, overrideAccess: true, depth: 0 })) as unknown as Doc
+  }
+  const linjer: string[] = []
+  for (const udgivet of udgivne) {
+    const ny = flytPaaSiden(udgivet, kunde, caseDoc.id!)
+    if (!ny) continue
+    if ('fejl' in ny) return { status: 'konflikt', besked: ny.fejl }
+    // Hele siden gemmes: Payload lægger ellers data oven på den nyeste kladde og ville udgive kladden med.
+    await payload.update({ collection: 'sider', id: udgivet.id!, data: { ...udenMeta(ny.doc), _status: 'published' } as never, draft: false, context, overrideAccess: true, depth: 0 })
+    const kladde = (await payload.findByID({ collection: 'sider', id: udgivet.id!, draft: true, depth: 0, overrideAccess: true })) as unknown as Doc
+    if (kladde?._status === 'draft') {
+      const nyKladde = flytPaaSiden(kladde, kunde, caseDoc.id!)
+      if (nyKladde && 'doc' in nyKladde) await payload.update({ collection: 'sider', id: udgivet.id!, data: { ...udenMeta(nyKladde.doc), _status: 'draft' } as never, draft: true, context, overrideAccess: true, depth: 0 })
+    }
+    linjer.push(String(udgivet.url))
+  }
+  return { status: 'udfoert', besked: `ligger nu i Cases og vælges fra samlingen på ${linjer.join(', ')}.` }
+}
+
+const maalNoegle = (a: Aendring) => JSON.stringify([a.side ?? null, a.site ?? null, a.medarbejder ?? null, a.case ?? null, a.handling === FLYT_TIL_CASES])
 let udfoert = 0
 let konflikter = 0
 let tidligere = 0
@@ -154,7 +224,7 @@ for (const { fil, data } of filer) {
   for (const gruppe of grupper.values()) {
     let res: Resultat[]
     try {
-      res = await kør(gruppe, gruppe[0])
+      res = gruppe[0].handling === FLYT_TIL_CASES ? await Promise.all(gruppe.map((a) => flytTilCases(a.case as string))) : await kør(gruppe, gruppe[0])
     } catch (e) {
       res = gruppe.map(() => ({ status: 'konflikt', besked: `kunne ikke gemmes: ${(e as Error).message}` }))
     }
