@@ -15,7 +15,7 @@ import {
   textarea,
 } from '../fields/helpers'
 import { formateret, hrefField } from '../fields/links'
-import { hideOnField, visning } from '../fields/visning'
+import { hideOnField, medVisning } from '../fields/visning'
 
 /*
  * Én blok pr. sektionstype i src/content.config.ts (Astro). Blokkens slug er sektionens `type`,
@@ -631,11 +631,11 @@ const forhaandsbillede = (b: Block): Pick<Block, 'imageURL' | 'imageAltText'> =>
   imageAltText: `Eksempel på sektionen ${typeof b.labels?.singular === 'string' ? b.labels.singular : b.slug}`,
 })
 
-/** De 25 sektionstyper i samme rækkefølge som i zod-skemaet. Alle får boksen "Visning" nederst. */
+/** De 25 sektionstyper i samme rækkefølge som i zod-skemaet. Overskriftsniveauet står ved overskriften, og alle får boksen "Visning" nederst. */
 export const sectionBlocks: Block[] = [
   hero, cards, tiles, band, categories, logos, cases, quote, caseBlock, caseList, features, productGroups, products,
   split, values, team, staff, info, quoteForm, locations, product, faq, next, carousel, tekst,
-].map((b) => ({ ...b, ...forhaandsbillede(b), fields: [...b.fields, visning(b.slug)] }))
+].map((b) => ({ ...b, ...forhaandsbillede(b), fields: medVisning(b) }))
 
 /** "Genbrugelig sektion": en sektion fra samlingen Genbrugelige sektioner. Loaderen sætter dens indhold ind her. */
 export const genbrugelig: Block = {
