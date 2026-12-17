@@ -11,7 +11,7 @@ Redaktør → Payload (cms/, Next.js) → "Offentliggør ændringer" → Netlify
 
 - **AI-ikon på billeder** (AI-forordningen, artikel 50): i højre side af et billede i *Medier* står feltet *AI*: *Ikke AI*, *Lavet med AI* eller *Ændret med AI*. Websitet viser så EU's standardikon i billedets øverste højre hjørne: "AI" eller "AI-MODIFICERET" (`src/components/AiMaerke.astro`, ikonerne i `src/assets/ai/`). Ændres feltet, bygges websitet. Almindelige fotos og beskæring er ikke AI. Skiftende billeder (fx toppen af Merchandise) får ikonet, hvis ét af billederne er AI.
 - **Mapper i Medier og Filer**: *Ved Mappe* øverst til højre i listen viser mapperne; *Opret mappe* laver en ny. Et billede eller en fil flyttes ved at åbne den og vælge mappe (eller markere flere i listen). Mapper er kun til overblik i CMS'et: filnavn og adresse ændres ikke, så websitet viser billedet som før, og der bygges ikke, når noget kun flyttes. Kun Admin og Redaktør kan se og ændre mapperne.
-- **Sider**: én side pr. URL. Den består af sektioner (25 bloktyper, de samme som i `src/content.config.ts`). En side kan ligge under en anden (*Overside*); så følger URL og brødkrummer med.
+- **Sider**: én side pr. URL. Den består af sektioner (25 bloktyper, de samme som i `src/content.config.ts`). En side kan ligge under en anden (*Overside*); så følger URL og brødkrummer med. Siden har to faner: *Indhold* (sektionerne) og *Teknisk* (URL, SEO, deling på LinkedIn og Facebook, menupunkt, typografi og brødkrummer).
 - **Medier**: billeder. Alt-tekst er påkrævet. Fokuspunkt, tjek af format og nedskalering ved upload, forslag til alt-tekst med AI (se *Opsætning af nye funktioner*).
 - **Filer**: kataloger (PDF) og videoer. Websitet kopierer dem til `/filer/` ved build.
 - **Site**: logo, menu og mega menu, kontakt, footer og medarbejdergrupper (svarer til `src/content/site/site.json`).
@@ -176,6 +176,7 @@ Redaktøren trykker *Gem kladde*, og efter 1-2 minutter kan hele websitet ses me
   Nødadgangen slår også to-trins-login fra for brugeren (fx hvis telefonen med koden er væk), fjerner en eventuel API-nøgle og logger brugeren ud alle steder. Slå to-trins-login til igen under din bruger.
   `ADMIN_NULSTIL_*` skal slettes lige efter brug: så længe de står der, sætter hvert deploy adgangskoden igen og logger brugeren ud.
 - **"Kontoen er låst":** efter for mange forkerte forsøg. Nulstillingen ovenfor låser også op.
+- **Logget ind, men intet kan gemmes eller udgives** (felterne kan ses, men *Gem kladde* og *Offentliggør ændringer* fejler): CMS'et er åbnet på en anden adresse end `https://markon-cms.netlify.app` (eller `PAYLOAD_PUBLIC_SERVER_URL`), fx et deploy preview som `deploy-preview-…--markon-cms.netlify.app`. Payload afviser så login-cookien ved gem. En rød bjælke øverst i admin siger det og linker til den rigtige adresse. Bruger I et eget domæne til CMS'et, så sæt `PAYLOAD_PUBLIC_SERVER_URL` til det. Er adressen rigtig, så tjek rollen (*Preview* kan aldrig rette) og to-trins-login (koden skal være tastet).
 
 ## Lokal udvikling
 

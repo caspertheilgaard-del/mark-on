@@ -76,6 +76,8 @@ const config = buildConfig({
     user: Users.slug,
     importMap: { baseDir: path.resolve(dirname) },
     meta: { titleSuffix: ' · MarkOn CMS' },
+    // Bjælke, når admin er åbnet på en adresse, hvor gem og udgiv afvises (se components/ForkertAdresse.tsx).
+    components: { providers: ['/components/ForkertAdresse#ForkertAdresse'] },
   },
   i18n: {
     supportedLanguages: { da },
