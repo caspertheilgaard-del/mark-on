@@ -1,5 +1,6 @@
 ---
 // "Mød holdet": medarbejderne i cirkler, grupperet efter funktion. "Ledelse og salg" står øverst (runde 5).
+// Ønske #47 runde 3 (Emma 16. dec.): uden telefon står mailen på samme linje som de andres mail.
 // Telefon og mail fra MarkOns personaleliste står under hver medarbejder som klikbare links.
 // Runde 11 (Emma 2. dec.): Betina en lille smule mere zoom (ca. 5 %).
 // Runde 10 (Emma 2. dec.): Tina lidt mere zoom; Tina og Betina skarpere (gråtone-AVIF).
@@ -44,6 +45,7 @@ const groups = (await getEntry('site', 'site'))!.data.staff;
             {(p.phone || p.email) ? (
               <ul class="contact" role="list">
                 {p.phone && <li><a href={`tel:+45${p.phone.number.replace(/\s/g, '')}`}>{p.phone.label} {p.phone.number}</a></li>}
+                {!p.phone && p.email && <li class="tom" aria-hidden="true"></li>}
                 {p.email && <li><a href={`mailto:${p.email}`}>{p.email}</a></li>}
               </ul>
             ) : <span class="contact" aria-hidden="true"></span>}
@@ -81,6 +83,8 @@ const groups = (await getEntry('site', 'site'))!.data.staff;
   .contact a { position: relative; display: inline-block; font-size: 14px; line-height: 1.4; color: inherit; text-decoration: underline; text-decoration-color: var(--c-line, #EFE5DA); text-underline-offset: 3px; overflow-wrap: anywhere; }
   .contact a::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
   .contact a:hover { text-decoration-color: currentColor; }
+  /* Uden telefon står en tom linje i telefonens plads, så mailen står på linje med de andres mail (ønske #47 runde 3). */
+  .contact .tom::before { content: '\00a0'; display: inline-block; font-size: 14px; line-height: 1.4; }
   @media (max-width: 1100px) {
     .groups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .group { grid-column: span var(--t); }
