@@ -66,6 +66,19 @@ const globals = [...alleGlobaler.map(aktivitetPaaGlobal), PreviewStatus]
 
 // Store uploads direkte fra browseren til Supabase (uden om Netlifys grænse på ca. 6 MB pr. kald), kun for Filer.
 const klientUpload = useS3 && process.env.S3_KLIENT_UPLOAD === '1'
+const s3Faelles = {
+  enabled: useS3,
+  bucket: process.env.S3_BUCKET || '',
+  config: {
+    endpoint: process.env.S3_ENDPOINT,
+    region: process.env.S3_REGION,
+    forcePathStyle: true,
+    credentials: {
+      accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
+      secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
+    },
+  },
+}
 
 const config = buildConfig({
   serverURL,
@@ -126,20 +139,13 @@ const config = buildConfig({
   }),
   sharp,
   plugins: [
+    // To lagre i samme bucket: clientUploads gælder for alle samlinger i ét lager, og Medier skal altid gennem
+    // serveren (billedtjek og nedskalering, src/lib/billeder.ts). Med ét fælles lager blev alle billeder afvist.
+    s3Storage({ ...s3Faelles, collections: { medier: true }, clientUploads: false }),
     s3Storage({
-      enabled: useS3,
-      collections: { medier: true, filer: true },
-      clientUploads: klientUpload ? { access: ({ collectionSlug, req }) => collectionSlug === 'filer' && kanRedigere(req) } : false,
-      bucket: process.env.S3_BUCKET || '',
-      config: {
-        endpoint: process.env.S3_ENDPOINT,
-        region: process.env.S3_REGION,
-        forcePathStyle: true,
-        credentials: {
-          accessKeyId: process.env.S3_ACCESS_KEY_ID || '',
-          secretAccessKey: process.env.S3_SECRET_ACCESS_KEY || '',
-        },
-      },
+      ...s3Faelles,
+      collections: { filer: true },
+      clientUploads: klientUpload ? { access: ({ req }) => kanRedigere(req) } : false,
     }),
     // To-trins-login skal være sidst (det pakker alle samlingers adgang ind), src/lib/toFaktor.ts.
     ...toFaktorPlugins(),
