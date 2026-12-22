@@ -1,6 +1,7 @@
 import { APIError, type CollectionBeforeValidateHook, type CollectionConfig } from 'payload'
 import { isAdmin, isLoggedIn } from '../access'
 import { buildOnChange, buildOnDeleteAlways } from '../hooks/netlifyBuild'
+import { FIL_MAX_MB } from '../lib/billeder'
 import { offentligLaesning } from '../lib/toFaktor'
 
 /*
@@ -27,6 +28,14 @@ const tjekEndelse: CollectionBeforeValidateHook = ({ data, originalDoc }) => {
       undefined,
       true,
     )
+  const filesize = (data?.filesize ?? originalDoc?.filesize) as number | undefined
+  if (filesize && filesize > FIL_MAX_MB * 1024 * 1024)
+    throw new APIError(
+      `Filen fylder ${Math.round(filesize / 1024 / 1024)} MB. Den må højst fylde ${FIL_MAX_MB} MB. Gør videoen kortere eller mindre (fx 1080p), og prøv igen.`,
+      400,
+      undefined,
+      true,
+    )
   return data
 }
 
@@ -39,7 +48,7 @@ export const Filer: CollectionConfig = {
     useAsTitle: 'titel',
     defaultColumns: ['titel', 'filename', 'mimeType', 'filesize', 'updatedAt'],
     description:
-      'Kataloger (PDF) og videoer (mp4 eller webm). Link til en fil med "Vælg fil" under et linkfelt; på websitet hedder den /filer/<filnavn>. Filen kommer på websitet ved næste build.',
+      `Kataloger (PDF) og videoer (mp4 eller webm), op til ${FIL_MAX_MB} MB. Link til en fil med "Vælg fil" under et linkfelt; på websitet hedder den /filer/<filnavn>. Filen kommer på websitet ved næste build.`,
   },
   // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
   custom: offentligLaesning,

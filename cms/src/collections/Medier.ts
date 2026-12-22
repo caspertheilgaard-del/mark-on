@@ -26,7 +26,7 @@ export const Medier: CollectionConfig = {
     useAsTitle: 'filename',
     defaultColumns: ['filename', 'alt', 'updatedAt'],
     description:
-      'Billeder til websitet. Klik på billedet og vælg fokuspunkt (det vigtige i billedet), så beskæres det rigtigt overalt. Meget store billeder bliver gjort mindre automatisk.',
+      'Billeder til websitet. Klik på billedet og vælg fokuspunkt (det vigtige i billedet), så beskæres det rigtigt overalt. Meget store billeder bliver gjort mindre automatisk. Videoer og PDF\'er uploades under Filer.',
   },
   // Websitet læser uden login: to-trins-login må ikke kræves for at læse (src/lib/toFaktor.ts).
   custom: offentligLaesning,
