@@ -17,6 +17,8 @@ import sharp, { type Metadata } from 'sharp'
 
 export const MIN_BREDDE = 200
 export const MAX_SIDE = 2560
+/** Største fil i Filer (video og PDF). Supabase tager imod højst 50 MB pr. fil på gratisplanen. */
+export const FIL_MAX_MB = 50
 
 const TJEKKES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif', 'image/tiff'])
 const SKALERES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif'])
@@ -24,6 +26,14 @@ const SKALERES = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/avif']
 export const billedTjek: CollectionBeforeOperationHook = async ({ args, operation, req }) => {
   if (operation !== 'create' && operation !== 'update') return args
   const file = req.file
+  // Videoer og PDF'er hører til i Filer. Uden dette får redaktøren Payloads engelske "Invalid file type".
+  if (file && !file.mimetype.startsWith('image/'))
+    throw new APIError(
+      `Medier er kun til billeder. Videoer (mp4, webm) og PDF'er uploades under Filer i venstremenuen (op til ${FIL_MAX_MB} MB).`,
+      400,
+      undefined,
+      true,
+    )
   if (!file || !TJEKKES.has(file.mimetype)) return args
   const data = file.data?.length ? file.data : file.tempFilePath ? await fs.readFile(file.tempFilePath) : undefined
   if (!data?.length) return args
